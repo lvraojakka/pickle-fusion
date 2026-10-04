@@ -1,0 +1,5 @@
+import { loginAction } from '@/app/admin/actions';
+export default async function AdminLogin({searchParams}:{searchParams:Promise<{error?:string}>}) {
+  const {error}=await searchParams;
+  return <main className="admin-login"><section className="admin-login-card"><span className="admin-login-brand">PICKLE FUSION · OPERATIONS</span><h1>Administrator sign in</h1><p>Use an approved administrator account to manage the store.</p>{error&&<div className="admin-error" role="alert">{decodeURIComponent(error)==='missing'?'Enter your email and password.':decodeURIComponent(error)}</div>}<form action={loginAction} className="admin-form"><label>Email<input type="email" name="email" autoComplete="username" required/></label><label>Password<input type="password" name="password" autoComplete="current-password" required/></label><button className="admin-button">Sign in securely</button></form><p className="admin-muted">Administrator access is assigned to an account in Supabase. There is no public registration.</p></section></main>;
+}
