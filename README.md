@@ -1,33 +1,181 @@
 # Pickle Fusion
 
-Mobile-first storefront and operations dashboard for Pickle Fusion, built with Next.js, TypeScript, and Supabase. The customer catalog reads from Supabase when configured; local catalog data is a development fallback only. Supplied poster art is retained under `public/`. The FSSAI registration certificate is excluded from version control.
+> **Where Spice Meets Bite**
 
-## Run locally
+Pickle Fusion is a mobile-first direct-to-consumer food e-commerce platform built for selling premium Indian pickles online.
 
-1. Install Node.js 20+ and run `npm install`.
-2. Copy `.env.example` to `.env.local` and fill the Supabase URL and anon key.
-3. Run every SQL migration in `supabase/migrations/` in filename order.
-4. Create an Auth user for each administrator, then promote it with `update public.profiles set role = 'admin' where id = '<auth-user-uuid>';` in the Supabase SQL editor.
-5. Run `npm run dev` and visit http://localhost:3000.
+The application provides a customer storefront, product catalogue, variants, cart, checkout, order management, authentication, administration tools, payment integration, shipping integration, and Supabase-backed data management.
 
-Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+---
 
-## Supabase and admin
+## ✨ Features
 
-The migrations create the catalog, variants, customers, addresses, orders, coupons, reviews, inventory, settings, RLS policies, storage policies, and transactional checkout/inventory functions. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. The admin dashboard requires a signed-in Auth user whose `profiles.role` is `admin`; RLS remains the authorization boundary for database actions. Public product images are served from the configured Supabase storage bucket.
+### Customer Storefront
 
-Apply migrations to a staging project and verify the admin role, storage bucket, and policies before deployment. Customer pages deliberately do not fall back to the local catalog in production.
+- Mobile-first responsive design
+- Premium Pickle Fusion branding
+- Product catalogue
+- Product categories
+- Product detail pages
+- Product variant/size selection
+- Dynamic pricing from Supabase
+- Shopping cart
+- Guest/customer checkout
+- Order confirmation
+- WhatsApp ordering/support
+- Customer account functionality
+- Policy and food-safety information pages
+- Responsive navigation
+- SEO-friendly page structure
 
-## Payments and shipping
+### Product Catalogue
 
-Checkout recalculates prices from the database, creates the order transactionally, reserves tracked stock, and verifies Razorpay signatures server-side. Set Razorpay keys and webhook secret only as server environment variables. Payment acceptance is not verified against a live Razorpay account in this repository. Shipping integration exposes a Shiprocket service layer and authenticated status webhook; shipment creation/AWB assignment need business parcel and pickup details and are not wired into the admin workflow. Shipping charges remain unconfigured and checkout labels them “To be confirmed.”
+The initial catalogue includes:
 
-## Before taking live orders
+#### Regular Pickles
 
-- Configure all variables in `.env.example`, deploy migrations, and test Razorpay and Supabase in staging.
-- Confirm shipping rates, delivery coverage, refund/cancellation terms, privacy policy, and terms with the business; the related pages disclose missing approved terms.
-- Add actual product photographs and business-approved ingredient, storage, shelf-life, and product descriptions. The current catalog avoids invented product claims.
-- Create and verify admin accounts, test recovery and access controls, and configure Shiprocket pickup/address/parcel settings if shipping automation is needed.
-- Add a scheduled cleanup for old checkout rate-limit rows if this table grows.
+- Chicken Boneless
+- Chicken With Bone
+- Mutton Boneless
+- Mutton With Bone
+- Prawns
 
-The food-safety page does not publish registration or proprietor details. No customer reviews or ratings are fabricated. Unit tests cover catalog/cart/payment validation; they do not replace live provider, migration, browser, accessibility, or end-to-end verification.
+#### Gongura Pickles
+
+- Gongura Chicken Boneless
+- Gongura Chicken With Bone
+- Gongura Mutton With Bone
+- Gongura Mutton Boneless
+- Gongura Prawns
+
+Product pricing and variants are stored in the database and are intended to be the source of truth.
+
+The local catalogue is retained only as development/fallback data where applicable.
+
+---
+
+## 🛒 E-commerce
+
+The application supports:
+
+- Product variants
+- Quantity selection
+- Cart management
+- Server-side price validation
+- Checkout
+- Order creation
+- Inventory reservation
+- Customer information
+- Address management
+- Coupon infrastructure
+- Order status handling
+- Payment verification
+- Shipping integration layer
+
+Checkout must never trust prices supplied by the browser. Prices are recalculated from the database before an order is finalized.
+
+---
+
+## 💳 Payments
+
+Razorpay is integrated through a server-side payment flow.
+
+The application is designed to:
+
+1. Validate the cart.
+2. Recalculate product prices from Supabase.
+3. Create the order transactionally.
+4. Create the Razorpay payment order.
+5. Accept the payment response.
+6. Verify the Razorpay signature server-side.
+7. Process payment webhooks.
+8. Protect against duplicate webhook processing.
+9. Update the order/payment state.
+
+### Important
+
+Live payment acceptance has not been verified against a production Razorpay account in this repository.
+
+Before accepting real orders:
+
+- Configure production Razorpay credentials.
+- Configure the webhook.
+- Verify the webhook secret.
+- Test successful payments.
+- Test failed payments.
+- Test cancelled payments.
+- Test duplicate webhook delivery.
+- Verify refund/cancellation handling.
+
+Never expose Razorpay secret credentials to the browser.
+
+---
+
+## 🚚 Shipping
+
+Shiprocket integration is provided through a service abstraction.
+
+The project supports the foundation required for:
+
+- Authentication
+- Shipment operations
+- Shipping status updates
+- Webhook handling
+
+Shipment creation and AWB assignment require the business's actual:
+
+- Pickup address
+- Parcel dimensions
+- Parcel weight
+- Shipping configuration
+- Delivery coverage
+- Shipping rates
+
+These details must be configured and verified before automated shipping is enabled.
+
+Until shipping rates are approved, checkout may display shipping charges as:
+
+> **To be confirmed**
+
+Do not advertise free shipping unless the business has explicitly approved that policy.
+
+---
+
+## 🗄️ Database
+
+The application uses Supabase PostgreSQL.
+
+The database migrations create the infrastructure for:
+
+- Products
+- Product variants
+- Product categories
+- Customers
+- Customer addresses
+- Orders
+- Order items
+- Payments
+- Coupons
+- Reviews
+- Inventory
+- Settings
+- Checkout/inventory functions
+- Row Level Security policies
+- Storage policies
+
+Supabase is the production source of truth for catalogue and transactional data.
+
+---
+
+## 🔐 Authentication & Authorization
+
+Supabase Auth is used for authentication.
+
+Administrative access requires:
+
+1. A valid Supabase Auth account.
+2. A corresponding `public.profiles` record.
+3. The profile having:
+
+```text
+role = admin
