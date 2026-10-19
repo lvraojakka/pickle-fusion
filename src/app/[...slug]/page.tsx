@@ -1,45 +1,223 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Cart, Catalog, Checkout, ProductDetail } from "@/components/store";
-import { getProductBySlug, listProducts } from "@/lib/product-data";
+import { getProductBySlug, listProducts, listCategories } from "@/lib/product-data";
+import { SocialIcon } from "@/components/store";
+import ContactForm from "@/components/ContactForm";
 export const dynamic = "force-dynamic";
 
 const pages: Record<string, { title: string; body: React.ReactNode }> = {
- about: {
-  title: "A little more about us",
+about: {
+  title: "About Us",
   body: (
-    <>
-      <p>
-        At Pickle Fusion, we believe a great pickle should do more than add
-        spice — it should bring a whole meal to life.
-      </p>
+    <div className="about-story">
+      {/* Hero Section */}
+      <section className="about-hero">
+        <div className="about-hero-heading">
+          <span className="about-eyebrow">OUR STORY</span>
 
-      <p>
-        Inspired by homemade traditions and bold Indian flavours, every jar
-        is made with care, rich spices, and plenty of character.
-      </p>
+          <h1>
+            A little more
+            <span>about us</span>
+          </h1>
 
-      <p>
-        <strong>Authentic Homemade Taste in Every Bite.</strong>
-      </p>
-    </>
+          <p className="about-tagline">
+            AUTHENTIC HOMEMADE TASTE IN EVERY BITE.
+          </p>
+        </div>
+
+        <div className="about-hero-content">
+          <p>
+            At Pickle Fusion, we believe a great pickle should do more
+            than add spice — it should bring a whole meal to life.
+          </p>
+
+          <p>
+            Inspired by homemade traditions and bold Indian flavours,
+            every jar is made with care, rich spices, and plenty of
+            character.
+          </p>
+
+          <a href="#our-journey" className="about-story-button">
+            Discover our story <span>→</span>
+          </a>
+        </div>
+      </section>
+
+      {/* Brand Values */}
+      <section className="about-values">
+        <div className="about-value">
+          <div className="about-value-icon green">
+            <span>❧</span>
+          </div>
+
+          <div className="about-value-text">
+            <h3>Homemade tradition</h3>
+            <p>Time-honoured recipes, just like home.</p>
+          </div>
+        </div>
+
+        <div className="about-value">
+          <div className="about-value-icon rose">
+            <span>🌶</span>
+          </div>
+
+          <div className="about-value-text">
+            <h3>Bold Indian flavours</h3>
+            <p>Authentic taste in every bite.</p>
+          </div>
+        </div>
+
+        <div className="about-value">
+          <div className="about-value-icon green">
+            <span>♧</span>
+          </div>
+
+          <div className="about-value-text">
+            <h3>Made with care</h3>
+            <p>Quality ingredients, small batches.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Our Journey */}
+      <section className="about-journey" id="our-journey">
+        <span className="about-eyebrow about-eyebrow-centered">
+          OUR JOURNEY
+        </span>
+
+        <h2>
+          Rooted in tradition.
+          <span> Made for today.</span>
+        </h2>
+
+        <div className="about-journey-content">
+          <p>
+            Pickle Fusion was born out of a deep love for homemade
+            pickles — the kind that turn simple meals into something
+            memorable.
+          </p>
+
+          <p>
+            What started in our kitchen as a small batch experiment
+            soon became a passion. We wanted to bring the authentic
+            taste of traditional Indian pickles to more homes,
+            without compromising on quality or flavour.
+          </p>
+        </div>
+
+        <div className="about-timeline">
+          <div className="about-timeline-item">
+            <span className="about-timeline-number green">01</span>
+            <h3>Classic Recipes</h3>
+            <p>
+              Inspired by generations
+              <br />
+              of homemade pickles.
+            </p>
+          </div>
+
+          <div className="about-timeline-item">
+            <span className="about-timeline-number rose">02</span>
+            <h3>Carefully Crafted</h3>
+            <p>
+              Made in small batches
+              <br />
+              with quality ingredients.
+            </p>
+          </div>
+
+          <div className="about-timeline-item">
+            <span className="about-timeline-number green">03</span>
+            <h3>Bringing People Together</h3>
+            <p>
+              Because great food
+              <br />
+              creates unforgettable moments.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
   ),
 },
+
   contact: {
-    title: "Say hello",
+    title: "Let’s talk pickle.",
     body: (
-      <>
-        <p>
-          Questions about a pickle or your order? We’d be happy to hear from
-          you.
-        </p>
-        <a className="button primary" href="https://wa.me/918885851441">
-          Chat on WhatsApp
-        </a>
-        <p>Pickle Fusion · Vijayawada, Andhra Pradesh</p>
-      </>
+      <div className="contact-page-content">
+        <div className="contact-grid">
+          <section className="contact-information">
+            <span className="contact-eyebrow">GET IN TOUCH</span>
+            <h3>Contact Information</h3>
+
+            <a
+              className="contact-detail"
+              href="https://wa.me/918885851441"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div className="contact-detail-icon">
+                <SocialIcon name="WhatsApp" />
+              </div>
+
+              <span>
+                <small>WHATSAPP</small>
+                <p>Quickest way to reach us</p>
+              </span>
+            </a>
+
+            <a className="contact-detail" href="mailto:support@picklefusion.in">
+              <div className="contact-detail-icon">
+                <SocialIcon name="Email" />
+              </div>{" "}
+              <span>
+                <small>EMAIL</small>
+                <strong>support@picklefusion.in</strong>
+                <p>For orders &amp; questions</p>
+              </span>
+            </a>
+
+            <div className="contact-detail">
+              <div className="contact-detail-icon">
+                <SocialIcon name="Location" />
+              </div>{" "}
+              <span>
+                <small>OUR LOCATION</small>
+                <strong>Vijayawada, Andhra Pradesh</strong>
+                <p>Made with care in Andhra</p>
+              </span>
+            </div>
+
+            <div className="contact-business-hours">
+              <div className="contact-detail-icon">
+                <SocialIcon name="Clock" />
+              </div>{" "}
+              <span>
+                <small>BUSINESS HOURS</small>
+                <strong>Monday – Saturday</strong>
+                <strong>9:00 AM – 7:00 PM (IST)</strong>
+                <p>We’re closed on Sundays.</p>
+              </span>
+            </div>
+          </section>
+
+          <section className="contact-form-panel">
+            <span className="contact-eyebrow">SEND US A MESSAGE</span>
+
+            <h3>Drop Us a Note</h3>
+
+            <p className="contact-form-intro">
+              We’ll do our best to respond within a few hours.
+            </p>
+
+            <ContactForm />
+          </section>
+        </div>
+      </div>
     ),
   },
+
   "food-safety": {
     title: "Food safety & registration",
     body: (
@@ -60,10 +238,14 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
           <dd>20125132001191</dd>
         </dl>
         <div className="licence-actions">
-          <a className="button primary" href="/fssai-registration.pdf" target="_blank" rel="noreferrer">
+          <a
+            className="button primary"
+            href="/fssai-registration.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
             View food licence PDF ↗
           </a>
-        
         </div>
       </>
     ),
@@ -219,22 +401,28 @@ export default async function Route({
     );
   if (path === "cart") return <Cart products={await listProducts()} />;
   if (path === "checkout") return <Checkout products={await listProducts()} />;
-  if (path.startsWith("categories/")) {
-    const category =
-      slug[1] === "gongura-pickles"
-        ? "Gongura Pickles"
-        : slug[1] === "regular-pickles"
-          ? "Regular Pickles"
-          : null;
-    if (category)
-      return (
-        <main className="wrap page">
-          <p className="eyebrow">PICKLE FUSION</p>
-          <h1>{category}</h1>
-          <Catalog products={await listProducts({ category })} />
-        </main>
-      );
+
+if (path.startsWith("categories/")) {
+  const categorySlug = slug[1];
+
+  const categories = await listCategories();
+
+  const category = categories.find(
+    (name) =>
+      name.toLowerCase().trim().replace(/\s+/g, "-") === categorySlug
+  );
+
+  if (category) {
+    return (
+      <main className="wrap page">
+        <p className="eyebrow">PICKLE FUSION</p>
+        <h1>{category}</h1>
+        <Catalog products={await listProducts({ category })} />
+      </main>
+    );
   }
+}
+
   const page = pages[path];
   if (page)
     return (

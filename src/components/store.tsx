@@ -1,75 +1,1553 @@
-'use client';
-import Link from 'next/link'; import {useRouter} from 'next/navigation'; import {useEffect,useState} from 'react'; import {money,type Product} from '@/lib/catalog'; import {addCartLine,CartLine} from '@/lib/cart';
-type Item=CartLine;
-export function StoreHeader(){const [count,setCount]=useState(0),[menuOpen,setMenuOpen]=useState(false);useEffect(()=>{const read=()=>{try{setCount((JSON.parse(localStorage.getItem('pf-cart')||'[]') as Item[]).reduce((a,b)=>a+b.qty,0))}catch{setCount(0)}};read();window.addEventListener('storage',read);window.addEventListener('cartchange',read);return()=>{window.removeEventListener('storage',read);window.removeEventListener('cartchange',read)}},[]);useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setMenuOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[]);return <header className="header"><div className="nav wrap"><button className="menu" aria-label={menuOpen?'Close menu':'Open menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'×':'☰'}</button><Link className="wordmark" href="/" onClick={()=>setMenuOpen(false)}>PICKLE <i>FUSION</i><small>Where Spice Meets Bite</small></Link><nav id="primary-navigation" className={menuOpen?'open':''}><Link href="/shop" onClick={()=>setMenuOpen(false)}>Shop</Link><Link href="/categories/regular-pickles" onClick={()=>setMenuOpen(false)}>Regular Pickles</Link><Link href="/categories/gongura-pickles" onClick={()=>setMenuOpen(false)}>Gongura Pickles</Link><Link href="/about" onClick={()=>setMenuOpen(false)}>Our Story</Link><Link href="/contact" onClick={()=>setMenuOpen(false)}>Contact</Link></nav><Link className="cartlink" href="/cart" aria-label={`Shopping bag, ${count} items`}>Bag <span>{count}</span></Link></div></header>}
-export function StoreFooter(){return <footer className="footer"><div className="wrap footergrid"><div><Link className="wordmark light" href="/">PICKLE FUSION<small>Where Spice Meets Bite</small></Link><p>Authentic Homemade Taste in Every Bite</p></div><div><b>Explore</b><Link href="/shop">Shop all</Link><Link href="/food-safety">Food safety & registration</Link><Link href="/about">About</Link></div><div><b>Help</b><Link href="/contact">Contact</Link><Link href="/shipping-policy">Shipping information</Link><Link href="/refund-policy">Refund information</Link><Link href="/privacy-policy">Privacy</Link><Link href="/terms">Terms</Link></div></div><div className="copyright">© {new Date().getFullYear()} Pickle Fusion · Vijayawada</div></footer>}
-export function ProductCard({product:p}:{product:Product}){const imageUrl=p.imageUrl||`/products/${p.slug}.webp`;return <Link className="product-card" href={'/products/'+p.slug}><div className="jar has-photo" style={{backgroundImage:`url("${imageUrl.replaceAll('"','%22')}")`}} role="img" aria-label={`${p.name} pickle product photo`}/><div className="cardbody"><small className="eyebrow">{p.category}</small><h3>{p.name}</h3><p>From <b>{money(p.variants[0].price)}</b></p><div className="weights">{p.variants.map(v=><span key={v.weight}>{v.weight}</span>)}</div><span className="textlink">Choose your jar →</span></div></Link>}
-export function Catalog({products,category,initialLimit}:{products:Product[];category?:string;initialLimit?:number}) {
- const [q,setQ]=useState(''),[expanded,setExpanded]=useState(false);
- const filtered=products.filter(p=>(!category||p.category===category)&&p.name.toLowerCase().includes(q.toLowerCase()));
- const limited=Boolean(initialLimit&&!q&&filtered.length>initialLimit&&!expanded);
- const visible=limited?filtered.slice(0,initialLimit):filtered;
- return <>
-  <div className="catalogtools">
-   <label className="searchbox"><span aria-hidden="true">⌕</span><input aria-label="Search pickles" placeholder="Find your favourite…" value={q} onChange={e=>setQ(e.target.value)}/>{q&&<button aria-label="Clear search" onClick={()=>setQ('')}>×</button>}</label>
-   <span aria-live="polite">{filtered.length} {filtered.length===1?'variety':'varieties'}</span>
-  </div>
-  {filtered.length ? <>
-   <div className="product-grid">{visible.map(p=><ProductCard key={p.slug} product={p}/>)}</div>
-   {initialLimit&&filtered.length>initialLimit&&!q&&<div className="catalog-more"><button type="button" className="button outline" onClick={()=>setExpanded(!expanded)}>{expanded?'Show less ↑':'View more ↓'}</button></div>}
-  </> : <div className="catalog-empty"><span aria-hidden="true">⌕</span><h3>{q?'No pickles found':'No pickles available yet'}</h3><p>{q?'Try another search, or clear it to see the full menu.':'Please check back soon, or contact us for availability.'}</p>{q&&<button className="button outline" onClick={()=>setQ('')}>Clear search</button>}</div>}
- </>;
-}
-export function ProductDetail({product:p}:{product:Product}){const [variant,setVariant]=useState(0),[qty,setQty]=useState(1),[added,setAdded]=useState(false);const add=()=>{const key='pf-cart';const arr=JSON.parse(localStorage.getItem(key)||'[]') as Item[];const next=addCartLine(arr,{slug:p.slug,weight:p.variants[variant].weight,qty});localStorage.setItem(key,JSON.stringify(next));window.dispatchEvent(new Event('cartchange'));setAdded(true);window.setTimeout(()=>setAdded(false),2200)};const imageUrl=p.imageUrl||`/products/${p.slug}.webp`;const wa=`https://wa.me/91${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER||'8885851441'}?text=${encodeURIComponent(`Hello, I would like to order ${p.name} (${p.variants[variant].weight}) x ${qty}.`)}`;return <main className="wrap detail"><div className="detailimage has-photo" style={{backgroundImage:`url("${imageUrl.replaceAll('"','%22')}")`}} role="img" aria-label={`${p.name} pickle product photo`}/><div className="detailcopy"><div className="crumb"><Link href="/shop">Shop</Link> / {p.category}</div><p className="eyebrow">{p.category}</p><h1>{p.name}</h1><p className="sub">Homemade taste, made with love.</p><strong className="price">{money(p.variants[variant].price)}</strong><label className="fieldtitle">Choose size</label><div className="variantrow">{p.variants.map((v,i)=><button key={v.weight} className={variant===i?'selected':''} aria-pressed={variant===i} onClick={()=>setVariant(i)}>{v.weight}<small>{money(v.price)}</small></button>)}</div><label className="fieldtitle">Quantity</label><div className="qty"><button aria-label="Decrease quantity" onClick={()=>setQty(Math.max(1,qty-1))}>−</button><span aria-live="polite">{qty}</span><button aria-label="Increase quantity" disabled={qty>=50} onClick={()=>setQty(Math.min(50,qty+1))}>+</button></div><button className="button primary full desktop-add" onClick={add}>{added?'Added to bag ✓':'Add to bag'}</button><a className="button outline full" href={wa} target="_blank" rel="noreferrer">Order on WhatsApp</a><div className="trust"><span>Homemade Taste</span><span>Fresh Ingredients</span><span>Traditional Recipe</span><span>Made With Love</span></div><p className="muted">Product details will be updated by the business.</p></div><div className="sticky-buy"><span><small>{p.name} · {p.variants[variant].weight}</small><b>{money(p.variants[variant].price)}</b></span><button className="button primary" onClick={add}>{added?'Added ✓':'Add to bag'}</button></div></main>}
-export function Cart({products}:{products:Product[]}){const [items,setItems]=useState<Item[]>([]);useEffect(()=>{const timer=window.setTimeout(()=>{try{setItems(JSON.parse(localStorage.getItem('pf-cart')||'[]'))}catch{}},0);return()=>window.clearTimeout(timer)},[]);const update=(next:Item[])=>{setItems(next);localStorage.setItem('pf-cart',JSON.stringify(next));if(!next.length)sessionStorage.removeItem('pf-checkout-idempotency');window.dispatchEvent(new Event('cartchange'))};const validItems=items.flatMap(item=>{const product=products.find(p=>p.slug===item.slug);const variant=product?.variants.find(v=>v.weight===item.weight);return product&&variant&&Number.isInteger(item.qty)&&item.qty>0?[{item,product,variant}]:[]});const total=validItems.reduce((sum,{item,variant})=>sum+variant.price*item.qty,0);const wa=`https://wa.me/91${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER||'8885851441'}?text=${encodeURIComponent('Hello, I would like to order: '+validItems.map(({item,product})=>`${item.qty} × ${product.name} (${item.weight})`).join(', '))}`;return <main className="wrap page"><p className="eyebrow">YOUR SELECTION</p><h1>Your bag</h1>{!validItems.length?<div className="empty"><p>{items.length?'Your saved items are no longer available.':'Your bag is waiting for something delicious.'}</p><Link href="/shop" className="button primary">Explore pickles</Link></div>:<div className="cartlayout"><div>{validItems.map(({item,product:p,variant:v})=>{const idx=items.findIndex(x=>x.slug===item.slug&&x.weight===item.weight);return <div className="cartitem" key={`${item.slug}-${item.weight}`}><div className="mini-jar" style={{backgroundImage:`url("/products/${item.slug}.webp")`}} role="img" aria-label={`${p.name} pickle`}/><div className="cartdesc"><b>{p.name}</b><span>{item.weight} · {money(v.price)}</span><button className="remove" onClick={()=>update(items.filter((_,j)=>j!==idx))}>Remove</button></div><div className="qty"><button aria-label={`Decrease ${p.name} quantity`} onClick={()=>update(items.map((x,j)=>j===idx?{...x,qty:Math.max(1,x.qty-1)}:x))}>−</button>{item.qty}<button aria-label={`Increase ${p.name} quantity`} disabled={item.qty>=50} onClick={()=>update(items.map((x,j)=>j===idx?{...x,qty:Math.min(50,x.qty+1)}:x))}>+</button></div><b>{money(v.price*item.qty)}</b></div>})}</div><aside className="summary"><h2>Order summary</h2><div><span>Subtotal</span><b>{money(total)}</b></div><small>Delivery charges, if applicable, will be confirmed before payment.</small><Link href="/checkout" className="button primary full">Continue to checkout</Link><a href={wa} className="button outline full" target="_blank" rel="noreferrer">Order via WhatsApp</a></aside></div>}</main>}
-type RazorpayResult={razorpay_order_id:string;razorpay_payment_id:string;razorpay_signature:string};
-type RazorpayOptions={key:string;amount:number;currency:string;name:string;description:string;order_id:string;handler:(result:RazorpayResult)=>void;modal:{ondismiss:()=>void};prefill:{name:string;email:string;contact:string};theme:{color:string}};
-declare global{interface Window{Razorpay?:new(options:RazorpayOptions)=>{open:()=>void}}}
-function loadRazorpay():Promise<boolean>{if(typeof window==='undefined')return Promise.resolve(false);if(window.Razorpay)return Promise.resolve(true);return new Promise(resolve=>{const existing=document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout]');if(existing){existing.addEventListener('load',()=>resolve(Boolean(window.Razorpay)),{once:true});existing.addEventListener('error',()=>resolve(false),{once:true});return}const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';script.async=true;script.dataset.razorpayCheckout='true';script.onload=()=>resolve(Boolean(window.Razorpay));script.onerror=()=>resolve(false);document.head.appendChild(script)})}
-const checkoutKeyStorage='pf-checkout-idempotency';
-function idempotencyKeyForCart(lines:Item[]){const fingerprint=JSON.stringify(lines.map(line=>[line.slug,line.weight,line.qty]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));const current=JSON.parse(sessionStorage.getItem(checkoutKeyStorage)||'null') as {fingerprint?:string;key?:string}|null;if(current?.fingerprint===fingerprint&&typeof current.key==='string')return current.key;const key=crypto.randomUUID();sessionStorage.setItem(checkoutKeyStorage,JSON.stringify({fingerprint,key}));return key}
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { money, type Product } from "@/lib/catalog";
+import { addCartLine, CartLine } from "@/lib/cart";
+import { ShoppingBag } from "lucide-react";
+import {
+  Leaf,
+  ShieldCheck,
+  Heart,
+  Truck,
+  LockKeyhole,
+  ChevronRight,
+} from "lucide-react";
+type Item = CartLine;
 
-export function Checkout({products}:{products:Product[]}){
- const router=useRouter();
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [cartItems,setCartItems]=useState<Item[]>([]);
- useEffect(()=>{try{setCartItems(JSON.parse(localStorage.getItem('pf-cart')||'[]'))}catch{setCartItems([])}},[]);
- const pricedItems=cartItems.flatMap(item=>{const product=products.find(p=>p.slug===item.slug);const variant=product?.variants.find(v=>v.weight===item.weight);return product&&variant&&Number.isInteger(item.qty)&&item.qty>0?[{item,product,variant,lineTotal:variant.price*item.qty}]:[]});
- const estimate=pricedItems.reduce((sum,line)=>sum+line.lineTotal,0);
- const [form,setForm]=useState({fullName:'',phone:'',email:'',line1:'',line2:'',area:'',city:'Vijayawada',state:'Andhra Pradesh',pincode:''});
- const field=(name:keyof typeof form)=>(event:React.ChangeEvent<HTMLInputElement>)=>setForm(current=>({...current,[name]:event.target.value}));
- const submit=async(event:React.FormEvent<HTMLFormElement>)=>{
-  event.preventDefault();setError('');setNotice('');setBusy(true);
-  try{
-   let items:Item[]=[];
-   try{items=JSON.parse(localStorage.getItem('pf-cart')||'[]') as Item[]}catch{items=[]}
-   if(!Array.isArray(items)||!items.length){sessionStorage.removeItem(checkoutKeyStorage);setError('Your bag is empty. Add a pickle before checkout.');return}
-   const idempotencyKey=idempotencyKeyForCart(items);
-   const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({customer:{fullName:form.fullName,phone:form.phone,email:form.email||undefined},address:{line1:form.line1,line2:form.line2||undefined,area:form.area||undefined,city:form.city,state:form.state,pincode:form.pincode},items:items.map(item=>({slug:item.slug,weight:item.weight,quantity:item.qty}))})});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok){setError(typeof data.error==='string'?data.error:'Could not start checkout. Please check your details and try again.');return}
-   const {orderId,orderNumber,accessToken,razorpayOrderId,keyId,amount,currency}=data;
-   if(typeof orderId!=='string'||typeof orderNumber!=='string'||typeof accessToken!=='string'||typeof razorpayOrderId!=='string'||typeof keyId!=='string'||!Number.isFinite(amount)||typeof currency!=='string'){setError('The payment service returned an incomplete response. Please contact the business before retrying.');return}
-   if(!await loadRazorpay()||!window.Razorpay){setNotice(`Order ${orderNumber} was prepared, but the secure payment window could not load. Please contact us before retrying.`);return}
-   const options:RazorpayOptions={key:keyId,amount,currency,name:'Pickle Fusion',description:`Order ${orderNumber}`,order_id:razorpayOrderId,prefill:{name:form.fullName,email:form.email,contact:form.phone},theme:{color:'#183b2b'},modal:{ondismiss:()=>setBusy(false)},handler:async(payment)=>{
-    setBusy(true);setError('');setNotice('Verifying your payment…');
-    try{
-     const verify=await fetch('/api/razorpay/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,paymentId:payment.razorpay_payment_id,razorpayOrderId:payment.razorpay_order_id,signature:payment.razorpay_signature,accessToken})});
-     const result=await verify.json().catch(()=>({}));
-     if(!verify.ok||result.status!=='PAID'||result.orderNumber!==orderNumber){setNotice('');setError(typeof result.error==='string'?result.error:'Payment could not be verified. Please contact the business before retrying.');setBusy(false);return}
-     localStorage.removeItem('pf-cart');sessionStorage.removeItem(checkoutKeyStorage);window.dispatchEvent(new Event('cartchange'));
-     router.push(`/order-success/${encodeURIComponent(orderNumber)}#orderId=${encodeURIComponent(orderId)}&accessToken=${encodeURIComponent(accessToken)}`);
-    }catch{setNotice('');setError(`We could not verify payment. Please contact the business with order ${orderNumber}.`);setBusy(false)}
-   }};
-   new window.Razorpay(options).open();
-  }catch{setError('We could not connect to checkout. Please try again.')}
-  finally{setBusy(false)}
- };
- return <main className="wrap page checkout-page"><p className="eyebrow">ALMOST THERE</p><h1>Checkout</h1><div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
-  <section><h2>Contact details</h2><label>Full name<input autoComplete="name" required minLength={2} maxLength={120} value={form.fullName} onChange={field('fullName')}/></label><div className="checkout-fields"><label>Phone number<input autoComplete="tel" type="tel" required pattern="[+0-9 ()-]{10,20}" value={form.phone} onChange={field('phone')}/></label><label>Email <small>(optional)</small><input autoComplete="email" type="email" value={form.email} onChange={field('email')}/></label></div></section>
-  <section><h2>Delivery address</h2><label>Address line 1<input autoComplete="address-line1" required minLength={3} maxLength={200} value={form.line1} onChange={field('line1')}/></label><label>Address line 2 <small>(optional)</small><input autoComplete="address-line2" maxLength={200} value={form.line2} onChange={field('line2')}/></label><label>Area / landmark <small>(optional)</small><input maxLength={120} value={form.area} onChange={field('area')}/></label><div className="checkout-fields"><label>City<input autoComplete="address-level2" required minLength={2} value={form.city} onChange={field('city')}/></label><label>State<input autoComplete="address-level1" required minLength={2} value={form.state} onChange={field('state')}/></label><label>PIN code<input autoComplete="postal-code" inputMode="numeric" required pattern="[0-9]{6}" maxLength={6} value={form.pincode} onChange={field('pincode')}/></label></div></section>
-  {error&&<p role="alert" className="checkout-message error">{error}</p>}{notice&&<p role="status" className="checkout-message">{notice}</p>}<button className="button primary checkout-submit" type="submit" disabled={busy}>{busy?'Preparing secure payment…':'Continue to secure payment'}</button><p className="checkout-fineprint">Your order total and available items are confirmed securely by the store before payment.</p>
- </form><aside className="checkout-aside"><div className="checkout-summary"><h2>Order summary</h2>{pricedItems.length?pricedItems.map(({item,product,lineTotal})=><div className="checkout-line" key={`${item.slug}-${item.weight}`}><span><b>{product.name}</b><small>{item.weight} · Qty {item.qty}</small></span><strong>{money(lineTotal)}</strong></div>):<p className="checkout-empty">Your bag is empty. <Link href="/shop">Browse pickles</Link>.</p>}<div className="checkout-total"><span>Estimated subtotal</span><b>{money(estimate)}</b></div><div className="checkout-shipping"><span>Shipping</span><b>To be confirmed</b></div><p className="checkout-estimate">Estimate only. The store will confirm available items, shipping, and final total before payment.</p></div><div className="notice"><b>Secure payment</b><p>Payment is processed through Razorpay. Your payment is only complete after the store verifies it.</p><span>Questions? <a href={`https://wa.me/91${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER||'8885851441'}`} target="_blank" rel="noreferrer">Contact us on WhatsApp</a></span></div></aside></div>
- <style jsx>{`.checkout-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);gap:34px;align-items:start}.checkout-form{padding:28px;background:#fff;border:1px solid #e8dfd1;box-shadow:0 12px 30px #3927110a}.checkout-form section+section{margin-top:30px;padding-top:25px;border-top:1px solid #eee7dc}.checkout-form h2,.checkout-summary h2{font:600 22px 'Playfair Display',serif;margin:0 0 18px}.checkout-form label{display:block;margin:0 0 15px;font-size:11px;font-weight:700;color:#42382b}.checkout-form label small{font-weight:400;color:#81796b}.checkout-form input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ddd4c6;border-radius:2px;background:#fdfcf9;outline-color:#c3994c;font-size:13px}.checkout-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.checkout-fields:last-child{grid-template-columns:1.1fr 1.1fr .8fr}.checkout-aside{position:sticky;top:100px;display:grid;gap:15px}.checkout-summary{padding:22px;background:#fff;border:1px solid #e3d9c7;box-shadow:0 10px 25px #4733160a}.checkout-summary h2{font-size:21px}.checkout-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #eee7dc;font-size:12px}.checkout-line span{display:grid;gap:4px}.checkout-line small{color:#81796b;font-size:10px}.checkout-line strong{white-space:nowrap;color:#5b171b}.checkout-total,.checkout-shipping{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid #ded4c2;font-size:12px}.checkout-shipping{padding-top:0;color:#81796b;font-size:11px}.checkout-estimate,.checkout-empty{margin:0;font-size:10px;line-height:1.6;color:#81796b}.checkout-empty a{color:#183b2b;text-decoration:underline}.checkout-aside .notice{border:1px solid #e3d9c7}.checkout-aside .notice span{font-size:11px;color:#81796b}.checkout-aside .notice a{color:#183b2b;text-decoration:underline}.checkout-submit{width:100%;margin-top:8px}.checkout-submit:disabled{opacity:.65;cursor:wait}.checkout-message{padding:13px;margin:15px 0;background:#f3eedf;color:#42382b;font-size:12px;line-height:1.6}.checkout-message.error{background:#fbefed;color:#752c2b}.checkout-fineprint{font-size:10px;line-height:1.6;color:#81796b}.checkout-page h1{margin-bottom:25px}@media(max-width:800px){.checkout-layout{grid-template-columns:1fr;gap:18px}.checkout-aside{position:static;grid-row:1}.checkout-form{padding:20px}.checkout-fields:last-child{grid-template-columns:1fr 1fr}.checkout-fields:last-child label:last-child{grid-column:1/-1}}@media(max-width:390px){.checkout-fields,.checkout-fields:last-child{grid-template-columns:1fr}.checkout-fields:last-child label:last-child{grid-column:auto}}`}</style>
- </main>
+export function StoreHeader() {
+  const [count, setCount] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [themeReady, setThemeReady] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("pickle-theme");
+    const saved = savedTheme === "dark" ? "dark" : "light";
+
+    setTheme(saved);
+    document.documentElement.dataset.theme = saved;
+    setThemeReady(true);
+
+    const read = () => {
+      try {
+        setCount(
+          (
+            JSON.parse(localStorage.getItem("pf-cart") || "[]") as Item[]
+          ).reduce((total, item) => total + item.qty, 0),
+        );
+      } catch {
+        setCount(0);
+      }
+    };
+
+    read();
+    window.addEventListener("storage", read);
+    window.addEventListener("cartchange", read);
+
+    return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener("cartchange", read);
+    };
+  }, []);
+
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("pickle-theme", next);
+  }
+
+  return (
+    <header className="header">
+      <div className="nav wrap">
+        <button
+          className="menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? "×" : "☰"}
+        </button>
+
+        <Link className="wordmark" href="/" onClick={() => setMenuOpen(false)}>
+          PICKLE <i>FUSION</i>
+          <small>Where Spice Meets Bite</small>
+        </Link>
+
+        <nav id="primary-navigation" className={menuOpen ? "open" : ""}>
+          <Link href="/shop" onClick={() => setMenuOpen(false)}>
+            Shop
+          </Link>
+          <Link
+            href="/categories/regular-pickles"
+            onClick={() => setMenuOpen(false)}
+          >
+            Regular Pickles
+          </Link>
+          <Link
+            href="/categories/gongura-pickles"
+            onClick={() => setMenuOpen(false)}
+          >
+            Gongura Pickles
+          </Link>
+          <Link href="/about" onClick={() => setMenuOpen(false)}>
+            Our Story
+          </Link>
+          <Link href="/contact" onClick={() => setMenuOpen(false)}>
+            Contact
+          </Link>
+        </nav>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            disabled={!themeReady}
+            aria-label={
+              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+            }
+            title={theme === "light" ? "Dark mode" : "Light mode"}
+          >
+            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+          </button>
+
+          <Link
+            className="cartlink"
+            href="/cart"
+            aria-label={`Shopping bag, ${count} items`}
+          >
+            <ShoppingBag size={22} strokeWidth={1.6} />
+
+            {count > 0 && <span className="cartlink-count">{count}</span>}
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SocialIcon({ name }: { name: string }) {
+  switch (name) {
+    case "Instagram":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
+        </svg>
+      );
+
+    case "Facebook":
+      return (
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+          <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8z" />
+        </svg>
+      );
+
+    case "WhatsApp":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z" />
+          <path d="M8.5 8.1c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.5.9 1.3 1.6 2.2 2.1.3.2.5.2.7-.1l.8-.9c.2-.2.4-.3.7-.1l1.7.8c.3.2.4.3.4.5 0 .3-.2 1.2-.8 1.7-.6.5-1.4.7-2.3.4-1-.3-2.2-.8-3.5-2-1.1-1-1.8-2.2-2.1-3.1-.3-.9 0-1.7.2-2.1Z" />
+        </svg>
+      );
+
+    case "YouTube":
+      return (
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+          <path d="M23 7a3 3 0 0 0-2.1-2.1C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7a31 31 0 0 0-.5 5 31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5A3 3 0 0 0 23 17a31 31 0 0 0 .5-5 31 31 0 0 0-.5-5ZM9.5 15.5v-7l6 3.5Z" />
+        </svg>
+      );
+    case "Email":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+      );
+    case "Location":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+      );
+    case "Clock":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3.5 2" />
+        </svg>
+      );
+
+    default:
+      return null;
+  }
+}
+
+export function StoreFooter() {
+  const year = new Date().getFullYear();
+
+  const exploreLinks = [
+    { label: "Shop all", href: "/shop" },
+    { label: "Food safety & registration", href: "/food-safety" },
+    { label: "About", href: "/about" },
+  ];
+
+  const helpLinks = [
+    { label: "Contact", href: "/contact" },
+    { label: "Shipping information", href: "/shipping-policy" },
+    { label: "Refund information", href: "/refund-policy" },
+    { label: "Privacy", href: "/privacy-policy" },
+    { label: "Terms", href: "/terms" },
+  ];
+
+  const socialLinks = [
+    { label: "Instagram", href: "https://instagram.com/picklefusion" },
+    { label: "Facebook", href: "https://facebook.com/" },
+    { label: "WhatsApp", href: "https://wa.me/918885851441" },
+    { label: "YouTube", href: "https://youtube.com/" },
+  ];
+
+  return (
+    <footer className="footer">
+      <div className="footer-main">
+        {/* Brand */}
+        <div className="footer-brand">
+          <Link href="/" className="footer-logo">
+            PICKLE FUSION
+          </Link>
+
+          <div className="footer-tagline">
+            <span />
+            <em>Where Spice Meets Bite</em>
+            <span />
+          </div>
+
+          <p className="footer-description">
+            Authentic Homemade Taste in Every Bite
+          </p>
+
+          <div className="footer-socials">
+            {socialLinks.map(({ label, href }) => (
+              <a
+                key={label}
+                href={href}
+                className="footer-social-link"
+                aria-label={label}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <SocialIcon name={label} />{" "}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Our Promise */}
+        <div className="footer-promise">
+          <h3 className="footer-heading">OUR PROMISE</h3>
+          <span className="footer-heading-line" />
+
+          <p className="footer-promise-text">
+            Bringing you bold, traditional non-veg pickles made with premium
+            ingredients and time-honored recipes.
+          </p>
+
+          <div className="footer-features">
+            <div className="footer-feature">
+              <span className="footer-feature-icon">
+                <Leaf size={27} strokeWidth={1.7} />
+              </span>
+              <span>
+                Premium
+                <br />
+                Ingredients
+              </span>
+            </div>
+
+            <div className="footer-feature">
+              <span className="footer-feature-icon">
+                <ShieldCheck size={27} strokeWidth={1.7} />
+              </span>
+              <span>
+                Food Safety
+                <br />
+                First
+              </span>
+            </div>
+
+            <div className="footer-feature">
+              <span className="footer-feature-icon">
+                <Heart size={27} strokeWidth={1.7} />
+              </span>
+              <span>
+                Homemade
+                <br />
+                with Care
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Explore */}
+        <div className="footer-nav">
+          <h3 className="footer-heading">EXPLORE</h3>
+          <span className="footer-heading-line" />
+
+          <nav aria-label="Explore">
+            {exploreLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="footer-nav-link"
+              >
+                <span>{item.label}</span>
+                <ChevronRight size={17} />
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        {/* Help */}
+        <div className="footer-nav">
+          <h3 className="footer-heading">HELP</h3>
+          <span className="footer-heading-line" />
+
+          <nav aria-label="Help">
+            {helpLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="footer-nav-link"
+              >
+                <span>{item.label}</span>
+                <ChevronRight size={17} />
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* Bottom bar */}
+      <div className="footer-bottom">
+        <p className="footer-copyright">
+          © {year} Pickle Fusion · Vijayawada. All rights reserved.
+        </p>
+
+        <div className="footer-bottom-item">
+          <Truck size={22} />
+          <span>Reliable Shipping</span>
+        </div>
+
+        <div className="footer-bottom-item">
+          <LockKeyhole size={21} />
+          <span>Secure Payments</span>
+        </div>
+
+        <div className="footer-bottom-item">
+          <ShieldCheck size={22} />
+          <span>Quality You Can Trust</span>
+        </div>
+
+        <div className="footer-bottom-item footer-made">
+          <Heart size={25} />
+          <span>
+            Made with love in <strong>Vijayawada, India</strong>
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+export function ProductCard({ product: p }: { product: Product }) {
+  const imageUrl = p.imageUrl || `/products/${p.slug}.webp`;
+  return (
+    <Link className="product-card" href={"/products/" + p.slug}>
+      <div
+        className="jar has-photo"
+        style={{ backgroundImage: `url("${imageUrl.replaceAll('"', "%22")}")` }}
+        role="img"
+        aria-label={`${p.name} pickle product photo`}
+      />
+      <div className="cardbody">
+        <small className="eyebrow">{p.category}</small>
+        <h3>{p.name}</h3>
+        <p>
+          From <b>{money(p.variants[0].price)}</b>
+        </p>
+        <div className="weights">
+          {p.variants.map((v) => (
+            <span key={v.weight}>{v.weight}</span>
+          ))}
+        </div>
+        <span className="textlink">Choose your jar →</span>
+      </div>
+    </Link>
+  );
+}
+export function Catalog({
+  products,
+  category,
+  initialLimit,
+}: {
+  products: Product[];
+  category?: string;
+  initialLimit?: number;
+}) {
+  const [q, setQ] = useState(""),
+    [expanded, setExpanded] = useState(false);
+  const filtered = products.filter(
+    (p) =>
+      (!category || p.category === category) &&
+      p.name.toLowerCase().includes(q.toLowerCase()),
+  );
+  const limited = Boolean(
+    initialLimit && !q && filtered.length > initialLimit && !expanded,
+  );
+  const visible = limited ? filtered.slice(0, initialLimit) : filtered;
+  return (
+    <>
+      <div className="catalogtools">
+        <label className="searchbox">
+          <span aria-hidden="true">⌕</span>
+          <input
+            aria-label="Search pickles"
+            placeholder="Find your favourite..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          {q && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQ("")}
+            >
+              ×
+            </button>
+          )}
+        </label>
+
+        <span aria-live="polite">
+          {filtered.length} {filtered.length === 1 ? "variety" : "varieties"}
+        </span>
+      </div>
+      {filtered.length ? (
+        <>
+          <div className="product-grid">
+            {visible.map((p) => (
+              <ProductCard key={p.slug} product={p} />
+            ))}
+          </div>
+          {initialLimit && filtered.length > initialLimit && !q && (
+            <div className="catalog-more">
+              <button
+                type="button"
+                className="button outline"
+                onClick={(e) => {
+                  if (expanded) {
+                    const buttonTop = e.currentTarget
+                      .closest(".catalog-more")
+                      ?.getBoundingClientRect().top;
+
+                    setExpanded(false);
+
+                    requestAnimationFrame(() => {
+                      if (buttonTop !== undefined) {
+                        const currentTop = document
+                          .querySelector(".catalog-more")
+                          ?.getBoundingClientRect().top;
+
+                        if (currentTop !== undefined) {
+                          window.scrollBy(0, currentTop - buttonTop);
+                        }
+                      }
+                    });
+                  } else {
+                    setExpanded(true);
+                  }
+                }}
+              >
+                {expanded ? "Show less ↑" : "View more ↓"}
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="catalog-empty">
+          <span aria-hidden="true">⌕</span>
+          <h3>{q ? "No pickles found" : "No pickles available yet"}</h3>
+          <p>
+            {q
+              ? "Try another search, or clear it to see the full menu."
+              : "Please check back soon, or contact us for availability."}
+          </p>
+          {q && (
+            <button className="button outline" onClick={() => setQ("")}>
+              Clear search
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function ProductDetail({ product: p }: { product: Product }) {
+  const [variant, setVariant] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  const currentVariant = p.variants[variant];
+
+  const rawStock = currentVariant.stock_quantity;
+
+  const stock =
+    typeof rawStock === "number" && Number.isFinite(rawStock)
+      ? Math.max(0, Math.floor(rawStock))
+      : null;
+
+  const outOfStock = stock === 0;
+  const lowStock = stock !== null && stock > 0 && stock <= 5;
+  const maxQty = stock === null ? 50 : Math.min(50, stock);
+
+  const add = () => {
+    if (outOfStock || (stock !== null && qty > stock)) return;
+
+    const key = "pf-cart";
+    const arr = JSON.parse(localStorage.getItem(key) || "[]") as Item[];
+
+    const next = addCartLine(arr, {
+      slug: p.slug,
+      weight: currentVariant.weight,
+      qty,
+    });
+
+    localStorage.setItem(key, JSON.stringify(next));
+    window.dispatchEvent(new Event("cartchange"));
+
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 2200);
+  };
+
+  const selectVariant = (index: number) => {
+    const nextVariant = p.variants[index];
+    const nextStock = nextVariant.stock_quantity;
+
+    setVariant(index);
+
+    setQty((currentQty) => {
+      if (typeof nextStock !== "number") {
+        return Math.min(50, currentQty);
+      }
+
+      if (nextStock <= 0) return 1;
+
+      return Math.min(currentQty, nextStock, 50);
+    });
+
+    setAdded(false);
+  };
+
+  const imageUrl = p.imageUrl || `/products/${p.slug}.webp`;
+
+  const wa = `https://wa.me/91${
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8885851441"
+  }?text=${encodeURIComponent(
+    `Hello, I would like to order ${p.name} (${currentVariant.weight}) x ${qty}.`,
+  )}`;
+
+  return (
+    <main className="wrap detail">
+      <div
+        className="detailimage has-photo"
+        style={{
+          backgroundImage: `url("${imageUrl.replaceAll('"', "%22")}")`,
+        }}
+        role="img"
+        aria-label={`${p.name} pickle product photo`}
+      />
+
+      <div className="detailcopy">
+        <div className="crumb">
+          <Link href="/shop">Shop</Link> / {p.category}
+        </div>
+
+        <p className="eyebrow">{p.category}</p>
+        <h1>{p.name}</h1>
+        <p className="sub">Homemade taste, made with love.</p>
+
+        <strong className="price">{money(currentVariant.price)}</strong>
+
+        <label className="fieldtitle">Choose size</label>
+
+        <div className="variantrow">
+          {p.variants.map((v, i) => (
+            <button
+              key={v.weight}
+              type="button"
+              className={variant === i ? "selected" : ""}
+              aria-pressed={variant === i}
+              onClick={() => selectVariant(i)}
+            >
+              {v.weight}
+              <small>{money(v.price)}</small>
+            </button>
+          ))}
+        </div>
+
+        {stock !== null && (
+          <div
+            className={`stock-status ${
+              outOfStock
+                ? "stock-status--out"
+                : lowStock
+                  ? "stock-status--low"
+                  : "stock-status--available"
+            }`}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="stock-status__icon" aria-hidden="true">
+              {outOfStock ? "×" : lowStock ? "!" : "✓"}
+            </span>
+
+            <span className="stock-status__text">
+              <strong>
+                {outOfStock
+                  ? "Out of stock"
+                  : lowStock
+                    ? `Only ${stock} left!`
+                    : "In stock"}
+              </strong>
+
+              <small>
+                {outOfStock
+                  ? "This size is currently unavailable."
+                  : lowStock
+                    ? "Hurry, limited stock available."
+                    : "Ready to order."}
+              </small>
+            </span>
+          </div>
+        )}
+
+        <label className="fieldtitle">Quantity</label>
+
+        <div className={`qty ${outOfStock ? "qty-disabled" : ""}`}>
+          <button
+            type="button"
+            aria-label="Decrease quantity"
+            disabled={outOfStock || qty <= 1}
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+          >
+            −
+          </button>
+
+          <span aria-live="polite">{qty}</span>
+
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            disabled={outOfStock || qty >= maxQty}
+            onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+          >
+            +
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="button primary full desktop-add"
+          onClick={add}
+          disabled={outOfStock}
+        >
+          {outOfStock
+            ? "Out of stock"
+            : added
+              ? "Added to bag ✓"
+              : "Add to bag"}
+        </button>
+
+        
+<a
+  className={`button outline full ${
+    outOfStock ? "whatsapp-disabled" : ""
+  }`}
+  href={outOfStock ? undefined : wa}
+  target={outOfStock ? undefined : "_blank"}
+  rel={outOfStock ? undefined : "noreferrer"}
+  aria-disabled={outOfStock}
+  tabIndex={outOfStock ? -1 : 0}
+  onClick={(event) => {
+    if (outOfStock) event.preventDefault();
+  }}
+>
+  Order on WhatsApp
+</a>
+
+
+        <div className="trust">
+          <span>Homemade Taste</span>
+          <span>Fresh Ingredients</span>
+          <span>Traditional Recipe</span>
+          <span>Made With Love</span>
+        </div>
+
+        <p className="muted">
+          Product details will be updated by the business.
+        </p>
+      </div>
+
+      <div className="sticky-buy">
+        <span>
+          <small>
+            {p.name} · {currentVariant.weight}
+          </small>
+          <b>{money(currentVariant.price)}</b>
+        </span>
+
+        <button
+          type="button"
+          className="button primary"
+          onClick={add}
+          disabled={outOfStock}
+        >
+          {outOfStock ? "Out of stock" : added ? "Added ✓" : "Add to bag"}
+        </button>
+      </div>
+    </main>
+  );
+}
+
+export function Cart({ products }: { products: Product[] }) {
+  const [items, setItems] = useState<Item[]>([]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        setItems(JSON.parse(localStorage.getItem("pf-cart") || "[]"));
+      } catch {}
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const update = (next: Item[]) => {
+    setItems(next);
+    localStorage.setItem("pf-cart", JSON.stringify(next));
+    if (!next.length) sessionStorage.removeItem("pf-checkout-idempotency");
+    window.dispatchEvent(new Event("cartchange"));
+  };
+  const validItems = items.flatMap((item) => {
+    const product = products.find((p) => p.slug === item.slug);
+    const variant = product?.variants.find((v) => v.weight === item.weight);
+    return product && variant && Number.isInteger(item.qty) && item.qty > 0
+      ? [{ item, product, variant }]
+      : [];
+  });
+  const total = validItems.reduce(
+    (sum, { item, variant }) => sum + variant.price * item.qty,
+    0,
+  );
+  const wa = `https://wa.me/91${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8885851441"}?text=${encodeURIComponent("Hello, I would like to order: " + validItems.map(({ item, product }) => `${item.qty} × ${product.name} (${item.weight})`).join(", "))}`;
+  return (
+    <main className="wrap page">
+      <p className="eyebrow">YOUR SELECTION</p>
+      <h1>Your bag</h1>
+      {!validItems.length ? (
+        <div className="empty">
+          <p>
+            {items.length
+              ? "Your saved items are no longer available."
+              : "Your bag is waiting for something delicious."}
+          </p>
+          <Link href="/shop" className="button primary">
+            Explore pickles
+          </Link>
+        </div>
+      ) : (
+        <div className="cartlayout">
+          <div>
+            {validItems.map(({ item, product: p, variant: v }) => {
+              const idx = items.findIndex(
+                (x) => x.slug === item.slug && x.weight === item.weight,
+              );
+              return (
+                <div className="cartitem" key={`${item.slug}-${item.weight}`}>
+                  <div
+                    className="mini-jar"
+                    style={{
+                      backgroundImage: `url("/products/${item.slug}.webp")`,
+                    }}
+                    role="img"
+                    aria-label={`${p.name} pickle`}
+                  />
+                  <div className="cartdesc">
+                    <b>{p.name}</b>
+                    <span>
+                      {item.weight} · {money(v.price)}
+                    </span>
+                    <button
+                      className="remove"
+                      onClick={() => update(items.filter((_, j) => j !== idx))}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="qty">
+                    <button
+                      aria-label={`Decrease ${p.name} quantity`}
+                      onClick={() =>
+                        update(
+                          items.map((x, j) =>
+                            j === idx
+                              ? { ...x, qty: Math.max(1, x.qty - 1) }
+                              : x,
+                          ),
+                        )
+                      }
+                    >
+                      −
+                    </button>
+                    {item.qty}
+                    <button
+                      aria-label={`Increase ${p.name} quantity`}
+                      disabled={item.qty >= 50}
+                      onClick={() =>
+                        update(
+                          items.map((x, j) =>
+                            j === idx
+                              ? { ...x, qty: Math.min(50, x.qty + 1) }
+                              : x,
+                          ),
+                        )
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+                  <b>{money(v.price * item.qty)}</b>
+                </div>
+              );
+            })}
+          </div>
+          <aside className="summary">
+            <h2>Order summary</h2>
+            <div>
+              <span>Subtotal</span>
+              <b>{money(total)}</b>
+            </div>
+            <small>
+              Delivery charges, if applicable, will be confirmed before payment.
+            </small>
+            <Link href="/checkout" className="button primary full">
+              Continue to checkout
+            </Link>
+            <a
+              href={wa}
+              className="button outline full"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Order via WhatsApp
+            </a>
+          </aside>
+        </div>
+      )}
+    </main>
+  );
+}
+type RazorpayResult = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+type RazorpayOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (result: RazorpayResult) => void;
+  modal: { ondismiss: () => void };
+  prefill: { name: string; email: string; contact: string };
+  theme: { color: string };
+};
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayOptions) => { open: () => void };
+  }
+}
+function loadRazorpay(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      "script[data-razorpay-checkout]",
+    );
+    if (existing) {
+      existing.addEventListener(
+        "load",
+        () => resolve(Boolean(window.Razorpay)),
+        { once: true },
+      );
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.dataset.razorpayCheckout = "true";
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+const checkoutKeyStorage = "pf-checkout-idempotency";
+function idempotencyKeyForCart(lines: Item[]) {
+  const fingerprint = JSON.stringify(
+    lines
+      .map((line) => [line.slug, line.weight, line.qty])
+      .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+  );
+  const current = JSON.parse(
+    sessionStorage.getItem(checkoutKeyStorage) || "null",
+  ) as { fingerprint?: string; key?: string } | null;
+  if (current?.fingerprint === fingerprint && typeof current.key === "string")
+    return current.key;
+  const key = crypto.randomUUID();
+  sessionStorage.setItem(
+    checkoutKeyStorage,
+    JSON.stringify({ fingerprint, key }),
+  );
+  return key;
+}
+
+export function Checkout({ products }: { products: Product[] }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const [cartItems, setCartItems] = useState<Item[]>([]);
+  useEffect(() => {
+    try {
+      setCartItems(JSON.parse(localStorage.getItem("pf-cart") || "[]"));
+    } catch {
+      setCartItems([]);
+    }
+  }, []);
+  const pricedItems = cartItems.flatMap((item) => {
+    const product = products.find((p) => p.slug === item.slug);
+    const variant = product?.variants.find((v) => v.weight === item.weight);
+    return product && variant && Number.isInteger(item.qty) && item.qty > 0
+      ? [{ item, product, variant, lineTotal: variant.price * item.qty }]
+      : [];
+  });
+  const estimate = pricedItems.reduce((sum, line) => sum + line.lineTotal, 0);
+  const [form, setForm] = useState({
+    fullName: "",
+    phone: "",
+    email: "",
+    line1: "",
+    line2: "",
+    area: "",
+    city: "",
+    state: "",
+    pincode: "",
+  });
+  const field =
+    (name: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
+      setForm((current) => ({ ...current, [name]: event.target.value }));
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    setBusy(true);
+    let razorpayOpened = false;
+    try {
+      let items: Item[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem("pf-cart") || "[]") as Item[];
+      } catch {
+        items = [];
+      }
+      if (!Array.isArray(items) || !items.length) {
+        sessionStorage.removeItem(checkoutKeyStorage);
+        setError("Your bag is empty. Add a pickle before checkout.");
+        return;
+      }
+      const idempotencyKey = idempotencyKeyForCart(items);
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify({
+          customer: {
+            fullName: form.fullName,
+            phone: form.phone,
+            email: form.email || undefined,
+          },
+          address: {
+            line1: form.line1,
+            line2: form.line2 || undefined,
+            area: form.area || undefined,
+            city: form.city,
+            state: form.state,
+            pincode: form.pincode,
+          },
+          items: items.map((item) => ({
+            slug: item.slug,
+            weight: item.weight,
+            quantity: item.qty,
+          })),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(
+          typeof data.error === "string"
+            ? data.error
+            : "Could not start checkout. Please check your details and try again.",
+        );
+        return;
+      }
+      const {
+        orderId,
+        orderNumber,
+        accessToken,
+        razorpayOrderId,
+        keyId,
+        amount,
+        currency,
+      } = data;
+      if (
+        typeof orderId !== "string" ||
+        typeof orderNumber !== "string" ||
+        typeof accessToken !== "string" ||
+        typeof razorpayOrderId !== "string" ||
+        typeof keyId !== "string" ||
+        !Number.isFinite(amount) ||
+        typeof currency !== "string"
+      ) {
+        setError(
+          "The payment service returned an incomplete response. Please contact the business before retrying.",
+        );
+        return;
+      }
+      if (!(await loadRazorpay()) || !window.Razorpay) {
+        setNotice(
+          `Order ${orderNumber} was prepared, but the secure payment window could not load. Please contact us before retrying.`,
+        );
+        return;
+      }
+      const options: RazorpayOptions = {
+        key: keyId,
+        amount,
+        currency,
+        name: "Pickle Fusion",
+        description: `Order ${orderNumber}`,
+        order_id: razorpayOrderId,
+        prefill: {
+          name: form.fullName,
+          email: form.email,
+          contact: form.phone,
+        },
+        theme: { color: "#183b2b" },
+        modal: { ondismiss: () => setBusy(false) },
+        handler: async (payment) => {
+          setBusy(true);
+          setError("");
+          setNotice("Verifying your payment…");
+          try {
+            const verify = await fetch("/api/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId,
+                paymentId: payment.razorpay_payment_id,
+                razorpayOrderId: payment.razorpay_order_id,
+                signature: payment.razorpay_signature,
+                accessToken,
+              }),
+            });
+            const result = await verify.json().catch(() => ({}));
+
+            if (
+              !verify.ok ||
+              result.orderNumber !== orderNumber ||
+              !["PAID", "REFUND_PENDING"].includes(result.status)
+            ) {
+              setNotice("");
+              setError(
+                typeof result.error === "string"
+                  ? result.error
+                  : `Payment could not be confirmed. Please contact us with order ${orderNumber}.`,
+              );
+              setBusy(false);
+              return;
+            }
+
+            if (result.status === "REFUND_PENDING") {
+              localStorage.removeItem("pf-cart");
+              sessionStorage.removeItem(checkoutKeyStorage);
+              window.dispatchEvent(new Event("cartchange"));
+
+              setNotice(
+                `Payment received for order ${orderNumber}, but the reserved stock is no longer available. A refund is pending. Please contact us before placing another order.`,
+              );
+              setBusy(false);
+              return;
+            }
+
+            localStorage.removeItem("pf-cart");
+            sessionStorage.removeItem(checkoutKeyStorage);
+            window.dispatchEvent(new Event("cartchange"));
+            router.push(
+              `/order-success/${encodeURIComponent(orderNumber)}#orderId=${encodeURIComponent(orderId)}&accessToken=${encodeURIComponent(accessToken)}`,
+            );
+          } catch {
+            setNotice("");
+            setError(
+              `We could not verify payment. Please contact the business with order ${orderNumber}.`,
+            );
+            setBusy(false);
+          }
+        },
+      };
+      new window.Razorpay(options).open();
+      razorpayOpened = true;
+    } catch {
+      setError("We could not connect to checkout. Please try again.");
+    } finally {
+      if (!razorpayOpened) {
+        setBusy(false);
+      }
+    }
+  };
+  return (
+    <main className="wrap page checkout-page">
+      <p className="eyebrow">ALMOST THERE</p>
+      <h1>Checkout</h1>
+      <div className="checkout-layout">
+        <form className="checkout-form" onSubmit={submit}>
+          <section>
+            <h2>Contact details</h2>
+            <label>
+              Full name
+              <input
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={120}
+                value={form.fullName}
+                onChange={field("fullName")}
+              />
+            </label>
+            <div className="checkout-fields">
+              <label>
+                Phone number
+                <input
+                  autoComplete="tel"
+                  type="tel"
+                  required
+                  pattern="[+0-9 ()-]{10,20}"
+                  value={form.phone}
+                  onChange={field("phone")}
+                />
+              </label>
+              <label>
+                Email <small>(optional)</small>
+                <input
+                  autoComplete="email"
+                  type="email"
+                  value={form.email}
+                  onChange={field("email")}
+                />
+              </label>
+            </div>
+          </section>
+          <section>
+            <h2>Delivery address</h2>
+            <label>
+              Address line 1
+              <input
+                autoComplete="address-line1"
+                required
+                minLength={3}
+                maxLength={200}
+                value={form.line1}
+                onChange={field("line1")}
+              />
+            </label>
+            <label>
+              Address line 2 <small>(optional)</small>
+              <input
+                autoComplete="address-line2"
+                maxLength={200}
+                value={form.line2}
+                onChange={field("line2")}
+              />
+            </label>
+            <label>
+              Area / landmark <small>(optional)</small>
+              <input
+                maxLength={120}
+                value={form.area}
+                onChange={field("area")}
+              />
+            </label>
+            <div className="checkout-fields">
+              <label>
+                City
+                <input
+                  autoComplete="address-level2"
+                  required
+                  minLength={2}
+                  value={form.city}
+                  onChange={field("city")}
+                />
+              </label>
+              <label>
+                State
+                <input
+                  autoComplete="address-level1"
+                  required
+                  minLength={2}
+                  value={form.state}
+                  onChange={field("state")}
+                />
+              </label>
+              <label>
+                PIN code
+                <input
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  required
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={form.pincode}
+                  onChange={field("pincode")}
+                />
+              </label>
+            </div>
+          </section>
+          {error && (
+            <p role="alert" className="checkout-message error">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="checkout-message">
+              {notice}
+            </p>
+          )}
+          <button
+            className="button primary checkout-submit"
+            type="submit"
+            disabled={busy}
+          >
+            {busy ? "Preparing secure payment…" : "Continue to secure payment"}
+          </button>
+          <p className="checkout-fineprint">
+            Your order total and available items are confirmed securely by the
+            store before payment.
+          </p>
+        </form>
+        <aside className="checkout-aside">
+          <div className="checkout-summary">
+            <h2>Order summary</h2>
+            {pricedItems.length ? (
+              pricedItems.map(({ item, product, lineTotal }) => (
+                <div
+                  className="checkout-line"
+                  key={`${item.slug}-${item.weight}`}
+                >
+                  <span>
+                    <b>{product.name}</b>
+                    <small>
+                      {item.weight} · Qty {item.qty}
+                    </small>
+                  </span>
+                  <strong>{money(lineTotal)}</strong>
+                </div>
+              ))
+            ) : (
+              <p className="checkout-empty">
+                Your bag is empty. <Link href="/shop">Browse pickles</Link>.
+              </p>
+            )}
+            <div className="checkout-total">
+              <span>Estimated subtotal</span>
+              <b>{money(estimate)}</b>
+            </div>
+            <div className="checkout-shipping">
+              <span>Shipping</span>
+              <b>To be confirmed</b>
+            </div>
+            <p className="checkout-estimate">
+              Estimate only. The store will confirm available items, shipping,
+              and final total before payment.
+            </p>
+          </div>
+          <div className="notice">
+            <b>Secure payment</b>
+            <p>
+              Payment is processed through Razorpay. Your payment is only
+              complete after the store verifies it.
+            </p>
+            <span>
+              Questions?{" "}
+              <a
+                href={`https://wa.me/91${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8885851441"}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Contact us on WhatsApp
+              </a>
+            </span>
+          </div>
+        </aside>
+      </div>
+      <style jsx>{`
+        .checkout-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.8fr);
+          gap: 34px;
+          align-items: start;
+        }
+        .checkout-form {
+          padding: 28px;
+          background: #fff;
+          border: 1px solid #e8dfd1;
+          box-shadow: 0 12px 30px #3927110a;
+        }
+        .checkout-form section + section {
+          margin-top: 30px;
+          padding-top: 25px;
+          border-top: 1px solid #eee7dc;
+        }
+        .checkout-form h2,
+        .checkout-summary h2 {
+          font:
+            600 22px "Playfair Display",
+            serif;
+          margin: 0 0 18px;
+        }
+        .checkout-form label {
+          display: block;
+          margin: 0 0 15px;
+          font-size: 11px;
+          font-weight: 700;
+          color: #42382b;
+        }
+        .checkout-form label small {
+          font-weight: 400;
+          color: #81796b;
+        }
+        .checkout-form input {
+          display: block;
+          width: 100%;
+          margin-top: 7px;
+          padding: 12px;
+          border: 1px solid #ddd4c6;
+          border-radius: 2px;
+          background: #fdfcf9;
+          outline-color: #c3994c;
+          font-size: 13px;
+        }
+        .checkout-fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+        .checkout-fields:last-child {
+          grid-template-columns: 1.1fr 1.1fr 0.8fr;
+        }
+        .checkout-aside {
+          position: sticky;
+          top: 100px;
+          display: grid;
+          gap: 15px;
+        }
+        .checkout-summary {
+          padding: 22px;
+          background: #fff;
+          border: 1px solid #e3d9c7;
+          box-shadow: 0 10px 25px #4733160a;
+        }
+        .checkout-summary h2 {
+          font-size: 21px;
+        }
+        .checkout-line {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 0;
+          border-top: 1px solid #eee7dc;
+          font-size: 12px;
+        }
+        .checkout-line span {
+          display: grid;
+          gap: 4px;
+        }
+        .checkout-line small {
+          color: #81796b;
+          font-size: 10px;
+        }
+        .checkout-line strong {
+          white-space: nowrap;
+          color: #5b171b;
+        }
+        .checkout-total,
+        .checkout-shipping {
+          display: flex;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 13px 0;
+          border-top: 1px solid #ded4c2;
+          font-size: 12px;
+        }
+        .checkout-shipping {
+          padding-top: 0;
+          color: #81796b;
+          font-size: 11px;
+        }
+        .checkout-estimate,
+        .checkout-empty {
+          margin: 0;
+          font-size: 10px;
+          line-height: 1.6;
+          color: #81796b;
+        }
+        .checkout-empty a {
+          color: #183b2b;
+          text-decoration: underline;
+        }
+        .checkout-aside .notice {
+          border: 1px solid #e3d9c7;
+        }
+        .checkout-aside .notice span {
+          font-size: 11px;
+          color: #81796b;
+        }
+        .checkout-aside .notice a {
+          color: #183b2b;
+          text-decoration: underline;
+        }
+        .checkout-submit {
+          width: 100%;
+          margin-top: 8px;
+        }
+        .checkout-submit:disabled {
+          opacity: 0.65;
+          cursor: wait;
+        }
+        .checkout-message {
+          padding: 13px;
+          margin: 15px 0;
+          background: #f3eedf;
+          color: #42382b;
+          font-size: 12px;
+          line-height: 1.6;
+        }
+        .checkout-message.error {
+          background: #fbefed;
+          color: #752c2b;
+        }
+        .checkout-fineprint {
+          font-size: 10px;
+          line-height: 1.6;
+          color: #81796b;
+        }
+        .checkout-page h1 {
+          margin-bottom: 25px;
+        }
+        @media (max-width: 800px) {
+          .checkout-layout {
+            grid-template-columns: 1fr;
+            gap: 18px;
+          }
+          .checkout-aside {
+            position: static;
+            grid-row: 1;
+          }
+          .checkout-form {
+            padding: 20px;
+          }
+          .checkout-fields:last-child {
+            grid-template-columns: 1fr 1fr;
+          }
+          .checkout-fields:last-child label:last-child {
+            grid-column: 1/-1;
+          }
+        }
+        @media (max-width: 390px) {
+          .checkout-fields,
+          .checkout-fields:last-child {
+            grid-template-columns: 1fr;
+          }
+          .checkout-fields:last-child label:last-child {
+            grid-column: auto;
+          }
+        }
+      `}</style>
+    </main>
+  );
 }

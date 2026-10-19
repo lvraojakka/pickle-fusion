@@ -1,9 +1,15 @@
-import 'server-only';
+import "server-only";
 
-import { products as seedProducts, type Product } from './catalog';
-import { getSupabaseServerClient } from './supabase-server';
+import type { Product } from "./catalog";
+import { getSupabaseServerClient } from "./supabase-server";
 
-type VariantRow = { weight: string; price: number; is_active: boolean };
+type VariantRow = {
+  weight: string;
+  price: number;
+  is_active: boolean;
+  stock_quantity: number | null;
+};
+
 type ProductRow = {
   name: string;
   slug: string;
@@ -12,8 +18,10 @@ type ProductRow = {
   product_variants: VariantRow[] | null;
 };
 
-function categoryName(value: ProductRow['categories']): string {
-  return Array.isArray(value) ? value[0]?.name ?? '' : value?.name ?? '';
+function categoryName(value: ProductRow["categories"]): string {
+  return Array.isArray(value)
+    ? value[0]?.name ?? ""
+    : value?.name ?? "";
 }
 
 function toProduct(row: ProductRow): Product {
@@ -24,55 +32,99 @@ function toProduct(row: ProductRow): Product {
     imageUrl: row.image_url,
     variants: (row.product_variants ?? [])
       .filter((variant) => variant.is_active)
-      .map(({ weight, price }) => ({ weight, price }))
-      .sort((a, b) => ['250g', '500g', '1kg'].indexOf(a.weight) - ['250g', '500g', '1kg'].indexOf(b.weight)),
+      .map(({ weight, price, stock_quantity }) => ({
+        weight,
+        price,
+        stock_quantity,
+      }))
+      .sort(
+        (a, b) =>
+          ["250g", "500g", "1kg"].indexOf(a.weight) -
+          ["250g", "500g", "1kg"].indexOf(b.weight),
+      ),
   };
 }
 
-const PRODUCT_SELECT = 'name,slug,image_url,categories!inner(name),product_variants(weight,price,is_active)';
+const PRODUCT_SELECT =
+  "name,slug,image_url,categories!inner(name),product_variants(weight,price,is_active,stock_quantity)";
 
-/** Fetch active products and prices from Supabase; use the authored seed only in unconfigured local development. */
-export async function listProducts(options: { category?: string } = {}): Promise<Product[]> {
+/** Fetch active products and their active variants from Supabase. */
+export async function listProducts(
+  options: { category?: string } = {},
+): Promise<Product[]> {
   const supabase = getSupabaseServerClient();
+
   if (!supabase) {
-    return options.category
-      ? seedProducts.filter((product) => product.category === options.category)
-      : seedProducts;
+    throw new Error("Supabase is not configured.");
   }
 
-  let query = supabase.from('products').select(PRODUCT_SELECT).eq('is_active', true);
-  if (options.category) query = query.eq('categories.name', options.category);
-  const { data, error } = await query.order('name');
-  if (error) throw new Error(`Could not load products: ${error.message}`);
-  return ((data ?? []) as unknown as ProductRow[]).map(toProduct).filter((product) => product.variants.length > 0);
+  let query = supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("is_active", true);
+
+  if (options.category) {
+    query = query.eq("categories.name", options.category);
+  }
+
+  const { data, error } = await query.order("name");
+
+  if (error) {
+    throw new Error(`Could not load products: ${error.message}`);
+  }
+
+  return ((data ?? []) as unknown as ProductRow[])
+    .map(toProduct)
+    .filter((product) => product.variants.length > 0);
 }
 
-/** Fetch a single active product and its active variants. */
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+/** Fetch a single active product and its active variants from Supabase. */
+export async function getProductBySlug(
+  slug: string,
+): Promise<Product | null> {
   const supabase = getSupabaseServerClient();
-  if (!supabase) return seedProducts.find((product) => product.slug === slug) ?? null;
+
+  if (!supabase) {
+    throw new Error("Supabase is not configured.");
+  }
 
   const { data, error } = await supabase
-    .from('products')
+    .from("products")
     .select(PRODUCT_SELECT)
-    .eq('is_active', true)
-    .eq('slug', slug)
+    .eq("is_active", true)
+    .eq("slug", slug)
     .maybeSingle();
-  if (error) throw new Error(`Could not load product: ${error.message}`);
-  if (!data) return null;
+
+  if (error) {
+    throw new Error(`Could not load product: ${error.message}`);
+  }
+
+  if (!data) {
+    return null;
+  }
+
   const product = toProduct(data as unknown as ProductRow);
-  return product.variants.length ? product : null;
+
+  return product.variants.length > 0 ? product : null;
 }
 
-/** Category list for storefront navigation, derived from active products. */
+/** Fetch categories that have active products from Supabase. */
 export async function listCategories(): Promise<string[]> {
   const supabase = getSupabaseServerClient();
-  if (!supabase) return [...new Set(seedProducts.map((product) => product.category))];
+
+  if (!supabase) {
+    throw new Error("Supabase is not configured.");
+  }
+
   const { data, error } = await supabase
-    .from('categories')
-    .select('name,products!inner(is_active)')
-    .eq('products.is_active', true)
-    .order('name');
-  if (error) throw new Error(`Could not load categories: ${error.message}`);
+    .from("categories")
+    .select("name,products!inner(is_active)")
+    .eq("products.is_active", true)
+    .order("name");
+
+  if (error) {
+    throw new Error(`Could not load categories: ${error.message}`);
+  }
+
   return [...new Set((data ?? []).map((row) => row.name as string))];
 }
