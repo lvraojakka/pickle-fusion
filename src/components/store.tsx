@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { money, type Product } from "@/lib/catalog";
+import { money, type Product, RazorpayOptions } from "@/lib/catalog";
 import { addCartLine, CartLine } from "@/lib/cart";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, UserRound } from "lucide-react";
 import {
   Leaf,
   ShieldCheck,
@@ -13,6 +13,7 @@ import {
   LockKeyhole,
   ChevronRight,
 } from "lucide-react";
+import { supabaseAuth } from "@/lib/supabase/supabase-client";
 type Item = CartLine;
 
 export function StoreHeader() {
@@ -123,7 +124,14 @@ export function StoreHeader() {
           >
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
           </button>
-
+          <Link
+            href="/account"
+            className="header-account-icon"
+            aria-label="My Account"
+            title="My Account"
+          >
+            <UserRound size={21} strokeWidth={1.7} />
+          </Link>
           <Link
             className="cartlink"
             href="/cart"
@@ -725,23 +733,21 @@ export function ProductDetail({ product: p }: { product: Product }) {
               : "Add to bag"}
         </button>
 
-        
-<a
-  className={`button outline full ${
-    outOfStock ? "whatsapp-disabled" : ""
-  }`}
-  href={outOfStock ? undefined : wa}
-  target={outOfStock ? undefined : "_blank"}
-  rel={outOfStock ? undefined : "noreferrer"}
-  aria-disabled={outOfStock}
-  tabIndex={outOfStock ? -1 : 0}
-  onClick={(event) => {
-    if (outOfStock) event.preventDefault();
-  }}
->
-  Order on WhatsApp
-</a>
-
+        <a
+          className={`button outline full ${
+            outOfStock ? "whatsapp-disabled" : ""
+          }`}
+          href={outOfStock ? undefined : wa}
+          target={outOfStock ? undefined : "_blank"}
+          rel={outOfStock ? undefined : "noreferrer"}
+          aria-disabled={outOfStock}
+          tabIndex={outOfStock ? -1 : 0}
+          onClick={(event) => {
+            if (outOfStock) event.preventDefault();
+          }}
+        >
+          Order on WhatsApp
+        </a>
 
         <div className="trust">
           <span>Homemade Taste</span>
@@ -911,23 +917,7 @@ export function Cart({ products }: { products: Product[] }) {
     </main>
   );
 }
-type RazorpayResult = {
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-};
-type RazorpayOptions = {
-  key: string;
-  amount: number;
-  currency: string;
-  name: string;
-  description: string;
-  order_id: string;
-  handler: (result: RazorpayResult) => void;
-  modal: { ondismiss: () => void };
-  prefill: { name: string; email: string; contact: string };
-  theme: { color: string };
-};
+
 declare global {
   interface Window {
     Razorpay?: new (options: RazorpayOptions) => { open: () => void };
@@ -984,6 +974,45 @@ export function Checkout({ products }: { products: Product[] }) {
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [cartItems, setCartItems] = useState<Item[]>([]);
+
+  const indianStates = [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry",
+  ];
   useEffect(() => {
     try {
       setCartItems(JSON.parse(localStorage.getItem("pf-cart") || "[]"));
@@ -991,6 +1020,124 @@ export function Checkout({ products }: { products: Product[] }) {
       setCartItems([]);
     }
   }, []);
+
+useEffect(() => {
+  let active = true;
+
+  async function loadCheckoutAccount() {
+    try {
+      // 1. Get the current Supabase session
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabaseAuth.auth.getSession();
+
+      if (sessionError) {
+        console.error("Checkout session error:", sessionError.message);
+        return;
+      }
+
+      if (!session?.access_token) {
+        console.info(
+          "No active Supabase session. Continuing as guest checkout.",
+        );
+        return;
+      }
+
+      // 2. Prepare authenticated API headers
+      const headers = {
+        Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": "application/json",
+      };
+
+      // 3. Load profile and saved addresses together
+      const [profileResponse, addressResponse] = await Promise.all([
+        fetch("/api/account/profile", {
+          method: "POST",
+          headers,
+          cache: "no-store",
+        }),
+        fetch("/api/account/addresses", {
+          method: "GET",
+          headers,
+          cache: "no-store",
+        }),
+      ]);
+
+      // 4. Check API responses
+      if (!profileResponse.ok) {
+        console.error(
+          "Profile API failed:",
+          profileResponse.status,
+          await profileResponse.text(),
+        );
+      }
+
+      if (!addressResponse.ok) {
+        console.error(
+          "Address API failed:",
+          addressResponse.status,
+          await addressResponse.text(),
+        );
+      }
+
+      // Continue if either API succeeded
+      let profileData: any = {};
+      let addressData: any = {};
+
+      if (profileResponse.ok) {
+        profileData = await profileResponse.json();
+      }
+
+      if (addressResponse.ok) {
+        addressData = await addressResponse.json();
+      }
+
+      if (!active) return;
+
+      // 5. Read the saved customer profile
+      const savedCustomer = profileData?.profile ?? null;
+
+      // 6. Read saved addresses
+      const addresses: any[] = Array.isArray(addressData?.addresses)
+        ? addressData.addresses
+        : [];
+
+      // Prefer the default address; otherwise use the first saved address
+      const savedAddress =
+        addresses.find(
+          (address) =>
+            address.is_default === true ||
+            address.is_default === "true",
+        ) ?? addresses[0] ?? null;
+
+      // 7. Fill checkout fields without overwriting user-entered values
+      setForm((current) => ({
+        ...current,
+
+        fullName: current.fullName || savedCustomer?.fullName || "",
+        phone: current.phone || savedCustomer?.phone || "",
+        email: current.email || savedCustomer?.email || "",
+
+        line1: current.line1 || savedAddress?.line1 || "",
+        line2: current.line2 || savedAddress?.line2 || "",
+        area: current.area || savedAddress?.area || "",
+        city: current.city || savedAddress?.city || "",
+        state: current.state || savedAddress?.state || "",
+        pincode: current.pincode || savedAddress?.pincode || "",
+      }));
+    } catch (error) {
+      console.error("Could not load checkout account:", error);
+      // Keep guest checkout available if account loading fails.
+    }
+  }
+
+  void loadCheckoutAccount();
+
+  return () => {
+    active = false;
+  };
+}, []);
   const pricedItems = cartItems.flatMap((item) => {
     const product = products.find((p) => p.slug === item.slug);
     const variant = product?.variants.find((v) => v.weight === item.weight);
@@ -1010,6 +1157,7 @@ export function Checkout({ products }: { products: Product[] }) {
     state: "",
     pincode: "",
   });
+
   const field =
     (name: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
       setForm((current) => ({ ...current, [name]: event.target.value }));
@@ -1266,13 +1414,37 @@ export function Checkout({ products }: { products: Product[] }) {
               </label>
               <label>
                 State
-                <input
-                  autoComplete="address-level1"
+                <select
                   required
-                  minLength={2}
                   value={form.state}
-                  onChange={field("state")}
-                />
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      state: event.target.value,
+                    }))
+                  }
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    marginTop: "7px",
+                    padding: "12px",
+                    border: "1px solid #ddd4c6",
+                    borderRadius: "2px",
+                    backgroundColor: "#fdfcf9",
+                    color: form.state ? "#42382b" : "#81796b",
+                    outlineColor: "#c3994c",
+                    fontSize: "13px",
+                    fontFamily: "inherit",
+                    cursor: "pointer",
+                  }}
+                >
+                  <option value="">Select state </option>
+                  {indianStates.map((state) => (
+                    <option key={state} value={state}>
+                      {state}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 PIN code

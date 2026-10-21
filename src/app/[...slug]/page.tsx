@@ -400,7 +400,10 @@ export default async function Route({
       </main>
     );
   if (path === "cart") return <Cart products={await listProducts()} />;
-  if (path === "checkout") return <Checkout products={await listProducts()} />;
+  if (path === "checkout") { return <Checkout products={await listProducts()} />;
+
+}
+
 
 if (path.startsWith("categories/")) {
   const categorySlug = slug[1];

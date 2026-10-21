@@ -81,8 +81,68 @@ begin
     raise exception 'One or more items are unavailable' using errcode = '22023';
   end if;
 
-  insert into public.customers(full_name, phone, email)
-  values (p_customer->>'fullName', p_customer->>'phone', nullif(p_customer->>'email','')) returning id into v_customer_id;
+  -- Reuse an existing customer when the mobile number matches.
+  -- Lock checkouts for the same normalized 10-digit number.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(
+      pg_catalog.right(
+        pg_catalog.regexp_replace(
+          coalesce(p_customer->>'phone', ''),
+          '[^0-9]', '', 'g'
+        ),
+        10
+      ),
+      0
+    )
+  );
+
+  -- Find an existing customer using the last 10 digits of the phone.
+  select c.id
+  into v_customer_id
+  from public.customers c
+  where length(
+    pg_catalog.regexp_replace(
+      coalesce(c.phone, ''),
+      '[^0-9]', '', 'g'
+    )
+  ) >= 10
+    and length(
+      pg_catalog.regexp_replace(
+        coalesce(p_customer->>'phone', ''),
+        '[^0-9]', '', 'g'
+      )
+    ) >= 10
+    and pg_catalog.right(
+      pg_catalog.regexp_replace(
+        coalesce(c.phone, ''),
+        '[^0-9]', '', 'g'
+      ),
+      10
+    ) = pg_catalog.right(
+      pg_catalog.regexp_replace(
+        coalesce(p_customer->>'phone', ''),
+        '[^0-9]', '', 'g'
+      ),
+      10
+    )
+  order by c.created_at asc, c.id asc
+  limit 1
+  for update;
+
+  -- Create a customer only if no matching phone exists.
+  if v_customer_id is null then
+    insert into public.customers (
+      full_name,
+      phone,
+      email
+    )
+    values (
+      p_customer->>'fullName',
+      p_customer->>'phone',
+      nullif(p_customer->>'email', '')
+    )
+    returning id into v_customer_id;
+  end if;
   insert into public.addresses(customer_id,line1,line2,area,city,state,pincode)
   values (v_customer_id,p_address->>'line1',nullif(p_address->>'line2',''),nullif(p_address->>'area',''),
     p_address->>'city',p_address->>'state',p_address->>'pincode') returning id into v_address_id;

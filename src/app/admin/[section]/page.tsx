@@ -26,6 +26,8 @@ import {
 } from "@/app/admin/actions";
 
 import { notFound } from "next/navigation";
+import CustomersPage from "../CustomersPage";
+import OrdersSection from "../OrdersSection";
 
 type Section = {
   title: string;
@@ -56,20 +58,20 @@ const sections: Record<string, Section> = {
     note: "Category changes use the authenticated administrator session and database RLS.",
   },
 
-  orders: {
-    title: "Orders",
-    table: "orders",
-    select:
-      "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at",
-    note: "Payment and refund status is provider-controlled. This form updates operational and shipping status only.",
-  },
+ orders: {
+  title: "Orders",
+  table: "orders",
+  select:
+    "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at",
+  note: "Payment and refund status is provider-controlled. This form updates operational and shipping status only.",
+},
 
-  customers: {
-    title: "Customers",
-    table: "customers",
-    select: "id,full_name,phone,email,created_at",
-    note: "Customer personal data is visible only after administrator RLS rules are configured.",
-  },
+customers: {
+  title: "Customers",
+  table: "customers",
+  select: "id,full_name,phone,email,created_at",
+  note: "Customer personal data is visible only after administrator RLS rules are configured.",
+},
 
   inventory: {
     title: "Inventory",
@@ -150,7 +152,24 @@ export default async function AdminSectionPage({
 
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
   const inventoryRows = rows as unknown as InventoryRow[];
+  type CustomerOrderRow = {
+  id: string;
+  customer_id: string | null;
+  created_at: string;
+  total: number | string | null;
+};
 
+const { data: customerOrderData, error: customerOrderError } =
+  section === "customers"
+    ? await client
+        .from("orders")
+        .select("id,customer_id,created_at,total")
+        .order("created_at", { ascending: false })
+        .limit(1000)
+    : { data: [] as CustomerOrderRow[], error: null };
+
+const orderRows: CustomerOrderRow[] =
+  (customerOrderData ?? []) as CustomerOrderRow[];
   /*
    * Product categories
    */
@@ -273,15 +292,36 @@ export default async function AdminSectionPage({
     (orderAddresses ?? []).map((address) => [address.id, address]),
   );
 
-  const itemsByOrder = new Map<string, typeof orderItems>();
+const itemsByOrder = new Map<
+  string,
+  {
+    id: string | number;
+    order_id: string | number;
+    product_name: string;
+    weight: string;
+    quantity: number;
+    unit_price: number;
+    line_total: number;
+  }[]
+>();
 
-  for (const item of orderItems ?? []) {
-    const found = itemsByOrder.get(item.order_id) ?? [];
+for (const item of orderItems ?? []) {
+  const orderId = String(item.order_id);
+  const existing = itemsByOrder.get(orderId) ?? [];
 
-    found.push(item);
+  existing.push({
+    ...item,
+    id: item.id,
+    order_id: item.order_id,
+    product_name: String(item.product_name ?? ""),
+    weight: String(item.weight ?? ""),
+    quantity: Number(item.quantity ?? 0),
+    unit_price: Number(item.unit_price ?? 0),
+    line_total: Number(item.line_total ?? 0),
+  });
 
-    itemsByOrder.set(item.order_id, found);
-  }
+  itemsByOrder.set(orderId, existing);
+}
 
   return (
     <AdminShell>
@@ -373,280 +413,29 @@ export default async function AdminSectionPage({
             ORDERS
         ====================================================== */}
 
-        {section === "orders" && (
-          <section className="admin-panel">
-            <h2>
-              Orders and fulfilment{" "}
-              <span className="admin-tag">{rows.length} shown</span>
-            </h2>
-
-            {rows.length === 0 && !error ? (
-              <div className="admin-empty">No orders yet.</div>
-            ) : error ? (
-              <div className="admin-note">
-                Orders could not be loaded. Confirm the table exists and RLS
-                permits administrator reads.
-              </div>
-            ) : (
-              rows.map((row) => {
-                const id = String(row.id);
-
-                const customer = customerById.get(
-                  String(row.customer_id ?? ""),
-                );
-
-                const address = addressById.get(String(row.address_id ?? ""));
-
-                const items = itemsByOrder.get(id) ?? [];
-
-                const flow = [
-                  "PENDING",
-                  "PAID",
-                  "CONFIRMED",
-                  "PROCESSING",
-                  "PACKED",
-                  "SHIPPED",
-                  "DELIVERED",
-                ];
-
-                const current = String(row.status);
-
-                const at = flow.indexOf(current);
-
-                const activeAt =
-                  current === "PAYMENT_PENDING"
-                    ? 0
-                    : current === "OUT_FOR_DELIVERY"
-                      ? 5
-                      : at;
-
-                const terminal = [
-                  "CANCELLED",
-                  "REFUND_PENDING",
-                  "REFUNDED",
-                ].includes(current);
-
-                return (
-                  <article className="admin-order" key={id}>
-                    <div className="admin-order-head">
-                      <div>
-                        <strong>{String(row.order_number)}</strong>
-
-                        <small>Placed {fmt(row.created_at)}</small>
-                      </div>
-
-                      <span className="admin-tag">
-                        {current.replaceAll("_", " ")}
-                      </span>
-                    </div>
-
-                    <div className="admin-order-grid">
-                      <section>
-                        <h3>Customer</h3>
-
-                        <p>
-                          {customer?.full_name ??
-                            "Customer details unavailable"}
-                        </p>
-
-                        {customer?.phone && (
-                          <p>
-                            <a href={`tel:${customer.phone}`}>
-                              {customer.phone}
-                            </a>
-                          </p>
-                        )}
-
-                        {customer?.email && <p>{customer.email}</p>}
-                      </section>
-
-                      <section>
-                        <h3>Delivery address</h3>
-
-                        <p>
-                          {address
-                            ? [
-                                address.line1,
-                                address.line2,
-                                address.area,
-                                address.city,
-                                address.state,
-                                address.pincode,
-                              ]
-                                .filter(Boolean)
-                                .join(", ")
-                            : "Address details unavailable"}
-                        </p>
-                      </section>
-
-                      <section>
-                        <h3>Payment & totals</h3>
-
-                        <p>
-                          Payment: <b>{String(row.payment_status)}</b>
-                        </p>
-
-                        <p>
-                          Subtotal ₹{fmt(row.subtotal)} · Discount ₹
-                          {fmt(row.discount)} · Shipping ₹{fmt(row.shipping)}
-                        </p>
-
-                        <p className="admin-order-total">
-                          Total ₹{fmt(row.total)}
-                        </p>
-                      </section>
-                    </div>
-
-                    <div className="admin-order-items">
-                      <h3>Items</h3>
-
-                      {items.length ? (
-                        items.map((item) => (
-                          <div className="admin-order-item" key={item.id}>
-                            <span>
-                              {item.product_name}
-
-                              <small>
-                                {item.weight} × {item.quantity}
-                              </small>
-                            </span>
-
-                            <b>₹{fmt(item.line_total)}</b>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="admin-muted">
-                          Order items are unavailable.
-                        </p>
-                      )}
-                    </div>
-
-                    <div
-                      className="admin-timeline"
-                      aria-label={`Order progress: ${current.replaceAll(
-                        "_",
-                        " ",
-                      )}`}
-                    >
-                      {flow.map((step, index) => (
-                        <div
-                          className={
-                            !terminal && activeAt >= index ? "complete" : ""
-                          }
-                          key={step}
-                        >
-                          <span>{index + 1}</span>
-
-                          <small>{step.replaceAll("_", " ")}</small>
-                        </div>
-                      ))}
-                    </div>
-
-                    {terminal && (
-                      <p className="admin-note">
-                        This order is{" "}
-                        {current.replaceAll("_", " ").toLowerCase()}.
-                      </p>
-                    )}
-
-                    <form
-                      action={updateOrderStatus}
-                      className="admin-form admin-inline"
-                    >
-                      <input type="hidden" name="id" value={id} />
-
-                      <label>
-                        Order status
-                        <select name="status" defaultValue={current}>
-                          {[
-                            "PENDING",
-                            "PAYMENT_PENDING",
-                            "PAID",
-                            "CONFIRMED",
-                            "PROCESSING",
-                            "PACKED",
-                            "SHIPPED",
-                            "OUT_FOR_DELIVERY",
-                            "DELIVERED",
-                            "CANCELLED",
-                            "REFUND_PENDING",
-                            "REFUNDED",
-                          ].map((status) => (
-                            <option key={status}>{status}</option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label>
-                        Shipping status
-                        <select
-                          name="shipping_status"
-                          defaultValue={String(row.shipping_status)}
-                        >
-                          {[
-                            "PENDING",
-                            "READY_TO_SHIP",
-                            "SHIPPED",
-                            "IN_TRANSIT",
-                            "OUT_FOR_DELIVERY",
-                            "DELIVERED",
-                          ].map((status) => (
-                            <option key={status}>{status}</option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <button className="admin-button">
-                        Save fulfilment status
-                      </button>
-                    </form>
-                  </article>
-                );
-              })
-            )}
-          </section>
-        )}
+{section === "orders" && (
+  <OrdersSection
+    rows={rows}
+    customerById={customerById}
+    addressById={addressById}
+    itemsByOrder={itemsByOrder}
+    error={error}
+    updateOrderStatus={updateOrderStatus}
+  />
+)}
 
         {/* =====================================================
             CUSTOMERS
         ====================================================== */}
 
-        {section === "customers" && (
-          <section className="admin-panel">
-            <h2>
-              Customers <span className="admin-tag">{rows.length} shown</span>
-            </h2>
-
-            {error ? (
-              <div className="admin-note">
-                Customers could not be loaded. Confirm the table exists and RLS
-                permits administrator reads.
-              </div>
-            ) : rows.length === 0 ? (
-              <div className="admin-empty">No customers found.</div>
-            ) : (
-              rows.map((row) => (
-                <div className="admin-inline" key={String(row.id)}>
-                  <strong>{String(row.full_name)}</strong>
-
-                  <span>{String(row.phone ?? "—")}</span>
-
-                  <span>{String(row.email ?? "—")}</span>
-
-                  <span>{fmt(row.created_at)}</span>
-
-                  <form action={deleteCustomer}>
-                    <input type="hidden" name="id" value={String(row.id)} />
-
-                    <button type="submit" className="admin-delete-button">
-                      Delete
-                    </button>
-                  </form>
-                </div>
-              ))
-            )}
-          </section>
-        )}
+{section === "customers" && (
+  <CustomersPage
+    rows={rows}
+    orders={orderRows}
+    error={Boolean(error || customerOrderError)}
+    deleteCustomer={deleteCustomer}
+  />
+)}
 
         {/* =====================================================
             INVENTORY

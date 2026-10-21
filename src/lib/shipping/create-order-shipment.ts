@@ -1,5 +1,5 @@
 
-import { adminDb } from '@/lib/supabase-admin';
+import { adminDb } from '@/lib/supabase/supabase-admin';
 import { shiprocket } from '@/lib/shipping/shiprocket';
 
 type OrderRow = {
@@ -123,6 +123,7 @@ export async function createOrderShipment(orderId: string): Promise<void> {
       process.env.SHIPROCKET_PICKUP_LOCATION,
       'SHIPROCKET_PICKUP_LOCATION',
     );
+console.log('pickupLocation=====', pickupLocation);
 
     const length = Number(process.env.SHIPROCKET_LENGTH_CM || 15);
     const breadth = Number(process.env.SHIPROCKET_BREADTH_CM || 15);

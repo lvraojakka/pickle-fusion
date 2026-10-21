@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Product } from "./catalog";
-import { getSupabaseServerClient } from "./supabase-server";
+import { getSupabaseServerClient } from "./supabase/supabase-server";
 
 type VariantRow = {
   weight: string;

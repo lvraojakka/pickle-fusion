@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 
-const DEFAULT_BASE_URL = "https://apiv2.shiprocket.in/v1/external";
+const DEFAULT_BASE_URL =
+  "https://apiv2.shiprocket.in/v1/external";
 
 const baseUrl = () =>
-  (process.env.SHIPROCKET_API_URL || DEFAULT_BASE_URL).replace(/\/$/, "");
+  (process.env.SHIPROCKET_API_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
 
 export type ShiprocketOrder = {
   order_id: string;
@@ -74,6 +75,8 @@ function credentials() {
 
 async function token(forceRefresh = false): Promise<string> {
   const { email, password, identity } = credentials();
+console.log('email ,', email);
+console.log('password ,', password);
   if (
     !forceRefresh &&
     tokenCache?.identity === identity &&
@@ -81,23 +84,49 @@ async function token(forceRefresh = false): Promise<string> {
   ) {
     return tokenCache.token;
   }
+
   const response = await fetch(`${baseUrl()}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
     cache: "no-store",
   });
-  if (!response.ok)
-    throw new Error(`Shiprocket authentication failed (${response.status}).`);
-  const payload = (await response.json()) as { token?: unknown };
-  if (typeof payload.token !== "string" || !payload.token)
-    throw new Error("Shiprocket authentication returned no token.");
-  // Shiprocket documents a 240-hour lifetime. Refresh one day early to avoid using an expiring token.
+
+  const responseText = await response.text();
+
+  if (!response.ok) {
+    // Do not log credentials or authentication tokens.
+    const safeBody = responseText
+      .replace(/"token"\s*:\s*"[^"]*"/gi, '"token":"[REDACTED]"')
+      .slice(0, 500);
+
+    throw new Error(
+      `Shiprocket authentication failed (${response.status}): ${safeBody}`,
+    );
+  }
+
+  let payload: { token?: unknown };
+
+  try {
+    payload = JSON.parse(responseText);
+  } catch {
+    throw new Error(
+      "Shiprocket authentication returned an invalid JSON response.",
+    );
+  }
+
+  if (typeof payload.token !== "string" || !payload.token) {
+    throw new Error(
+      "Shiprocket authentication returned no token.",
+    );
+  }
+
   tokenCache = {
     token: payload.token,
     expiresAt: Date.now() + 9 * 24 * 60 * 60 * 1000,
     identity,
   };
+
   return payload.token;
 }
 
