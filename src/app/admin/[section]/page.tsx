@@ -7,7 +7,6 @@ import {
 } from "@/app/admin/InventoryManager";
 import ProductsManager, {
   type ProductRow,
-  type CategoryRow,
   type ProductVariant,
 } from "@/app/admin/ProductsManager";
 import {
@@ -20,7 +19,6 @@ import {
   saveCoupon,
   saveProduct,
   saveSiteSetting,
-  setInventoryStock,
   saveAllInventoryStock,
   updateOrderStatus,
 } from "@/app/admin/actions";
@@ -94,22 +92,6 @@ customers: {
     note: "Settings are stored as JSON values and are readable only to administrator sessions.",
   },
 };
-
-function fmt(value: unknown) {
-  if (value === null || value === undefined || value === "") {
-    return "—";
-  }
-
-  if (typeof value === "object") {
-    return JSON.stringify(value);
-  }
-
-  if (typeof value === "boolean") {
-    return value ? "Active" : "Hidden";
-  }
-
-  return String(value);
-}
 
 function dateTimeLocal(value: unknown) {
   if (typeof value !== "string") return "";

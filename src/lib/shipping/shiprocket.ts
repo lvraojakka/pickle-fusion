@@ -53,6 +53,32 @@ export type ShiprocketAwbResponse = {
   };
 };
 
+export type ShiprocketCourierRate = {
+  courier_company_id: number;
+  courier_name: string;
+  rate: number;
+  estimated_delivery_days?: string | number;
+};
+
+type ShiprocketServiceabilityResponse = {
+  data?: {
+    available_courier_companies?: Array<{
+      courier_company_id?: number;
+      courier_name?: string;
+      rate?: number | string;
+      freight_charge?: number | string;
+      estimated_delivery_days?: string | number;
+    }>;
+  };
+};
+
+export type ShiprocketRateQuote = {
+  shippingCharge: number;
+  courierName: string;
+  courierCompanyId: number;
+  estimatedDeliveryDays: string | number | null;
+};
+
 type CachedToken = { token: string; expiresAt: number; identity: string };
 let tokenCache: CachedToken | undefined;
 
@@ -75,8 +101,6 @@ function credentials() {
 
 async function token(forceRefresh = false): Promise<string> {
   const { email, password, identity } = credentials();
-console.log('email ,', email);
-console.log('password ,', password);
   if (
     !forceRefresh &&
     tokenCache?.identity === identity &&
@@ -193,4 +217,80 @@ export const shiprocket = {
       body: JSON.stringify({ ids: shiprocketOrderIds }),
     });
   },
+  
+
+  quoteRate: async (input: {
+  pickupPincode: string;
+  deliveryPincode: string;
+  weightKg: number;
+}): Promise<ShiprocketRateQuote> => {
+  if (!/^\d{6}$/.test(input.deliveryPincode)) {
+    throw new Error("Enter a valid delivery PIN code.");
+  }
+
+  const pickupPincode =
+    input.pickupPincode ||
+    process.env.SHIPROCKET_PICKUP_PIN ||
+    "520009";
+
+  if (!/^\d{6}$/.test(pickupPincode)) {
+    throw new Error("Invalid pickup PIN code.");
+  }
+
+  if (
+    !Number.isFinite(input.weightKg) ||
+    input.weightKg <= 0 ||
+    input.weightKg > 100
+  ) {
+    throw new Error("Invalid shipment weight.");
+  }
+
+  const query = new URLSearchParams({
+    pickup_postcode: pickupPincode,
+    delivery_postcode: input.deliveryPincode,
+    weight: input.weightKg.toFixed(3),
+    cod: "0",
+  });
+
+  const result = await request<ShiprocketServiceabilityResponse>(
+    `/courier/serviceability/?${query.toString()}`,
+    { method: "GET" },
+  );
+
+  const couriers = result.data?.available_courier_companies ?? [];
+
+  const available = couriers
+    .map((courier) => ({
+      id: Number(courier.courier_company_id),
+      name: courier.courier_name || "",
+      rate: Number(courier.rate ?? courier.freight_charge),
+      days: courier.estimated_delivery_days ?? null,
+    }))
+    .filter(
+      (courier) =>
+        Number.isSafeInteger(courier.id) &&
+        courier.id > 0 &&
+        courier.name.length > 0 &&
+        Number.isFinite(courier.rate) &&
+        courier.rate >= 0,
+    )
+    .sort((a, b) => a.rate - b.rate);
+
+  if (!available.length) {
+    throw new Error(
+      "No prepaid courier service is available for this PIN code.",
+    );
+  }
+
+  const selected = available[0];
+
+  return {
+    // Round up to the next whole rupee to avoid undercharging.
+    shippingCharge: Math.ceil(selected.rate),
+    courierName: selected.name,
+    courierCompanyId: selected.id,
+    estimatedDeliveryDays: selected.days,
+  };
+},
 };
+

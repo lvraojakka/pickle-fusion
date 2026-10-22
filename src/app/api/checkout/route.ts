@@ -1,90 +1,460 @@
-import { createHmac, randomUUID } from 'node:crypto';
-import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-import { checkoutFingerprint, clientAddressForRateLimit, isValidIdempotencyKey, parseCheckoutInput } from '@/lib/payments/checkout';
-import { randomOrderNumber, signOrderAccess } from '@/lib/payments/crypto';
-import { createRazorpayOrder } from '@/lib/payments/razorpay';
+import {
+  createHmac,
+  randomUUID,
+  timingSafeEqual,
+  createHash,
+} from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
+import {
+  checkoutFingerprint,
+  clientAddressForRateLimit,
+  isValidIdempotencyKey,
+  parseCheckoutInput,
+} from "@/lib/payments/checkout";
+import { randomOrderNumber, signOrderAccess } from "@/lib/payments/crypto";
+import { createRazorpayOrder } from "@/lib/payments/razorpay";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type ShippingQuote = {
+  pincode: string;
+  fingerprint: string;
+  charge: number;
+  expiresAt: number;
+};
+
+type CheckoutResult = {
+  id: string;
+  order_number: string;
+  subtotal: number;
+  shipping_charge: number;
+  total: number;
+  razorpay_order_id: string | null;
+  payment_status: string;
+  status: string;
+  existing: boolean;
+};
 
 function adminDb() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
+function shippingFingerprint(
+  pincode: string,
+  items: Array<{ slug: string; weight: string; quantity: number }>,
+) {
+  const normalized = {
+    pincode,
+    items: items
+      .map(({ slug, weight, quantity }) => ({
+        slug,
+        weight,
+        quantity,
+      }))
+      .sort(
+        (a, b) =>
+          a.slug.localeCompare(b.slug) ||
+          a.weight.localeCompare(b.weight) ||
+          a.quantity - b.quantity,
+      ),
+  };
+
+  return createHash("sha256").update(JSON.stringify(normalized)).digest("hex");
+}
+
+function verifyShippingQuote(
+  quoteToken: unknown,
+  pincode: string,
+  items: Array<{ slug: string; weight: string; quantity: number }>,
+  secret: string,
+): ShippingQuote | null {
+  if (typeof quoteToken !== "string" || quoteToken.length > 4096) {
+    return null;
+  }
+
+  const parts = quoteToken.split(".");
+  if (parts.length !== 2) return null;
+
+  const [payload, suppliedSignature] = parts;
+
+  if (!/^[a-f0-9]{64}$/i.test(suppliedSignature)) return null;
+
+  const expectedSignature = createHmac("sha256", secret)
+    .update(payload)
+    .digest();
+
+  const actualSignature = Buffer.from(suppliedSignature, "hex");
+
+  if (
+    actualSignature.length !== expectedSignature.length ||
+    !timingSafeEqual(actualSignature, expectedSignature)
+  ) {
+    return null;
+  }
+
+  try {
+    const decoded = Buffer.from(payload, "base64url").toString("utf8");
+    const quote = JSON.parse(decoded) as Partial<ShippingQuote>;
+
+    if (
+      quote.pincode !== pincode ||
+      quote.fingerprint !== shippingFingerprint(pincode, items) ||
+      !Number.isSafeInteger(quote.charge) ||
+      (quote.charge as number) < 0 ||
+      (quote.charge as number) > 1_000_000 ||
+      !Number.isSafeInteger(quote.expiresAt) ||
+      (quote.expiresAt as number) <= Date.now() ||
+      (quote.expiresAt as number) > Date.now() + 5 * 60 * 1000 + 30_000
+    ) {
+      return null;
+    }
+
+    return quote as ShippingQuote;
+  } catch {
+    return null;
+  }
 }
 
 export async function POST(request: NextRequest) {
-  const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
+  const keyId =
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   const accessSecret = process.env.ORDER_ACCESS_SECRET || keySecret;
-  if (!keyId || !keySecret || !accessSecret) return NextResponse.json({ error: 'Online checkout is not configured.' }, { status: 503 });
+
+  if (!keyId || !keySecret || !accessSecret) {
+    return NextResponse.json(
+      { error: "Online checkout is not configured." },
+      { status: 503 },
+    );
+  }
+
   const db = adminDb();
-  if (!db) return NextResponse.json({ error: 'Order service is not configured.' }, { status: 503 });
+
+  if (!db) {
+    return NextResponse.json(
+      { error: "Order service is not configured." },
+      { status: 503 },
+    );
+  }
+
   let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 }); }
+
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
+  }
+
   const input = parseCheckoutInput(body);
-  if (!input) return NextResponse.json({ error: 'Check your contact, delivery details, and selected items.' }, { status: 400 });
 
-  const suppliedKey = request.headers.get('idempotency-key');
+  if (!input) {
+    return NextResponse.json(
+      {
+        error: "Check your contact, delivery details, and selected items.",
+      },
+      { status: 400 },
+    );
+  }
+
+  const requestBody = body as Record<string, unknown>;
+
+  // Verify the signed shipping quote before creating an order.
+  const quote = verifyShippingQuote(
+    requestBody.quoteToken,
+    input.address.pincode,
+    input.items,
+    accessSecret,
+  );
+
+  if (!quote) {
+    console.warn("[Checkout] Shipping quote verification failed.");
+
+    return NextResponse.json(
+      {
+        error:
+          "Your shipping quote is missing or expired. Refresh the shipping estimate and try again.",
+      },
+      {
+        status: 409,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
+
+  const suppliedKey = request.headers.get("idempotency-key");
+
   if (suppliedKey && !isValidIdempotencyKey(suppliedKey)) {
-    return NextResponse.json({ error: 'Invalid idempotency key.' }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid idempotency key." },
+      { status: 400 },
+    );
   }
+
   const requestKey = suppliedKey || randomUUID();
-  const addressIdentity = clientAddressForRateLimit(request.headers.get('x-real-ip'), request.headers.get('x-forwarded-for'));
-  const identityHash = createHmac('sha256', accessSecret).update(addressIdentity).digest('hex');
-  const { data: allowed, error: rateError } = await db.rpc('consume_checkout_rate_limit', { p_identity_hash: identityHash });
-  if (rateError) return NextResponse.json({ error: 'Checkout is temporarily unavailable.' }, { status: 503 });
-  if (!allowed) return NextResponse.json({ error: 'Too many checkout attempts. Please wait a few minutes.' }, { status: 429, headers: { 'Retry-After': '600', 'Cache-Control': 'no-store' } });
-  // Bind the key to validated contact, address and cart data without a second
-  // persisted copy of customer PII.
+
+  const addressIdentity = clientAddressForRateLimit(
+    request.headers.get("x-real-ip"),
+    request.headers.get("x-forwarded-for"),
+  );
+
+  const identityHash = createHmac("sha256", accessSecret)
+    .update(addressIdentity)
+    .digest("hex");
+
+  const { data: allowed, error: rateError } = await db.rpc(
+    "consume_checkout_rate_limit",
+    {
+      p_identity_hash: identityHash,
+    },
+  );
+
+  if (rateError) {
+    console.error("[Checkout] Rate limit check failed:", {
+      message: rateError.message,
+      code: rateError.code,
+    });
+
+    return NextResponse.json(
+      { error: "Checkout is temporarily unavailable." },
+      { status: 503 },
+    );
+  }
+
+  if (!allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many checkout attempts. Please wait a few minutes.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "600",
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  }
+
   const fingerprint = checkoutFingerprint(input);
-  const { data: checkout, error: checkoutError } = await db.rpc('create_checkout_order', {
-    p_request_key: requestKey,
-    p_fingerprint: fingerprint,
-    p_order_number: randomOrderNumber(),
-    p_customer: input.customer,
-    p_address: input.address,
-    p_items: input.items.map(({ slug, weight, quantity }) => ({ slug, weight, quantity })),
-  });
-  if (checkoutError || !checkout) {
-    const message = checkoutError?.message || '';
-    if (message.includes('INSUFFICIENT_STOCK')) return NextResponse.json({ error: 'One or more items no longer have enough stock. Please update your cart.' }, { status: 409 });
-    if (message.includes('Idempotency key reused')) return NextResponse.json({ error: 'This checkout key was already used for different details. Refresh your cart and try again.' }, { status: 409 });
-    if (message.includes('unavailable') || message.includes('Invalid checkout')) return NextResponse.json({ error: 'One or more selected items are unavailable.' }, { status: 400 });
-    return NextResponse.json({ error: 'Could not create the order.' }, { status: 503 });
+
+  const { data: checkoutData, error: checkoutError } = await db.rpc(
+    "create_checkout_order",
+    {
+      p_request_key: requestKey,
+      p_fingerprint: fingerprint,
+      p_order_number: randomOrderNumber(),
+      p_customer: input.customer,
+      p_address: input.address,
+      p_items: input.items.map(({ slug, weight, quantity }) => ({
+        slug,
+        weight,
+        quantity,
+      })),
+      p_shipping_charge: quote.charge,
+    },
+  );
+
+  if (checkoutError || !checkoutData) {
+    const message = checkoutError?.message || "";
+
+    if (message.includes("INSUFFICIENT_STOCK")) {
+      return NextResponse.json(
+        {
+          error:
+            "One or more items no longer have enough stock. Please update your cart.",
+        },
+        { status: 409 },
+      );
+    }
+
+    if (message.includes("Idempotency key reused")) {
+      return NextResponse.json(
+        {
+          error:
+            "This checkout key was already used for different details. Refresh your cart and try again.",
+        },
+        { status: 409 },
+      );
+    }
+
+    if (
+      message.includes("unavailable") ||
+      message.includes("Invalid checkout") ||
+      message.includes("Invalid shipping charge")
+    ) {
+      return NextResponse.json(
+        { error: "One or more selected items are unavailable." },
+        { status: 400 },
+      );
+    }
+
+    return NextResponse.json(
+      { error: "Could not create the order." },
+      { status: 503 },
+    );
   }
 
-  if (checkout.existing && checkout.payment_status === 'PAID') {
-    return NextResponse.json({ error: 'This checkout is already paid. Open your order confirmation.' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
-  }
-  if (checkout.existing && checkout.status === 'CANCELLED') {
-    return NextResponse.json({ error: 'This checkout has expired. Start a new checkout.' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+  const checkout = checkoutData as CheckoutResult;
+
+  if (
+    !checkout.id ||
+    !checkout.order_number ||
+    !Number.isSafeInteger(Number(checkout.subtotal)) ||
+    !Number.isSafeInteger(Number(checkout.shipping_charge)) ||
+    !Number.isSafeInteger(Number(checkout.total))
+  ) {
+    return NextResponse.json(
+      { error: "The order service returned an invalid total." },
+      { status: 503 },
+    );
   }
 
-  let razorpayOrderId = typeof checkout.razorpay_order_id === 'string' ? checkout.razorpay_order_id : '';
+  // Do not allow a retry to change the shipping charge
+  // associated with an existing order.
+  if (
+    Number(checkout.shipping_charge) !== quote.charge ||
+    Number(checkout.total) !==
+      Number(checkout.subtotal) + Number(checkout.shipping_charge)
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "This checkout already has a different shipping quote. Start a new checkout to refresh the amount.",
+      },
+      {
+        status: 409,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
+
+  if (checkout.payment_status === "PAID") {
+    return NextResponse.json(
+      {
+        error: "This checkout is already paid. Open your order confirmation.",
+      },
+      {
+        status: 409,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
+
+  if (checkout.status === "CANCELLED") {
+    return NextResponse.json(
+      {
+        error: "This checkout has expired. Start a new checkout.",
+      },
+      {
+        status: 409,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
+
+  let razorpayOrderId =
+    typeof checkout.razorpay_order_id === "string"
+      ? checkout.razorpay_order_id
+      : "";
+
   if (checkout.existing && !razorpayOrderId) {
-    // Another request with this key is currently creating the gateway order.
-    // Let the caller retry; never create a second Razorpay order for one key.
-    return NextResponse.json({ error: 'Checkout is being prepared. Please retry shortly.' }, { status: 409, headers: { 'Retry-After': '2', 'Cache-Control': 'no-store' } });
+    return NextResponse.json(
+      {
+        error: "Checkout is being prepared. Please retry shortly.",
+      },
+      {
+        status: 409,
+        headers: {
+          "Retry-After": "2",
+          "Cache-Control": "no-store",
+        },
+      },
+    );
   }
+
   if (!checkout.existing) {
     try {
-      const razorOrder = await createRazorpayOrder({ amount: checkout.subtotal * 100, receipt: checkout.order_number, keyId, keySecret });
-      const { data: linked, error: linkError } = await db.rpc('link_checkout_payment_order', {
-        p_order_id: checkout.id, p_razorpay_order_id: razorOrder.id,
+      const razorOrder = await createRazorpayOrder({
+        amount: Number(checkout.total) * 100,
+        receipt: checkout.order_number,
+        keyId,
+        keySecret,
       });
-      if (linkError || !linked) throw new Error('Could not link payment order');
+
+      const { data: linked, error: linkError } = await db.rpc(
+        "link_checkout_payment_order",
+        {
+          p_order_id: checkout.id,
+          p_razorpay_order_id: razorOrder.id,
+        },
+      );
+
+      if (linkError || !linked) {
+        console.error("[Checkout] Payment order linking failed:", {
+          message: linkError?.message,
+          code: linkError?.code,
+        });
+
+        throw new Error("Could not link payment order.");
+      }
+
       razorpayOrderId = linked;
-    } catch {
-      await db.rpc('release_checkout_stock', { p_order_id: checkout.id });
-      return NextResponse.json({ error: 'Payment setup failed. Please try again or contact the business.' }, { status: 502 });
+    } catch (error) {
+      console.error("[Checkout] Payment setup failed:", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unknown payment setup error",
+      });
+
+      await db.rpc("release_checkout_stock", {
+        p_order_id: checkout.id,
+      });
+
+      return NextResponse.json(
+        {
+          error:
+            "Payment setup failed. Please try again or contact the business.",
+        },
+        { status: 502 },
+      );
     }
   }
 
   const accessToken = signOrderAccess(checkout.id, accessSecret);
-  return NextResponse.json({ orderId: checkout.id, orderNumber: checkout.order_number, amount: checkout.subtotal * 100, currency: 'INR', razorpayOrderId, keyId, accessToken }, {
-    status: checkout.existing ? 200 : 201, headers: { 'Cache-Control': 'no-store' },
-  });
+
+  return NextResponse.json(
+    {
+      orderId: checkout.id,
+      orderNumber: checkout.order_number,
+      subtotal: Number(checkout.subtotal),
+      shippingCharge: Number(checkout.shipping_charge),
+      total: Number(checkout.total),
+      amount: Number(checkout.total) * 100,
+      currency: "INR",
+      razorpayOrderId,
+      keyId,
+      accessToken,
+    },
+    {
+      status: checkout.existing ? 200 : 201,
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
 }

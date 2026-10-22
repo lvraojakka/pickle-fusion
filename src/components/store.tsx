@@ -992,7 +992,33 @@ export function Checkout({ products }: { products: Product[] }) {
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [cartItems, setCartItems] = useState<Item[]>([]);
+  const [shippingQuote, setShippingQuote] = useState<{
+    shippingCharge: number;
+    quoteToken: string;
+    courier: string;
+    estimatedDays: string | number | null;
+    pincode: string;
+    cartKey: string;
+  } | null>(null);
 
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState("");
+
+  const getCartKey = (items: Item[]) =>
+    JSON.stringify(
+      items
+        .map(({ slug, weight, qty }) => ({
+          slug,
+          weight,
+          quantity: qty,
+        }))
+        .sort(
+          (a, b) =>
+            a.slug.localeCompare(b.slug) ||
+            a.weight.localeCompare(b.weight) ||
+            a.quantity - b.quantity,
+        ),
+    );
   const indianStates = [
     "Andhra Pradesh",
     "Arunachal Pradesh",
@@ -1180,6 +1206,94 @@ export function Checkout({ products }: { products: Product[] }) {
   const field =
     (name: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
       setForm((current) => ({ ...current, [name]: event.target.value }));
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
+    setShippingQuote(null);
+    setShippingError("");
+
+    const pincode = form.pincode.trim();
+
+    if (!/^\d{6}$/.test(pincode) || cartItems.length === 0) {
+      setShippingLoading(false);
+
+      return () => {
+        active = false;
+        controller.abort();
+      };
+    }
+
+    const cartKey = getCartKey(cartItems);
+
+    setShippingLoading(true);
+
+    const timeout = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/shipping/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+          body: JSON.stringify({
+            pincode,
+            items: cartItems.map((item) => ({
+              slug: item.slug,
+              weight: item.weight,
+              quantity: item.qty,
+            })),
+          }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(
+            typeof data.error === "string"
+              ? data.error
+              : "Unable to calculate shipping for this PIN code.",
+          );
+        }
+
+        if (
+          typeof data.shippingCharge !== "number" ||
+          !Number.isFinite(data.shippingCharge) ||
+          data.shippingCharge < 0 ||
+          typeof data.quoteToken !== "string" ||
+          typeof data.courier !== "string"
+        ) {
+          throw new Error("The shipping service returned an invalid quote.");
+        }
+
+        if (!active) return;
+
+        setShippingQuote({
+          shippingCharge: data.shippingCharge,
+          quoteToken: data.quoteToken,
+          courier: data.courier,
+          estimatedDays: data.estimatedDays ?? null,
+          pincode,
+          cartKey,
+        });
+      } catch (err) {
+        if (!active || controller.signal.aborted) return;
+
+        setShippingError(
+          err instanceof Error ? err.message : "Unable to calculate shipping.",
+        );
+      } finally {
+        if (active) setShippingLoading(false);
+      }
+    }, 400);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [form.pincode, cartItems]);
+
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
@@ -1198,6 +1312,19 @@ export function Checkout({ products }: { products: Product[] }) {
         setError("Your bag is empty. Add a pickle before checkout.");
         return;
       }
+
+      const currentCartKey = getCartKey(items);
+
+      if (
+        !shippingQuote ||
+        shippingQuote.pincode !== form.pincode.trim() ||
+        shippingQuote.cartKey !== currentCartKey
+      ) {
+        setError(
+          "Please wait for a valid shipping quote for your current cart and delivery PIN.",
+        );
+        return;
+      }
       const idempotencyKey = idempotencyKeyForCart(items);
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -1209,21 +1336,22 @@ export function Checkout({ products }: { products: Product[] }) {
           customer: {
             fullName: form.fullName,
             phone: form.phone,
-            email: form.email || undefined,
+            email: form.email,
           },
           address: {
             line1: form.line1,
-            line2: form.line2 || undefined,
-            area: form.area || undefined,
+            line2: form.line2,
+            area: form.area,
             city: form.city,
             state: form.state,
             pincode: form.pincode,
           },
-          items: items.map((item) => ({
-            slug: item.slug,
-            weight: item.weight,
-            quantity: item.qty,
+          items: items.map(({ slug, weight, qty }) => ({
+            slug,
+            weight,
+            quantity: qty,
           })),
+          quoteToken: shippingQuote.quoteToken,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -1502,12 +1630,26 @@ export function Checkout({ products }: { products: Product[] }) {
           </p>
         </form>
         <aside className="checkout-aside">
-          <div className="checkout-summary">
-            <h2>Order summary</h2>
+          <div className="checkout-summary checkout-summary-premium">
+            <h2 className="checkout-summary-title">
+              <span className="checkout-summary-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 21V11m0 4C5 15 4 10 4 5c5 0 9 2 8 10Zm0-1c0-5 3-8 8-9 1 6-2 10-8 10"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              Order summary
+            </h2>
+
             {pricedItems.length ? (
               pricedItems.map(({ item, product, lineTotal }) => (
                 <div
-                  className="checkout-line"
+                  className="checkout-line checkout-line-premium"
                   key={`${item.slug}-${item.weight}`}
                 >
                   <span>
@@ -1524,19 +1666,77 @@ export function Checkout({ products }: { products: Product[] }) {
                 Your bag is empty. <Link href="/shop">Browse pickles</Link>.
               </p>
             )}
-            <div className="checkout-total">
-              <span>Estimated subtotal</span>
+
+            <div className="checkout-total checkout-total-premium">
+              <span>Product subtotal</span>
               <b>{money(estimate)}</b>
             </div>
-            <div className="checkout-shipping">
+
+            <div className="checkout-shipping checkout-shipping-premium">
               <span>Shipping</span>
-              <b>To be confirmed</b>
+              <b>
+                {shippingLoading
+                  ? "Calculating..."
+                  : shippingQuote && shippingQuote.pincode === form.pincode
+                    ? money(shippingQuote.shippingCharge)
+                    : "--"}
+              </b>
             </div>
-            <p className="checkout-estimate">
-              Estimate only. The store will confirm available items, shipping,
-              and final total before payment.
-            </p>
+
+            {shippingQuote &&
+              shippingQuote.pincode === form.pincode &&
+              shippingQuote.cartKey === getCartKey(cartItems) &&
+              !shippingLoading && (
+                <div className="checkout-courier-panel">
+                  <span className="checkout-courier-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M3 6h11v12H3zM14 10h4l3 4v4h-7M7 18a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+
+                  <div className="checkout-courier-details">
+                    <p>
+                      <span>Courier:</span>
+                      <strong>
+                        {shippingQuote.courier.replace(/\s+\d+(?:\.\d+)?\s*(?:kg|g)\s*$/i,"",)}
+                      </strong>
+                    </p>
+
+                    {shippingQuote.estimatedDays != null && (
+                      <p>
+                        <span>Estimated delivery:</span>
+                        <strong>{shippingQuote.estimatedDays} days</strong>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+            {shippingError && (
+              <p className="checkout-estimate" role="alert">
+                {shippingError}
+              </p>
+            )}
+
+            <div className="checkout-grand-total">
+              <span>Estimated total</span>
+              <strong>
+                {shippingQuote &&
+                shippingQuote.pincode === form.pincode &&
+                shippingQuote.cartKey === getCartKey(cartItems) &&
+                !shippingLoading
+                  ? money(estimate + shippingQuote.shippingCharge)
+                  : money(estimate)}
+              </strong>
+            </div>
           </div>
+
           <div className="notice">
             <b>Secure payment</b>
             <p>

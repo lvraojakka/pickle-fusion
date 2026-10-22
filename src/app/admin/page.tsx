@@ -67,8 +67,6 @@ export default async function AdminDashboard() {
   ];
 
   const unavailable = metrics.some(({ result }) => result.error);
-
-  const productCount = products.error ? null : products.count;
   const categoryCount = categories.error ? null : categories.count;
 
   return (

@@ -51,8 +51,6 @@ const money = (amount: number) =>
 
 export function OrderStatus({
   orderNumber,
-  initialOrderId,
-  initialToken,
   order,
   items = [],
 }: OrderSuccessProps) {
