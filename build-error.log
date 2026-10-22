@@ -1,0 +1,45 @@
+
+> pickle-fusion-storefront@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.27
+   - Environments: .env.local
+   - Experiments (use with caution):
+     · cpus: 1
+
+   Creating an optimized production build ...
+Failed to compile.
+
+HookWebpackError: Unexpected '/'. Escaping special characters with \ may help.
+    at makeWebpackError (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/webpack/bundle5.js:29:315765)
+    at /home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/webpack/bundle5.js:29:106471
+    at eval (eval at create (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/webpack/bundle5.js:14:9224), <anonymous>:44:1)
+-- inner error --
+Error: Unexpected '/'. Escaping special characters with \ may help.
+    at /home/lvraojakka/Documents/ChatGPT/Pickle Fusion/static/css/d573beee9b05a265.css:3115:1
+    at Root._error (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:84637)
+    at Root.error (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:131940)
+    at Parser.error (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:93111)
+    at Parser.unexpected (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:93597)
+    at Parser.combinator (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:91783)
+    at Parser.parse (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:99322)
+    at Parser.loop (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:98727)
+    at new Parser (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:84494)
+    at Processor._root (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:101743)
+    at Processor._runSync (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:102250)
+caused by plugins in Compilation.hooks.processAssets
+Error: Unexpected '/'. Escaping special characters with \ may help.
+    at /home/lvraojakka/Documents/ChatGPT/Pickle Fusion/static/css/d573beee9b05a265.css:3115:1
+    at Root._error (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:84637)
+    at Root.error (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:131940)
+    at Parser.error (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:93111)
+    at Parser.unexpected (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:93597)
+    at Parser.combinator (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:91783)
+    at Parser.parse (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:99322)
+    at Parser.loop (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:98727)
+    at new Parser (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:84494)
+    at Processor._root (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:101743)
+    at Processor._runSync (/home/lvraojakka/Documents/ChatGPT/Pickle Fusion/node_modules/next/dist/compiled/cssnano-simple/index.js:320:102250)
+
+
+> Build failed because of webpack errors

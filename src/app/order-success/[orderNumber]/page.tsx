@@ -1,6 +1,4 @@
-
-import OrderSuccessPage from "../../../components/order-status";
-
+import { OrderStatus } from '@/components/order-status';
 type PageProps = {
   params: Promise<{ orderNumber: string }>;
   searchParams: Promise<{
@@ -9,7 +7,7 @@ type PageProps = {
   }>;
 };
 
-export default async function OrderSuccessRoute({
+export async function OrderSuccessRoute({
   params,
   searchParams,
 }: PageProps) {
@@ -19,7 +17,7 @@ export default async function OrderSuccessRoute({
   ]);
 
   return (
-    <OrderSuccessPage
+    <OrderStatus
       orderNumber={orderNumber}
       initialOrderId={query.orderId}
       initialToken={query.accessToken}

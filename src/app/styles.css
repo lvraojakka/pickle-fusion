@@ -142,7 +142,9 @@ h2 em {
 .primary {
   background: var(--green);
   color: #fff;
-  transition: background 0.25s ease, color 0.25s ease;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
 }
 
 .primary:hover {
@@ -177,7 +179,9 @@ h2 em {
   left: max(40px, calc((100% - 1160px) / 2));
   bottom: 25px;
   transform: translateX(55px);
-  font: italic 13px "Playfair Display", serif;
+  font:
+    italic 13px "Playfair Display",
+    serif;
   color: #edc66b;
 }
 /* Account icon — no outer border */
@@ -194,7 +198,9 @@ a.header-account-icon:focus {
   box-shadow: none !important;
   color: #171717;
   text-decoration: none;
-  transition: color 0.25s ease, transform 0.15s ease;
+  transition:
+    color 0.25s ease,
+    transform 0.15s ease;
 }
 
 /* Light mode — red on hover */
@@ -1150,7 +1156,6 @@ a.header-account-icon:active {
   opacity: 0.8;
 }
 
-
 /* Disabled purchase buttons */
 
 .detailcopy .desktop-add:disabled,
@@ -1191,7 +1196,6 @@ theme toggles.
   background: #451f21;
   border-color: #713236;
 }
-
 
 /* Catalog heading and search layout */
 .catalogtools {
@@ -1358,14 +1362,12 @@ theme toggles.
 
 /* Tablet and mobile */
 @media (max-width: 800px) {
-
   .searchbox {
     width: min(100%, 280px);
   }
 }
 
 @media (max-width: 600px) {
-
   .catalogtools {
     justify-content: space-between;
     gap: 12px;
@@ -1780,8 +1782,6 @@ theme toggles.
   }
 }
 
-
-
 .hero-carousel-dots {
   position: absolute;
   z-index: 3;
@@ -2080,7 +2080,9 @@ html[data-theme="dark"] :focus-visible {
   font-size: 23px;
   line-height: 1;
   cursor: pointer;
-  transition: color 0.25s ease, transform 0.15s ease;
+  transition:
+    color 0.25s ease,
+    transform 0.15s ease;
 }
 
 /* Light mode — red on hover */
@@ -2227,7 +2229,6 @@ html[data-theme="dark"] .searchbox input {
     min-height: 33px;
     padding: 6px 8px;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2311,7 +2312,9 @@ html[data-theme="dark"] .searchbox input {
 .hero-carousel-shop-button {
   background: #edc66b;
   color: #172319 !important;
-  transition: background 0.25s ease, color 0.25s ease,
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
     transform 0.15s ease;
 }
 
@@ -2371,7 +2374,9 @@ a.cartlink:focus {
   box-shadow: none !important;
   color: #171717;
   text-decoration: none;
-  transition: color 0.25s ease, transform 0.15s ease;
+  transition:
+    color 0.25s ease,
+    transform 0.15s ease;
 }
 
 /* Light mode — red on hover */
@@ -2963,7 +2968,9 @@ a.cartlink .cartlink-count {
   color: var(--contact-text);
   background: var(--contact-bg);
   font-family: Arial, Helvetica, sans-serif;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 /* DARK MODE — GOLD ACCENTS */
@@ -3005,7 +3012,6 @@ body.dark .contact-page-content {
 }
 
 /* HEADING */
-
 
 .contact-eyebrow {
   display: block;
@@ -3224,7 +3230,9 @@ body.dark .contact-page-content {
   font-size: 14px;
   font-weight: 400;
   box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .contact-message-form input,
@@ -3275,7 +3283,10 @@ body.dark .contact-page-content {
   color: var(--contact-button-text);
   font-size: 14px;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 
 .contact-form-footer .button:hover {
@@ -3344,7 +3355,6 @@ body.dark .contact-form-footer .button {
     gap: 28px;
   }
 
-
   .contact-form-panel {
     width: 100%;
   }
@@ -3412,7 +3422,9 @@ body.dark .contact-form-footer .button {
   color: var(--about-text);
   background: var(--about-cream);
   font-family: Georgia, "Times New Roman", serif;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 /* DARK MODE — GOLD ACCENTS */
@@ -3799,8 +3811,6 @@ body.dark .contact-form-footer .button {
     transition: none;
   }
 }
-
-
 
 /* =========================================================
    PICKLE FUSION — CUSTOMER ACCOUNT THEME
@@ -4567,8 +4577,6 @@ html[data-theme="dark"] .account-message--success {
   cursor: not-allowed;
 }
 
-
-
 .account-password-section h2 {
   margin: 0 0 7px;
   color: var(--account-text);
@@ -4622,7 +4630,6 @@ html[data-theme="dark"] .account-message--success {
   gap: 10px;
   margin-top: 4px;
 }
-
 
 .account-secondary-button:hover {
   border-color: #edc66b;
@@ -4687,7 +4694,6 @@ html[data-theme="dark"] .account-nav button.account-nav-active:hover {
   outline: 2px solid #edc66b;
   outline-offset: 1px;
 }
-
 
 .account-sidebar {
   display: flex;
@@ -4785,7 +4791,7 @@ html[data-theme="dark"] .account-nav button.account-nav-active:hover {
 
 /* Gold primary button */
 .account-password-actions button[type="submit"] {
-  background:  #edc66b;
+  background: #edc66b;
   border-color: #edc66b;
   color: var(--dark-green, #172319);
   box-shadow: 0 2px 4px rgb(23 35 25 / 10%);
@@ -4813,7 +4819,7 @@ html[data-theme="dark"] .account-nav button.account-nav-active:hover {
 
 .account-password-actions a.cancel-button:hover {
   background: rgb(237 198 107 / 15%);
-  border-color:  #edc66b;
+  border-color: #edc66b;
   box-shadow: 0 3px 8px rgb(23 35 25 / 8%);
   transform: translateY(-2px);
 }
@@ -4845,8 +4851,9 @@ html[data-theme="dark"] .account-nav button.account-nav-active:hover {
   }
 }
 
-/* Order sucess page styles */
-
+/* ========================================
+   PICKLE FUSION — Order sucess page styles
+======================================== */
 
 .pf-success {
   --pf-green: #10442e;

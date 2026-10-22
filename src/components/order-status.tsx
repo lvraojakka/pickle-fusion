@@ -49,7 +49,7 @@ const money = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-export default function OrderSuccessPage({
+export function OrderStatus({
   orderNumber,
   initialOrderId,
   initialToken,
