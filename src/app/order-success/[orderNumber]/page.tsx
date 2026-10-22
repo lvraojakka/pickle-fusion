@@ -7,7 +7,7 @@ type PageProps = {
   }>;
 };
 
-export async function OrderSuccessRoute({
+export default async function OrderSuccessRoute({
   params,
   searchParams,
 }: PageProps) {

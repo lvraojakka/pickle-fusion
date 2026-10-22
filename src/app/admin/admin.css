@@ -3092,7 +3092,7 @@ body:has(.admin-login) > .footer {
   }
 }
 
-*/ order */ .pf-orders {
+.pf-orders {
   --green: #10583a;
   --green-dark: #08482e;
   --text: #18231d;
@@ -3820,12 +3820,12 @@ body:has(.admin-login) > .footer {
 }
 
 @media (max-width: 1350px) {
-  .pf-orders-header {
+.pf-orders-header {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .pf-orders-stats {
+.pf-orders-stats {
     width: 100%;
   }
 }
