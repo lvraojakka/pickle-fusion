@@ -180,14 +180,6 @@ body:has(.admin-login) > .footer {
   font-size: 13px;
   border-radius: 4px;
 }
-.admin-tag {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 99px;
-  background: #edf4ed;
-  color: #2f673f;
-  font-size: 10px;
-}
 .admin-note {
   margin-top: 20px;
   padding: 14px;
@@ -341,20 +333,6 @@ body:has(.admin-login) > .footer {
     padding: 22px 16px;
   }
 }
-.admin-order {
-  border: 1px solid #e7e4dc;
-  border-radius: 6px;
-  padding: 18px;
-  margin: 13px 0;
-  background: #fff;
-}
-.admin-order-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #efede7;
-}
 .admin-order-head strong {
   font:
     600 17px Georgia,
@@ -366,12 +344,6 @@ body:has(.admin-login) > .footer {
   margin-top: 5px;
   color: #777970;
   font-size: 11px;
-}
-.admin-order-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr;
-  gap: 18px;
-  padding: 14px 0;
 }
 .admin-order-grid h3,
 .admin-order-items h3 {
@@ -391,31 +363,10 @@ body:has(.admin-login) > .footer {
   text-decoration: underline;
   color: #234b36;
 }
-.admin-order-total {
-  font-weight: 700;
-  color: #263e2c !important;
-}
-.admin-order-items {
-  padding: 10px 0;
-  border-top: 1px solid #efede7;
-}
-.admin-order-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 0;
-  font-size: 12px;
-}
 .admin-order-item small {
   display: block;
   color: #777970;
   margin-top: 3px;
-}
-.admin-timeline {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(58px, 1fr));
-  margin: 18px 0 12px;
-  position: relative;
 }
 .admin-timeline:before {
   content: "";
@@ -484,14 +435,6 @@ body:has(.admin-login) > .footer {
   margin-top: 12px;
 }
 @media (max-width: 700px) {
-  .admin-order-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .admin-timeline {
-    overflow-x: auto;
-    grid-template-columns: repeat(7, 75px);
-    padding-bottom: 5px;
-  }
   .admin-variant-grid input {
     min-width: 0;
     padding: 8px 5px !important;
@@ -2605,21 +2548,7 @@ body:has(.admin-login) > .footer {
   color: #202923;
 }
 
-.customers-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 22px;
-}
 
-.customers-eyebrow {
-  display: block;
-  margin-bottom: 7px;
-  color: #a47c32;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
 
 .customers-heading h2 {
   margin: 0;
@@ -3119,9 +3048,6 @@ body:has(.admin-login) > .footer {
   margin-bottom: 22px;
 }
 
-.pf-orders-title {
-  flex-shrink: 0;
-}
 
 .pf-orders-title h1 {
   margin: 0;
@@ -3402,15 +3328,7 @@ body:has(.admin-login) > .footer {
   white-space: nowrap;
 }
 
-.pf-payment-pending {
-  color: #a34800;
-  background: #fff1cf;
-}
 
-.pf-payment-success {
-  color: #17673d;
-  background: #e7f4e8;
-}
 
 .pf-payment-dot {
   width: 7px;
@@ -4115,10 +4033,6 @@ summary {
   overscroll-behavior-x: contain;
 }
 
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
 .admin-table th,
 .admin-table td {
@@ -4717,10 +4631,6 @@ summary {
     padding: 15px;
   }
 
-  .admin-order-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
 
   .admin-inline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4980,10 +4890,6 @@ summary {
 
   /* Customers */
 
-  .customers-heading {
-    flex-direction: column;
-    gap: 10px;
-  }
 
   .customers-heading h2 {
     font-size: 27px;
@@ -5168,19 +5074,8 @@ summary {
     padding: 12px;
   }
 
-  .admin-order {
-    padding: 13px;
-  }
 
-  .admin-order-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
 
-  .admin-order-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .admin-inline {
     grid-template-columns: minmax(0, 1fr);
