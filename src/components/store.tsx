@@ -968,6 +968,24 @@ function idempotencyKeyForCart(lines: Item[]) {
   return key;
 }
 
+type SavedProfile = {
+  fullName?: string | null;
+  phone?: string | null;
+  email?: string | null;
+};
+
+type SavedAddress = {
+  line1?: string | null;
+  line2?: string | null;
+  area?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  is_default?: boolean | string | null;
+};
+
+type ProfileResponse = { profile?: SavedProfile | null };
+type AddressesResponse = { addresses?: SavedAddress[] };
 export function Checkout({ products }: { products: Product[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false),
@@ -1021,123 +1039,124 @@ export function Checkout({ products }: { products: Product[] }) {
     }
   }, []);
 
-useEffect(() => {
-  let active = true;
+  useEffect(() => {
+    let active = true;
 
-  async function loadCheckoutAccount() {
-    try {
-      // 1. Get the current Supabase session
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabaseAuth.auth.getSession();
+    async function loadCheckoutAccount() {
+      try {
+        // 1. Get the current Supabase session
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabaseAuth.auth.getSession();
 
-      if (sessionError) {
-        console.error("Checkout session error:", sessionError.message);
-        return;
+        if (sessionError) {
+          console.error("Checkout session error:", sessionError.message);
+          return;
+        }
+
+        if (!session?.access_token) {
+          console.info(
+            "No active Supabase session. Continuing as guest checkout.",
+          );
+          return;
+        }
+
+        // 2. Prepare authenticated API headers
+        const headers = {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        };
+
+        // 3. Load profile and saved addresses together
+        const [profileResponse, addressResponse] = await Promise.all([
+          fetch("/api/account/profile", {
+            method: "POST",
+            headers,
+            cache: "no-store",
+          }),
+          fetch("/api/account/addresses", {
+            method: "GET",
+            headers,
+            cache: "no-store",
+          }),
+        ]);
+
+        // 4. Check API responses
+        if (!profileResponse.ok) {
+          console.error(
+            "Profile API failed:",
+            profileResponse.status,
+            await profileResponse.text(),
+          );
+        }
+
+        if (!addressResponse.ok) {
+          console.error(
+            "Address API failed:",
+            addressResponse.status,
+            await addressResponse.text(),
+          );
+        }
+
+        // Continue if either API succeeded
+        // Continue if either API succeeded
+        let profileData: ProfileResponse = {};
+        let addressData: AddressesResponse = {};
+
+        if (profileResponse.ok) {
+          profileData = (await profileResponse.json()) as ProfileResponse;
+        }
+
+        if (addressResponse.ok) {
+          addressData = (await addressResponse.json()) as AddressesResponse;
+        }
+
+        if (!active) return;
+
+        // 5. Read the saved customer profile
+        const savedCustomer = profileData.profile ?? null;
+
+        // 6. Read saved addresses
+        const addresses: SavedAddress[] = Array.isArray(addressData.addresses)
+          ? addressData.addresses
+          : [];
+
+        const savedAddress =
+          addresses.find(
+            (address) =>
+              address.is_default === true || address.is_default === "true",
+          ) ??
+          addresses[0] ??
+          null;
+
+        // 7. Fill checkout fields without overwriting user-entered values
+        setForm((current) => ({
+          ...current,
+
+          fullName: current.fullName || savedCustomer?.fullName || "",
+          phone: current.phone || savedCustomer?.phone || "",
+          email: current.email || savedCustomer?.email || "",
+
+          line1: current.line1 || savedAddress?.line1 || "",
+          line2: current.line2 || savedAddress?.line2 || "",
+          area: current.area || savedAddress?.area || "",
+          city: current.city || savedAddress?.city || "",
+          state: current.state || savedAddress?.state || "",
+          pincode: current.pincode || savedAddress?.pincode || "",
+        }));
+      } catch (error) {
+        console.error("Could not load checkout account:", error);
+        // Keep guest checkout available if account loading fails.
       }
-
-      if (!session?.access_token) {
-        console.info(
-          "No active Supabase session. Continuing as guest checkout.",
-        );
-        return;
-      }
-
-      // 2. Prepare authenticated API headers
-      const headers = {
-        Authorization: `Bearer ${session.access_token}`,
-        "Content-Type": "application/json",
-      };
-
-      // 3. Load profile and saved addresses together
-      const [profileResponse, addressResponse] = await Promise.all([
-        fetch("/api/account/profile", {
-          method: "POST",
-          headers,
-          cache: "no-store",
-        }),
-        fetch("/api/account/addresses", {
-          method: "GET",
-          headers,
-          cache: "no-store",
-        }),
-      ]);
-
-      // 4. Check API responses
-      if (!profileResponse.ok) {
-        console.error(
-          "Profile API failed:",
-          profileResponse.status,
-          await profileResponse.text(),
-        );
-      }
-
-      if (!addressResponse.ok) {
-        console.error(
-          "Address API failed:",
-          addressResponse.status,
-          await addressResponse.text(),
-        );
-      }
-
-      // Continue if either API succeeded
-      let profileData: any = {};
-      let addressData: any = {};
-
-      if (profileResponse.ok) {
-        profileData = await profileResponse.json();
-      }
-
-      if (addressResponse.ok) {
-        addressData = await addressResponse.json();
-      }
-
-      if (!active) return;
-
-      // 5. Read the saved customer profile
-      const savedCustomer = profileData?.profile ?? null;
-
-      // 6. Read saved addresses
-      const addresses: any[] = Array.isArray(addressData?.addresses)
-        ? addressData.addresses
-        : [];
-
-      // Prefer the default address; otherwise use the first saved address
-      const savedAddress =
-        addresses.find(
-          (address) =>
-            address.is_default === true ||
-            address.is_default === "true",
-        ) ?? addresses[0] ?? null;
-
-      // 7. Fill checkout fields without overwriting user-entered values
-      setForm((current) => ({
-        ...current,
-
-        fullName: current.fullName || savedCustomer?.fullName || "",
-        phone: current.phone || savedCustomer?.phone || "",
-        email: current.email || savedCustomer?.email || "",
-
-        line1: current.line1 || savedAddress?.line1 || "",
-        line2: current.line2 || savedAddress?.line2 || "",
-        area: current.area || savedAddress?.area || "",
-        city: current.city || savedAddress?.city || "",
-        state: current.state || savedAddress?.state || "",
-        pincode: current.pincode || savedAddress?.pincode || "",
-      }));
-    } catch (error) {
-      console.error("Could not load checkout account:", error);
-      // Keep guest checkout available if account loading fails.
     }
-  }
 
-  void loadCheckoutAccount();
+    void loadCheckoutAccount();
 
-  return () => {
-    active = false;
-  };
-}, []);
+    return () => {
+      active = false;
+    };
+  }, []);
   const pricedItems = cartItems.flatMap((item) => {
     const product = products.find((p) => p.slug === item.slug);
     const variant = product?.variants.find((v) => v.weight === item.weight);
