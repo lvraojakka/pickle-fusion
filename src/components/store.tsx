@@ -1326,12 +1326,30 @@ export function Checkout({ products }: { products: Product[] }) {
         return;
       }
       const idempotencyKey = idempotencyKeyForCart(items);
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabaseAuth.auth.getSession();
+
+      if (sessionError) {
+        setError(
+          "Unable to verify your sign-in session. Please refresh and try again.",
+        );
+        return;
+      }
+
+      const checkoutHeaders: Record<string, string> = {
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      };
+
+      if (session?.access_token) {
+        checkoutHeaders.Authorization = `Bearer ${session.access_token}`;
+      }
+
       const response = await fetch("/api/checkout", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
-        },
+        headers: checkoutHeaders,
         body: JSON.stringify({
           customer: {
             fullName: form.fullName,
@@ -1455,7 +1473,7 @@ export function Checkout({ products }: { products: Product[] }) {
             sessionStorage.removeItem(checkoutKeyStorage);
             window.dispatchEvent(new Event("cartchange"));
             router.push(
-              `/order-success/${encodeURIComponent(orderNumber)}#orderId=${encodeURIComponent(orderId)}&accessToken=${encodeURIComponent(accessToken)}`,
+              `/order-success/${encodeURIComponent(orderNumber)}?orderId=${encodeURIComponent(orderId)}&accessToken=${encodeURIComponent(accessToken)}`,
             );
           } catch {
             setNotice("");
@@ -1704,7 +1722,10 @@ export function Checkout({ products }: { products: Product[] }) {
                     <p>
                       <span>Courier:</span>
                       <strong>
-                        {shippingQuote.courier.replace(/\s+\d+(?:\.\d+)?\s*(?:kg|g)\s*$/i,"",)}
+                        {shippingQuote.courier.replace(
+                          /\s+\d+(?:\.\d+)?\s*(?:kg|g)\s*$/i,
+                          "",
+                        )}
                       </strong>
                     </p>
 
