@@ -9,7 +9,8 @@ const { createClientMock, maybeSingleMock, eqMock } = vi.hoisted(() => ({
 vi.mock('@supabase/supabase-js', () => ({ createClient: createClientMock }));
 
 import { NextRequest } from 'next/server';
-import { mapShiprocketStatus, POST } from '../src/app/api/webhooks/shiprocket/route';
+import { POST } from '../src/app/api/webhooks/shiprocket/route';
+import { mapShiprocketStatus } from '../src/lib/shiprocket-status';
 
 function webhook(body: unknown, key = 'hook-secret') {
   return new NextRequest('https://store.test/api/webhooks/shiprocket', {
