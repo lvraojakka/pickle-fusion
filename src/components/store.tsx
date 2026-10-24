@@ -581,11 +581,15 @@ export function ProductDetail({ product: p }: { product: Product }) {
     const key = "pf-cart";
     const arr = JSON.parse(localStorage.getItem(key) || "[]") as Item[];
 
-    const next = addCartLine(arr, {
-      slug: p.slug,
-      weight: currentVariant.weight,
-      qty,
-    });
+ const next = addCartLine(
+  arr,
+  {
+    slug: p.slug,
+    weight: currentVariant.weight,
+    qty,
+  },
+  [p],
+);
 
     localStorage.setItem(key, JSON.stringify(next));
     window.dispatchEvent(new Event("cartchange"));

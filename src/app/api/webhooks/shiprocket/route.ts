@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export type ShippingStatus = 'PENDING' | 'READY_TO_SHIP' | 'SHIPPED' | 'IN_TRANSIT' | 'OUT_FOR_DELIVERY' | 'DELIVERED';
 
 /** Convert Shiprocket's human-readable courier statuses into the store's enum. */
-function mapShiprocketStatus(value: unknown): ShippingStatus | null {
+export function mapShiprocketStatus(value: unknown): ShippingStatus | null {
   if (typeof value !== 'string') return null;
   const status = value.trim().toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
   if (!status) return null;
