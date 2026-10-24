@@ -22,7 +22,7 @@ type OrderSuccessProps = {
     payment_status?: string;
     shipping_status?: string;
     subtotal?: number;
-    shipping_charge?: number;
+    shipping?: number;
     total?: number;
     total_amount?: number;
     total_paid?: number;
@@ -178,7 +178,7 @@ export function OrderStatus({
     [displayOrder?.subtotal, displayItems],
   );
 
-  const shipping = Number(displayOrder?.shipping_charge ?? 0);
+  const shipping = Number(displayOrder?.shipping ?? 0);
   console.log("disply order==", displayOrder);
 
   const total = Number(

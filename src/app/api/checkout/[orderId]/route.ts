@@ -66,7 +66,7 @@ export async function POST(
   const { data: order, error: orderError } = await db
     .from("orders")
     .select(
-      "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping_charge,total,created_at",
+      "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at",
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -134,7 +134,7 @@ export async function POST(
     {
       order: {
         ...order,
-        shipping_charge: Number(order.shipping_charge ?? 0),
+        shipping: Number(order.shipping ?? 0),
         subtotal: Number(order.subtotal ?? 0),
         discount: Number(order.discount ?? 0),
         total: Number(order.total ?? 0),

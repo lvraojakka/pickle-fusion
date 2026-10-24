@@ -30,7 +30,7 @@ type CheckoutResult = {
   id: string;
   order_number: string;
   subtotal: number;
-  shipping_charge: number;
+  shipping: number;
   total: number;
   razorpay_order_id: string | null;
   payment_status: string;
@@ -442,7 +442,7 @@ async function getCheckoutUser(request: NextRequest) {
     !checkout.id ||
     !checkout.order_number ||
     !Number.isSafeInteger(Number(checkout.subtotal)) ||
-    !Number.isSafeInteger(Number(checkout.shipping_charge)) ||
+    !Number.isSafeInteger(Number(checkout.shipping)) ||
     !Number.isSafeInteger(Number(checkout.total))
   ) {
     return NextResponse.json(
@@ -454,9 +454,9 @@ async function getCheckoutUser(request: NextRequest) {
   // Do not allow a retry to change the shipping charge
   // associated with an existing order.
   if (
-    Number(checkout.shipping_charge) !== quote.charge ||
+    Number(checkout.shipping) !== quote.charge ||
     Number(checkout.total) !==
-      Number(checkout.subtotal) + Number(checkout.shipping_charge)
+      Number(checkout.subtotal) + Number(checkout.shipping)
   ) {
     return NextResponse.json(
       {
@@ -570,7 +570,7 @@ async function getCheckoutUser(request: NextRequest) {
       orderId: checkout.id,
       orderNumber: checkout.order_number,
       subtotal: Number(checkout.subtotal),
-      shippingCharge: Number(checkout.shipping_charge),
+      shippingCharge: Number(checkout.shipping),
       total: Number(checkout.total),
       amount: Number(checkout.total) * 100,
       currency: "INR",
