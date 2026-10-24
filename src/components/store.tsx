@@ -425,15 +425,25 @@ export function StoreFooter() {
   );
 }
 export function ProductCard({ product: p }: { product: Product }) {
-  const imageUrl = p.imageUrl || `/products/${p.slug}.webp`;
   return (
     <Link className="product-card" href={"/products/" + p.slug}>
-      <div
-        className="jar has-photo"
-        style={{ backgroundImage: `url("${imageUrl.replaceAll('"', "%22")}")` }}
-        role="img"
-        aria-label={`${p.name} pickle product photo`}
-      />
+      <div className={`jar ${p.imageUrl ? "has-photo" : ""}`}>
+        {p.imageUrl ? (
+          <img
+            src={p.imageUrl}
+            alt={`${p.name} pickle product photo`}
+            loading="lazy"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        ) : (
+          <span className="product-image-placeholder">Image unavailable</span>
+        )}
+      </div>
       <div className="cardbody">
         <small className="eyebrow">{p.category}</small>
         <h3>{p.name}</h3>
@@ -581,15 +591,15 @@ export function ProductDetail({ product: p }: { product: Product }) {
     const key = "pf-cart";
     const arr = JSON.parse(localStorage.getItem(key) || "[]") as Item[];
 
- const next = addCartLine(
-  arr,
-  {
-    slug: p.slug,
-    weight: currentVariant.weight,
-    qty,
-  },
-  [p],
-);
+    const next = addCartLine(
+      arr,
+      {
+        slug: p.slug,
+        weight: currentVariant.weight,
+        qty,
+      },
+      [p],
+    );
 
     localStorage.setItem(key, JSON.stringify(next));
     window.dispatchEvent(new Event("cartchange"));
@@ -617,8 +627,6 @@ export function ProductDetail({ product: p }: { product: Product }) {
     setAdded(false);
   };
 
-  const imageUrl = p.imageUrl || `/products/${p.slug}.webp`;
-
   const wa = `https://wa.me/91${
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8885851441"
   }?text=${encodeURIComponent(
@@ -627,14 +635,23 @@ export function ProductDetail({ product: p }: { product: Product }) {
 
   return (
     <main className="wrap detail">
-      <div
-        className="detailimage has-photo"
-        style={{
-          backgroundImage: `url("${imageUrl.replaceAll('"', "%22")}")`,
-        }}
-        role="img"
-        aria-label={`${p.name} pickle product photo`}
-      />
+      <div className={`detailimage ${p.imageUrl ? "has-photo" : ""}`}>
+        {p.imageUrl ? (
+          <img
+            src={p.imageUrl}
+            alt={`${p.name} pickle product photo`}
+            fetchPriority="high"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              display: "block",
+            }}
+          />
+        ) : (
+          <span className="product-image-placeholder">Image unavailable</span>
+        )}
+      </div>
 
       <div className="detailcopy">
         <div className="crumb">
@@ -838,14 +855,39 @@ export function Cart({ products }: { products: Product[] }) {
               );
               return (
                 <div className="cartitem" key={`${item.slug}-${item.weight}`}>
-                  <div
-                    className="mini-jar"
-                    style={{
-                      backgroundImage: `url("/products/${item.slug}.webp")`,
-                    }}
-                    role="img"
-                    aria-label={`${p.name} pickle`}
-                  />
+                  <div className="mini-jar">
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={`${p.name} pickle`}
+                        loading="lazy"
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          display: "block",
+                          borderRadius: "inherit",
+                        }}
+                      />
+                    ) : (
+                      <span
+                        role="img"
+                        aria-label={`${p.name} image unavailable`}
+                        style={{
+                          display: "flex",
+                          width: "100%",
+                          height: "100%",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "12px",
+                          textAlign: "center",
+                        }}
+                      >
+                        Image unavailable
+                      </span>
+                    )}
+                  </div>
+
                   <div className="cartdesc">
                     <b>{p.name}</b>
                     <span>
