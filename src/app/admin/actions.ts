@@ -107,8 +107,14 @@ export async function saveProduct(formData: FormData) {
   const id = text(formData, 'id', 40), name = text(formData, 'name', 120), categoryId = text(formData, 'category_id', 40);
   const slug = text(formData, 'slug', 140).toLowerCase() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (name.length < 2 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !uuid(categoryId) || (id && !uuid(id))) redirect('/admin/products?notice=Check%20the%20product%20name%2C%20slug%2C%20and%20category');
-  const active = formData.get('is_active') === 'on', featured = formData.get('is_featured') === 'on';
-  const imageFile = formData.get("image");
+  const active = formData.get('is_active') === 'on';
+  const featured = formData.get('is_featured') === 'on';
+
+  const foodType = text(formData, 'food_type', 20);
+
+ if (foodType !== 'veg' && foodType !== 'non_veg') {
+  redirect('/admin/products?notice=Please%20select%20a%20valid%20food%20type');
+ }  const imageFile = formData.get("image");
 
 let imageUrl = text(formData, "image_url", 1000);
 
@@ -125,7 +131,7 @@ if (imageFile instanceof File && imageFile.size > 0) {
     );
   }
 }
-  const values = { name, slug, category_id: categoryId, is_active: active, is_featured: featured, image_url: imageUrl || null };
+  const values = { name, slug, category_id: categoryId, food_type: foodType, is_active: active, is_featured: featured, image_url: imageUrl || null };
   const productResult = id
     ? await client.from('products').update(values).eq('id', id).select('id').single()
     : await client.from('products').insert(values).select('id').single();
@@ -150,7 +156,11 @@ if (imageFile instanceof File && imageFile.size > 0) {
     }
   }
   revalidatePath('/'); revalidatePath('/shop'); revalidatePath('/admin/products');
-  redirect('/admin/products?notice=Product%20saved');
+  redirect(
+  `/admin/products?notice=Product%20saved&productId=${encodeURIComponent(
+    String(productResult.data.id)
+  )}`
+);
 }
 
 export async function deleteProduct(formData: FormData) {

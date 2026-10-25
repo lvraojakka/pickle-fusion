@@ -14,6 +14,7 @@ type ProductRow = {
   name: string;
   slug: string;
   image_url: string | null;
+  food_type: "veg" | "non_veg";
   categories: { name: string } | { name: string }[] | null;
   product_variants: VariantRow[] | null;
 };
@@ -29,6 +30,7 @@ function toProduct(row: ProductRow): Product {
     name: row.name,
     slug: row.slug,
     category: categoryName(row.categories),
+    foodType: row.food_type,
     imageUrl: row.image_url,
     variants: (row.product_variants ?? [])
       .filter((variant) => variant.is_active)
@@ -46,7 +48,7 @@ function toProduct(row: ProductRow): Product {
 }
 
 const PRODUCT_SELECT =
-  "name,slug,image_url,categories!inner(name),product_variants(weight,price,is_active,stock_quantity)";
+  "name,slug,food_type,image_url,categories!inner(name),product_variants(weight,price,is_active,stock_quantity)";
 
 /** Fetch active products and their active variants from Supabase. */
 export async function listProducts(

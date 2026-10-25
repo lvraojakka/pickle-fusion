@@ -39,7 +39,7 @@ const sections: Record<string, Section> = {
     title: "Products",
     table: "products",
     select:
-      "id,name,slug,is_active,is_featured,image_url,category_id,category:categories(name)",
+      "id,name,slug,is_active,is_featured,food_type,image_url,category_id,category:categories(name)",
     note: "Product edits and variant pricing are saved with the authenticated admin session. Inventory changes use an atomic stock adjustment.",
   },
   product_variants: {
@@ -113,11 +113,12 @@ export default async function AdminSectionPage({
   searchParams: Promise<{
     notice?: string;
     image?: string;
+    productId?: string;
   }>;
 }) {
   const { section } = await params;
 
-  const { notice, image } = await searchParams;
+  const { notice, image, productId } = await searchParams;
 
   const config = sections[section];
 
@@ -133,6 +134,13 @@ export default async function AdminSectionPage({
     .limit(100);
 
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  if (section === "products" && productId) {
+  rows.sort((a, b) => {
+    if (String(a.id) === productId) return -1;
+    if (String(b.id) === productId) return 1;
+    return 0;
+  });
+}
   const inventoryRows = rows as unknown as InventoryRow[];
   type CustomerOrderRow = {
   id: string;

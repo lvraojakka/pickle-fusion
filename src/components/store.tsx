@@ -249,6 +249,57 @@ export function SocialIcon({ name }: { name: string }) {
   }
 }
 
+export function FoodTypeLogo({
+  type,
+  size = 28,
+  showLabel = false,
+}: {
+  type: "veg" | "non_veg";
+  size?: number;
+  showLabel?: boolean;
+}) {
+  const isVeg = type === "veg";
+  const color = isVeg ? "#009e50" : "#c21f35";
+
+  return (
+    <span
+      className={`pf-food-type ${isVeg ? "pf-food-veg" : "pf-food-nonveg"}`}
+      title={isVeg ? "Vegetarian" : "Non-vegetarian"}
+      aria-label={isVeg ? "Vegetarian" : "Non-vegetarian"}
+    >
+      <svg
+        viewBox="0 0 100 100"
+        width={size}
+        height={size}
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Official-style square border */}
+        <rect
+          x="5"
+          y="5"
+          width="90"
+          height="90"
+          stroke={color}
+          strokeWidth="5"
+        />
+
+        {isVeg ? (
+          <circle cx="50" cy="50" r="27" fill={color} />
+        ) : (
+          <path d="M50 25 L82 76 L18 76 Z" fill={color} />
+        )}
+      </svg>
+
+      {showLabel && (
+        <span className="pf-food-type-label" style={{ color }}>
+          {isVeg ? "VEG" : "NON-VEG"}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function StoreFooter() {
   const year = new Date().getFullYear();
 
@@ -441,12 +492,15 @@ export function ProductCard({ product: p }: { product: Product }) {
             }}
           />
         ) : (
-          <span className="product-image-placeholder">Image unavailable</span>
+          <span className="product-image-placeholder">P F</span>
         )}
       </div>
       <div className="cardbody">
         <small className="eyebrow">{p.category}</small>
-        <h3>{p.name}</h3>
+        <div className="pf-product-title-row">
+          <h3>{p.name}</h3>
+          <FoodTypeLogo type={p.foodType} size={18} showLabel />
+        </div>
         <p>
           From <b>{money(p.variants[0].price)}</b>
         </p>
@@ -649,7 +703,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
             }}
           />
         ) : (
-          <span className="product-image-placeholder">Image unavailable</span>
+          <span className="product-image-placeholder">P F</span>
         )}
       </div>
 
@@ -659,7 +713,10 @@ export function ProductDetail({ product: p }: { product: Product }) {
         </div>
 
         <p className="eyebrow">{p.category}</p>
-        <h1>{p.name}</h1>
+        <div className="pf-product-detail-title-row">
+          <h1>{p.name}</h1>
+          <FoodTypeLogo type={p.foodType} size={18} showLabel />
+        </div>
         <p className="sub">Homemade taste, made with love.</p>
 
         <strong className="price">{money(currentVariant.price)}</strong>
@@ -872,7 +929,7 @@ export function Cart({ products }: { products: Product[] }) {
                     ) : (
                       <span
                         role="img"
-                        aria-label={`${p.name} image unavailable`}
+                        aria-label={`${p.name} P F`}
                         style={{
                           display: "flex",
                           width: "100%",
@@ -883,7 +940,7 @@ export function Cart({ products }: { products: Product[] }) {
                           textAlign: "center",
                         }}
                       >
-                        Image unavailable
+                        P F
                       </span>
                     )}
                   </div>

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 export type CategoryRow = {
   id: string | number;
   name: string;
@@ -11,6 +12,7 @@ export type ProductRow = {
   name: string;
   slug: string;
   category_id: string | number;
+  food_type: "veg" | "non_veg";
   image_url?: string | null;
   is_active?: boolean;
   is_featured?: boolean;
@@ -37,6 +39,65 @@ type ProductsManagerProps = {
 
 const WEIGHTS = ["250g", "500g", "1kg"] as const;
 
+function syncPackPrices(event: React.ChangeEvent<HTMLInputElement>) {
+  const form = event.currentTarget.form;
+  if (!form) return;
+
+  const rawPrice = event.currentTarget.value;
+  const price500 = form.elements.namedItem(
+    "500g_price",
+  ) as HTMLInputElement | null;
+  const price250 = form.elements.namedItem(
+    "250g_price",
+  ) as HTMLInputElement | null;
+
+  if (!rawPrice.trim()) {
+    if (price500) price500.value = "";
+    if (price250) price250.value = "";
+    return;
+  }
+
+  const price1kg = Number(rawPrice);
+  if (!Number.isFinite(price1kg) || price1kg < 0) return;
+
+  if (price500) price500.value = String(Math.round(price1kg / 2));
+  if (price250) price250.value = String(Math.round(price1kg / 4));
+}
+
+function ProductSubmitButton({
+  idleText,
+  pendingText,
+  className = "pf-primary-button",
+  formAction,
+  actionKey,
+  pendingAction,
+  setPendingAction,
+}: {
+  idleText: string;
+  pendingText: string;
+  className?: string;
+  formAction?: (formData: FormData) => void | Promise<void>;
+  actionKey: string;
+  pendingAction: string | null;
+  setPendingAction: (action: string | null) => void;
+}) {
+  const { pending } = useFormStatus();
+  const isPending = pending && pendingAction === actionKey;
+
+  return (
+    <button
+      type="submit"
+      formAction={formAction}
+      className={className}
+      disabled={pending}
+      onClick={() => setPendingAction(actionKey)}
+      aria-live="polite"
+    >
+      {isPending && <span className="pf-button-spinner" aria-hidden="true" />}
+      {isPending ? pendingText : idleText}
+    </button>
+  );
+}
 export default function ProductsManager({
   rows,
   categoryRows,
@@ -51,6 +112,14 @@ export default function ProductsManager({
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PRODUCTS_PER_PAGE = 10;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, categoryFilter, statusFilter]);
+
   const filteredRows = rows.filter((row) => {
     const searchText = search.trim().toLowerCase();
 
@@ -69,6 +138,18 @@ export default function ProductsManager({
 
     return matchesSearch && matchesCategory && matchesStatus;
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRows.length / PRODUCTS_PER_PAGE),
+  );
+
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedRows = filteredRows.slice(
+    (safeCurrentPage - 1) * PRODUCTS_PER_PAGE,
+    safeCurrentPage * PRODUCTS_PER_PAGE,
+  );
   return (
     <div className="pf-products-page">
       <div className="pf-products-header">
@@ -189,7 +270,23 @@ export default function ProductsManager({
                       ))}
                     </select>
                   </label>
+                  <label>
+                    <span>
+                      Food Type <em>*</em>
+                    </span>
 
+                    <select
+                      name="food_type"
+                      defaultValue="non_veg"
+                      required
+                      form="create-product-form"
+                    >
+                      <option value="veg">🟢 VEG — Vegetarian</option>
+                      <option value="non_veg">
+                        🔺 NON-VEG — Non-vegetarian
+                      </option>
+                    </select>
+                  </label>
                   <label>
                     <input
                       type="url"
@@ -225,7 +322,9 @@ export default function ProductsManager({
                         name={`${weight}_price`}
                         type="number"
                         min="1"
+                        step="1"
                         placeholder="Enter price"
+                        onChange={weight === "1kg" ? syncPackPrices : undefined}
                       />
 
                       <input name={`${weight}_sku`} placeholder="Enter SKU" />
@@ -269,9 +368,13 @@ export default function ProductsManager({
                     Cancel
                   </button>
 
-                  <button type="submit" className="pf-primary-button">
-                    Create Product
-                  </button>
+                  <ProductSubmitButton
+                    idleText="Create Product"
+                    pendingText="Creating..."
+                    actionKey="create"
+                    pendingAction={pendingAction}
+                    setPendingAction={setPendingAction}
+                  />
                 </div>
               </form>
             </div>
@@ -358,7 +461,7 @@ export default function ProductsManager({
             <span>Create your first Pickle Fusion product.</span>
           </div>
         ) : (
-          filteredRows.map((row) => {
+          paginatedRows.map((row) => {
             const variants = byProduct.get(String(row.id)) ?? [];
 
             const category = categoryRows.find(
@@ -475,7 +578,6 @@ export default function ProductsManager({
                 ========================== */}
 
                 <div className="pf-edit-panel">
-
                   <div className="pf-edit-header">
                     <div>
                       <h3>Edit Product</h3>
@@ -498,10 +600,6 @@ export default function ProductsManager({
                     </button>
                   </div>
 
-                  {/* =========================
-      EDIT FORM
-  ========================== */}
-
                   <form action={saveProduct} className="pf-edit-form">
                     <input type="hidden" name="id" value={String(row.id)} />
 
@@ -512,10 +610,6 @@ export default function ProductsManager({
                     />
 
                     <div className="pf-edit-top">
-                      {/* =========================
-          IMAGE
-      ========================== */}
-
                       <div className="pf-edit-image-column">
                         {/* MAIN IMAGE */}
                         {imagePreview ? (
@@ -556,10 +650,6 @@ export default function ProductsManager({
                           />
                         </label>
                       </div>
-
-                      {/* =========================
-          FIELDS
-      ========================== */}
 
                       <div className="pf-edit-fields">
                         <label>
@@ -604,7 +694,22 @@ export default function ProductsManager({
                             ))}
                           </select>
                         </label>
+                        <label>
+                          <span>
+                            Food Type <em>*</em>
+                          </span>
 
+                          <select
+                            name="food_type"
+                            defaultValue={row.food_type ?? "non_veg"}
+                            required
+                          >
+                            <option value="veg">🟢 VEG — Vegetarian</option>
+                            <option value="non_veg">
+                              🔺 NON-VEG — Non-vegetarian
+                            </option>
+                          </select>
+                        </label>
                         <label>
                           <span>Product image URL</span>
 
@@ -617,10 +722,6 @@ export default function ProductsManager({
                         </label>
                       </div>
                     </div>
-
-                    {/* =========================
-        VARIANTS
-    ========================== */}
 
                     <div className="pf-section-title">Variants</div>
 
@@ -645,7 +746,11 @@ export default function ProductsManager({
                               name={`${weight}_price`}
                               type="number"
                               min="1"
+                              step="1"
                               defaultValue={variant?.price ?? ""}
+                              onChange={
+                                weight === "1kg" ? syncPackPrices : undefined
+                              }
                             />
 
                             <input
@@ -658,15 +763,12 @@ export default function ProductsManager({
                               type="number"
                               min="0"
                               defaultValue={variant?.stock_quantity ?? ""}
+                              readOnly
                             />
                           </div>
                         );
                       })}
                     </div>
-
-                    {/* =========================
-        OPTIONS
-    ========================== */}
 
                     <div className="pf-product-options">
                       <label>
@@ -690,19 +792,16 @@ export default function ProductsManager({
                       </label>
                     </div>
 
-                    {/* =========================
-        ACTIONS
-    ========================== */}
-
                     <div className="pf-edit-actions">
-                      <button
-                        type="submit"
+                      <ProductSubmitButton
                         formAction={deleteProduct}
                         className="pf-delete-button"
-                      >
-                        <span>♢</span>
-                        Delete Product
-                      </button>
+                        idleText="♢ Delete Product"
+                        pendingText="Deleting..."
+                        actionKey="delete"
+                        pendingAction={pendingAction}
+                        setPendingAction={setPendingAction}
+                      />
 
                       <div className="pf-right-actions">
                         <button
@@ -720,9 +819,13 @@ export default function ProductsManager({
                           Cancel
                         </button>
 
-                        <button type="submit" className="pf-primary-button">
-                          Save Changes
-                        </button>
+                        <ProductSubmitButton
+                          idleText="Save Changes"
+                          pendingText="Saving..."
+                          actionKey="save"
+                          pendingAction={pendingAction}
+                          setPendingAction={setPendingAction}
+                        />
                       </div>
                     </div>
                   </form>
@@ -732,6 +835,59 @@ export default function ProductsManager({
           })
         )}
       </section>
+            {filteredRows.length > 0 && (
+        <nav className="pf-pagination" aria-label="Product pages">
+          <span className="pf-pagination-info">
+            Showing{" "}
+            {(safeCurrentPage - 1) * PRODUCTS_PER_PAGE + 1}
+            {"–"}
+            {Math.min(
+              safeCurrentPage * PRODUCTS_PER_PAGE,
+              filteredRows.length
+            )}
+            {" of "}
+            {filteredRows.length} products
+          </span>
+
+          <div className="pf-pagination-controls">
+            <button
+              type="button"
+              className="pf-page-button"
+              disabled={safeCurrentPage === 1}
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            >
+              Previous
+            </button>
+
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={`pf-page-button ${
+                    safeCurrentPage === page ? "is-current" : ""
+                  }`}
+                  aria-current={safeCurrentPage === page ? "page" : undefined}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              )
+            )}
+
+            <button
+              type="button"
+              className="pf-page-button"
+              disabled={safeCurrentPage >= totalPages}
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

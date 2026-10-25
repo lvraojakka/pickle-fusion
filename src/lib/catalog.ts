@@ -3,6 +3,7 @@ export type Product = {
   slug: string;
   category: string;
   imageUrl?: string | null;
+  foodType: "veg" | "non_veg";
   variants: {
     weight: string;
     price: number;

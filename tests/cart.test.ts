@@ -8,6 +8,7 @@ const products: Product[] = [
     name: "Prawns Pickle",
     slug: "prawns",
     category: "Seafood",
+    foodType: "non_veg",
     variants: [
       { weight: "250g", price: 375, stock_quantity: 20 },
       { weight: "500g", price: 750, stock_quantity: 20 },
@@ -17,6 +18,7 @@ const products: Product[] = [
     name: "Gongura Prawns",
     slug: "gongura-prawns",
     category: "Seafood",
+    foodType: "non_veg",
     variants: [
       { weight: "250g", price: 400, stock_quantity: 20 },
       { weight: "500g", price: 800, stock_quantity: 20 },
@@ -27,6 +29,7 @@ const products: Product[] = [
     name: "Mutton Boneless",
     slug: "mutton-boneless",
     category: "Meat",
+    foodType: "non_veg",
     variants: [
       { weight: "250g", price: 625, stock_quantity: 20 },
       { weight: "500g", price: 1250, stock_quantity: 20 },

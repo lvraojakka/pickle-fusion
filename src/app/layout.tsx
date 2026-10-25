@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import "./styles.css";
-import { StoreHeader, StoreFooter } from "@/components/store";
+import StoreChrome from "@/components/store-chrome";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -45,10 +45,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={cormorant.variable}>
-        <StoreHeader />
-        {children}
-        <StoreFooter />
-      </body>
+  <StoreChrome />
+  {children}
+</body>
     </html>
   );
 }

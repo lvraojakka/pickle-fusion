@@ -10,6 +10,51 @@ body:has(.admin-login) > .header,
 body:has(.admin-login) > .footer {
   display: none;
 }
+/* Admin top bar */
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.admin-back-dashboard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid #d9e5dc;
+  border-radius: 9px;
+  background: #fff;
+  color: #14532d;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.admin-back-dashboard:hover {
+  background: #14532d;
+  color: #fff;
+  border-color: #14532d;
+  transform: translateY(-1px);
+}
+
+.admin-back-dashboard:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.admin-back-dashboard:focus-visible {
+  outline: 3px solid rgb(20 83 45 / 25%);
+  outline-offset: 3px;
+}
 .admin-root {
   min-height: 100vh;
   display: grid;
@@ -1413,6 +1458,56 @@ body:has(.admin-login) > .footer {
   color: #1c2922;
 }
 
+.pf-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 4px;
+}
+
+.pf-pagination-info {
+  color: var(--pf-muted, #6b7280);
+  font-size: 13px;
+}
+
+.pf-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pf-page-button {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--pf-border, #e5e7eb);
+  border-radius: 8px;
+  background: var(--pf-card, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.pf-page-button.is-current {
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+
+.pf-page-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .pf-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 /* =========================================================
    PRODUCT PANEL
 ========================================================= */
@@ -1677,13 +1772,17 @@ body:has(.admin-login) > .footer {
   accent-color: #176333;
 }
 
-/* BUTTONS */
+
+/* =========================================
+   ADMIN PRODUCT MANAGER — BUTTONS
+========================================= */
 
 .pf-panel-actions,
 .pf-edit-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 9px;
   margin-top: 16px;
 }
@@ -1691,41 +1790,159 @@ body:has(.admin-login) > .footer {
 .pf-secondary-button,
 .pf-primary-button,
 .pf-delete-button {
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
   padding: 0 17px;
   border-radius: 8px;
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 120ms ease,
+    opacity 180ms ease;
 }
 
 .pf-secondary-button {
   border: 1px solid #d9d8d2;
-  background: white;
+  background: #ffffff;
   color: #333934;
 }
 
+.pf-secondary-button:hover {
+  background: #f2f4ef;
+  border-color: #aab5a9;
+  color: #183b2b;
+}
+
 .pf-primary-button {
-  border: 0;
+  border: 1px solid #0f522c;
   background: #0f522c;
-  color: white;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgb(15 82 44 / 15%);
+}
+
+.pf-primary-button:hover {
+  background: #17452d;
+  border-color: #17452d;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgb(15 82 44 / 22%);
+  transform: translateY(-1px);
+}
+
+.pf-primary-button:active {
+  background: #0a3b1e;
+  border-color: #0a3b1e;
+  color: #ffffff !important;
+  box-shadow: none;
+  transform: translateY(1px) scale(0.98);
 }
 
 .pf-delete-button {
   border: 1px solid #ef4a42;
-  background: white;
-  color: #df2019;
+  background: #ffffff;
+  color: #c8201a;
 }
 
 .pf-delete-button span {
-  margin-right: 6px;
+  margin-right: 2px;
+}
+
+.pf-delete-button:hover {
+  background: #c8201a;
+  border-color: #c8201a;
+  color: #ffffff !important;
+  box-shadow: 0 3px 9px rgb(200 32 26 / 20%);
+  transform: translateY(-1px);
+}
+
+.pf-delete-button:active {
+  background: #a81914;
+  border-color: #a81914;
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+
+.pf-secondary-button:focus-visible,
+.pf-primary-button:focus-visible,
+.pf-delete-button:focus-visible {
+  outline: 3px solid rgb(22 119 71 / 30%);
+  outline-offset: 3px;
+}
+
+.pf-secondary-button:disabled,
+.pf-primary-button:disabled,
+.pf-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .pf-right-actions {
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 9px;
 }
 
+@media (max-width: 600px) {
+  .pf-panel-actions,
+  .pf-edit-actions {
+    gap: 8px;
+  }
+
+  .pf-secondary-button,
+  .pf-primary-button,
+  .pf-delete-button {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-secondary-button,
+  .pf-primary-button,
+  .pf-delete-button {
+    transition: none;
+  }
+}
+.pf-button-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: pf-button-spin 650ms linear infinite;
+}
+
+@keyframes pf-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pf-primary-button:disabled,
+.pf-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+  transform: none;
+}
 /* =========================================================
    EDIT PANEL
 ========================================================= */

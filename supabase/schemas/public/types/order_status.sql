@@ -1,0 +1,14 @@
+CREATE TYPE "public"."order_status" AS ENUM (
+  'PENDING',
+  'PAYMENT_PENDING',
+  'PAID',
+  'CONFIRMED',
+  'PROCESSING',
+  'PACKED',
+  'SHIPPED',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'CANCELLED',
+  'REFUND_PENDING',
+  'REFUNDED'
+);

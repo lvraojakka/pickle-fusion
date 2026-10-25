@@ -56,7 +56,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
         </form>
       </aside>
 
-      <div className="admin-main">
+           <div className="admin-main">
 
         {children}
       </div>
