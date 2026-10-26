@@ -249,6 +249,57 @@ export function SocialIcon({ name }: { name: string }) {
   }
 }
 
+export function FoodTypeLogo({
+  type,
+  size = 28,
+  showLabel = false,
+}: {
+  type: "veg" | "non_veg";
+  size?: number;
+  showLabel?: boolean;
+}) {
+  const isVeg = type === "veg";
+  const color = isVeg ? "#009e50" : "#c21f35";
+
+  return (
+    <span
+      className={`pf-food-type ${isVeg ? "pf-food-veg" : "pf-food-nonveg"}`}
+      title={isVeg ? "Vegetarian" : "Non-vegetarian"}
+      aria-label={isVeg ? "Vegetarian" : "Non-vegetarian"}
+    >
+      <svg
+        viewBox="0 0 100 100"
+        width={size}
+        height={size}
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Official-style square border */}
+        <rect
+          x="5"
+          y="5"
+          width="90"
+          height="90"
+          stroke={color}
+          strokeWidth="5"
+        />
+
+        {isVeg ? (
+          <circle cx="50" cy="50" r="27" fill={color} />
+        ) : (
+          <path d="M50 25 L82 76 L18 76 Z" fill={color} />
+        )}
+      </svg>
+
+      {showLabel && (
+        <span className="pf-food-type-label" style={{ color }}>
+          {isVeg ? "VEG" : "NON-VEG"}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function StoreFooter() {
   const year = new Date().getFullYear();
 
@@ -441,12 +492,15 @@ export function ProductCard({ product: p }: { product: Product }) {
             }}
           />
         ) : (
-          <span className="product-image-placeholder">Image unavailable</span>
+          <span className="product-image-placeholder">P F</span>
         )}
       </div>
       <div className="cardbody">
         <small className="eyebrow">{p.category}</small>
-        <h3>{p.name}</h3>
+        <div className="pf-product-title-row">
+          <h3>{p.name}</h3>
+          <FoodTypeLogo type={p.foodType} size={18} showLabel />
+        </div>
         <p>
           From <b>{money(p.variants[0].price)}</b>
         </p>
@@ -469,40 +523,91 @@ export function Catalog({
   category?: string;
   initialLimit?: number;
 }) {
-  const [q, setQ] = useState(""),
-    [expanded, setExpanded] = useState(false);
-  const filtered = products.filter(
-    (p) =>
-      (!category || p.category === category) &&
-      p.name.toLowerCase().includes(q.toLowerCase()),
-  );
+   const [q, setQ] = useState("");
+  const [foodFilter, setFoodFilter] = useState<"all" | "veg" | "non_veg">("all");
+  const [expanded, setExpanded] = useState(false);
+
+  const filtered = products.filter((p) => {
+    const matchesCategory = !category || p.category === category;
+    const matchesSearch = p.name.toLowerCase().includes(q.toLowerCase());
+    const matchesFood =
+      foodFilter === "all" || p.foodType === foodFilter;
+
+    return matchesCategory && matchesSearch && matchesFood;
+  });
   const limited = Boolean(
     initialLimit && !q && filtered.length > initialLimit && !expanded,
   );
   const visible = limited ? filtered.slice(0, initialLimit) : filtered;
   return (
     <>
-      <div className="catalogtools">
+            <div className="catalogtools pf-catalog-tools">
         <label className="searchbox">
           <span aria-hidden="true">⌕</span>
           <input
             aria-label="Search pickles"
             placeholder="Find your favourite..."
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setExpanded(false);
+            }}
           />
           {q && (
             <button
               type="button"
               aria-label="Clear search"
-              onClick={() => setQ("")}
+              onClick={() => {
+                setQ("");
+                setExpanded(false);
+              }}
             >
               ×
             </button>
           )}
         </label>
 
-        <span aria-live="polite">
+        <div className="pf-food-filter" role="group" aria-label="Filter pickles by food type">
+          <button
+            type="button"
+            className={foodFilter === "all" ? "active" : ""}
+            aria-pressed={foodFilter === "all"}
+            onClick={() => {
+              setFoodFilter("all");
+              setExpanded(false);
+            }}
+          >
+            All
+          </button>
+
+          <button
+            type="button"
+            className={foodFilter === "veg" ? "active" : ""}
+            aria-pressed={foodFilter === "veg"}
+            onClick={() => {
+              setFoodFilter("veg");
+              setExpanded(false);
+            }}
+          >
+            <span className="pf-filter-veg-icon" aria-hidden="true">●</span>
+            Veg
+          </button>
+
+          <button
+            type="button"
+            className={foodFilter === "non_veg" ? "active" : ""}
+            aria-pressed={foodFilter === "non_veg"}
+            onClick={() => {
+              setFoodFilter("non_veg");
+              setExpanded(false);
+            }}
+          >
+            <span className="pf-filter-nonveg-icon" aria-hidden="true">▲</span>
+            Non-Veg
+          </button>
+        </div>
+
+        <span className="pf-variety-count" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "variety" : "varieties"}
         </span>
       </div>
@@ -649,7 +754,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
             }}
           />
         ) : (
-          <span className="product-image-placeholder">Image unavailable</span>
+          <span className="product-image-placeholder">P F</span>
         )}
       </div>
 
@@ -659,7 +764,10 @@ export function ProductDetail({ product: p }: { product: Product }) {
         </div>
 
         <p className="eyebrow">{p.category}</p>
-        <h1>{p.name}</h1>
+        <div className="pf-product-detail-title-row">
+          <h1>{p.name}</h1>
+          <FoodTypeLogo type={p.foodType} size={18} showLabel />
+        </div>
         <p className="sub">Homemade taste, made with love.</p>
 
         <strong className="price">{money(currentVariant.price)}</strong>
@@ -872,7 +980,7 @@ export function Cart({ products }: { products: Product[] }) {
                     ) : (
                       <span
                         role="img"
-                        aria-label={`${p.name} image unavailable`}
+                        aria-label={`${p.name} P F`}
                         style={{
                           display: "flex",
                           width: "100%",
@@ -883,7 +991,7 @@ export function Cart({ products }: { products: Product[] }) {
                           textAlign: "center",
                         }}
                       >
-                        Image unavailable
+                        P F
                       </span>
                     )}
                   </div>

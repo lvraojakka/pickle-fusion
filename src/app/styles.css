@@ -340,6 +340,227 @@ a.header-account-icon:active {
   transform: translateY(-3px);
   box-shadow: 0 12px 24px #46351b12;
 }
+
+/* =========================================
+   PRODUCT CARD — title and food-type logo
+========================================= */
+
+.pf-product-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin: 6px 0 12px;
+}
+
+.pf-product-title-row h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.pf-product-title-row .pf-food-type {
+  flex: 0 0 42px;
+  width: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.pf-product-title-row .pf-food-type svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.pf-product-title-row .pf-food-type-label {
+  font-size: 7px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   PRODUCT CARD — tablet
+========================================= */
+
+@media (max-width: 1024px) {
+  .pf-product-title-row {
+    gap: 6px;
+    min-height: 38px;
+  }
+
+  .pf-product-title-row h3 {
+    font-size: 16px;
+  }
+
+  .pf-product-title-row .pf-food-type {
+    flex-basis: 36px;
+    width: 36px;
+  }
+
+  .pf-product-title-row .pf-food-type svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pf-product-title-row .pf-food-type-label {
+    font-size: 6px;
+  }
+}
+
+/* =========================================
+   PRODUCT CARD — mobile
+========================================= */
+
+@media (max-width: 600px) {
+  .pf-product-title-row {
+    gap: 5px;
+    min-height: 34px;
+    margin: 6px 0 10px;
+  }
+
+  .pf-product-title-row h3 {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .pf-product-title-row .pf-food-type {
+    flex-basis: 32px;
+    width: 32px;
+    gap: 2px;
+  }
+
+  .pf-product-title-row .pf-food-type svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pf-product-title-row .pf-food-type-label {
+    font-size: 5.5px;
+    letter-spacing: 0;
+  }
+}
+
+/* =========================================
+   PRODUCT DETAIL — title and food-type logo
+========================================= */
+
+.pf-product-detail-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0 16px;
+}
+
+.pf-product-detail-title-row h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pf-product-detail-title-row .pf-food-type {
+  flex: 0 0 42px;
+  width: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.pf-product-detail-title-row .pf-food-type svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.pf-product-detail-title-row .pf-food-type-label {
+  font-size: 7px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =========================================
+   PRODUCT DETAIL — tablet
+========================================= */
+
+@media (max-width: 1024px) {
+  .pf-product-detail-title-row {
+    gap: 8px;
+  }
+
+  .pf-product-detail-title-row .pf-food-type {
+    flex-basis: 36px;
+    width: 36px;
+  }
+
+  .pf-product-detail-title-row .pf-food-type svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pf-product-detail-title-row .pf-food-type-label {
+    font-size: 6px;
+  }
+}
+
+/* =========================================
+   PRODUCT DETAIL — mobile
+========================================= */
+
+@media (max-width: 600px) {
+  .pf-product-detail-title-row {
+    gap: 6px;
+    margin: 8px 0 12px;
+  }
+
+  .pf-product-detail-title-row h1 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .pf-product-detail-title-row .pf-food-type {
+    flex-basis: 32px;
+    width: 32px;
+  }
+
+  .pf-product-detail-title-row .pf-food-type svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pf-product-detail-title-row .pf-food-type-label {
+    font-size: 5.5px;
+    letter-spacing: 0;
+  }
+}
 .jar {
   height: 188px;
   background:
@@ -1198,23 +1419,29 @@ theme toggles.
 }
 
 /* Catalog heading and search layout */
-.catalogtools {
-  display: flex !important;
+/* Catalog search + food filter + product count */
+.catalogtools.pf-catalog-tools {
+  display: grid !important;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(100px, 1fr);
   align-items: center;
-  justify-content: space-between !important;
+  justify-content: initial !important;
+  gap: 20px;
   width: 100%;
   margin: 0 0 22px;
 }
 
-.catalogtools .searchbox {
-  margin-right: auto;
-  margin-left: 0;
+.catalogtools.pf-catalog-tools .searchbox {
+  width: 100%;
+  max-width: 410px;
+  min-width: 0;
+  margin: 0;
 }
 
-/* Product count stays on the right */
-.catalogtools > span[aria-live="polite"] {
-  margin-left: auto;
+.catalogtools.pf-catalog-tools > span[aria-live="polite"] {
+  justify-self: end;
+  margin-left: 0;
   text-align: right;
+  white-space: nowrap;
 }
 
 /* Search box */
@@ -1317,7 +1544,61 @@ theme toggles.
 .searchbox button:active {
   transform: scale(0.9);
 }
+/* Veg / Non-Veg filter */
+.pf-food-filter {
+  display: inline-flex;
+  align-items: stretch;
+  justify-self: start;
+  min-height: 46px;
+  overflow: hidden;
+  border: 1px solid #dfd2c0;
+  border-radius: 13px;
+  background: #fffdf9;
+}
 
+.pf-food-filter button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 88px;
+  padding: 0 17px;
+  border: 0;
+  border-right: 1px solid #dfd2c0;
+  border-radius: 0;
+  background: transparent;
+  color: #30271f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.pf-food-filter button:last-child {
+  border-right: 0;
+}
+
+.pf-food-filter button.active {
+  background: #4b2e1b;
+  color: #fffaf3;
+}
+
+.pf-food-filter button:focus-visible {
+  outline: 2px solid #9b6b36;
+  outline-offset: -3px;
+}
+
+.pf-filter-veg-icon {
+  color: #009e50;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pf-filter-nonveg-icon {
+  color: #c21f35;
+  font-size: 18px;
+  line-height: 1;
+}
 /* Dark mode */
 [data-theme="dark"] .searchbox {
   border-color: #45483e;
@@ -1503,6 +1784,67 @@ theme toggles.
 }
 .remove:hover {
   color: var(--red);
+}
+@media (max-width: 900px) {
+  .catalogtools.pf-catalog-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .catalogtools.pf-catalog-tools .searchbox {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+  }
+
+  .catalogtools.pf-catalog-tools .pf-food-filter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .catalogtools.pf-catalog-tools .pf-food-filter button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .catalogtools.pf-catalog-tools > span[aria-live="polite"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .catalogtools.pf-catalog-tools {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .catalogtools.pf-catalog-tools .searchbox {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 44px;
+  }
+
+  .catalogtools.pf-catalog-tools .pf-food-filter {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 44px;
+  }
+
+  .catalogtools.pf-catalog-tools .pf-food-filter button {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .catalogtools.pf-catalog-tools > span[aria-live="polite"] {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+    font-size: 12px;
+  }
 }
 @media (max-width: 800px) {
   .nav nav.open {
@@ -7359,3 +7701,33 @@ body.light .pf-success {
   }
 }
 
+
+/* Vegetarian / non-vegetarian food symbols */
+.pf-food-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  vertical-align: middle;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.pf-food-type svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.pf-food-type-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.pf-food-veg .pf-food-type-label {
+  color: #009e50;
+}
+
+.pf-food-nonveg .pf-food-type-label {
+  color: #c21f35;
+}
