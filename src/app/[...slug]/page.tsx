@@ -4,6 +4,7 @@ import { Cart, Catalog, Checkout, ProductDetail } from "@/components/store";
 import { getProductBySlug, listProducts, listCategories } from "@/lib/product-data";
 import { SocialIcon } from "@/components/store";
 import ContactForm from "@/components/ContactForm";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 const pages: Record<string, { title: string; body: React.ReactNode }> = {
@@ -405,22 +406,50 @@ export default async function Route({
 }
 
 
+if (path === "categories") {
+  const categories = await listCategories();
+
+  return (
+    <main className="wrap page">
+      <p className="eyebrow">PICKLE FUSION</p>
+      <h1>Explore all categories</h1>
+
+      {categories.length > 0 ? (
+        <div className="categorytiles categorytiles-four">
+          {categories.map((category, index) => (
+            <Link
+              href={`/categories/${category.slug}`}
+              key={category.slug}
+            >
+              <b>{String(index + 1).padStart(2, "0")}</b>
+              <span>{category.name}</span>
+              <i>Explore →</i>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <p>No categories available yet.</p>
+      )}
+    </main>
+  );
+}
+
 if (path.startsWith("categories/")) {
   const categorySlug = slug[1];
-
   const categories = await listCategories();
 
   const category = categories.find(
-    (name) =>
-      name.toLowerCase().trim().replace(/\s+/g, "-") === categorySlug
+    (item) => item.slug === categorySlug
   );
 
   if (category) {
     return (
       <main className="wrap page">
         <p className="eyebrow">PICKLE FUSION</p>
-        <h1>{category}</h1>
-        <Catalog products={await listProducts({ category })} />
+        <h1>{category.name}</h1>
+        <Catalog
+          products={await listProducts({ category: category.name })}
+        />
       </main>
     );
   }

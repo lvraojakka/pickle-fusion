@@ -1217,10 +1217,10 @@ body:has(.admin-login) > .footer {
   outline: none;
 }
 
-/* TABLE */
-
+/* Product table — consistent column alignment */
 .pf-products-card {
-  overflow: hidden;
+  width: 100%;
+  overflow-x: auto;
   border: 1px solid #e7e0d3;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.86);
@@ -1231,24 +1231,35 @@ body:has(.admin-login) > .footer {
 .pf-product-row {
   display: grid;
   grid-template-columns:
-    34px
-    minmax(250px, 1.8fr)
-    105px
-    minmax(130px, 1fr)
+    minmax(240px, 2fr)
+    minmax(150px, 1fr)
+    minmax(160px, 1.15fr)
+    60px
     65px
-    95px
-    80px;
+    90px
+    90px;
   align-items: center;
-  column-gap: 14px;
+  column-gap: 12px;
+  min-width: 950px;
+  box-sizing: border-box;
 }
 
 .pf-table-header {
-  min-height: 51px;
+  min-height: 50px;
   padding: 0 20px;
   border-bottom: 1px solid #ece7dd;
   color: #151e1a;
   font-size: 12px;
   font-weight: 700;
+}
+
+.pf-table-header > span,
+.pf-product-row > span {
+  min-width: 0;
+}
+
+.pf-table-header > span {
+  white-space: nowrap;
 }
 
 .pf-product-item {
@@ -1278,47 +1289,21 @@ body:has(.admin-login) > .footer {
   background: #fbfaf6;
 }
 
-/* CHECKBOX */
-
-.pf-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pf-check input {
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  accent-color: #176333;
-}
-
-/* PRODUCT */
-
+/* Product details */
 .pf-product-cell {
   display: flex;
   align-items: center;
+  gap: 14px;
   min-width: 0;
-  gap: 15px;
 }
 
 .pf-product-image,
 .pf-product-placeholder {
   width: 55px;
-  height: 65px;
+  height: 55px;
   flex: 0 0 55px;
-  object-fit: contain;
-  border-radius: 8px;
-}
-
-.pf-product-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f0eadb;
-  color: #175c32;
-  font-weight: 800;
-  font-size: 15px;
+  object-fit: cover;
+  border-radius: 5px;
 }
 
 .pf-product-info {
@@ -1328,13 +1313,17 @@ body:has(.admin-login) > .footer {
   gap: 5px;
 }
 
-.pf-product-info strong {
+.pf-product-info strong,
+.pf-product-info small {
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-product-info strong {
   color: #101b16;
   font-size: 14px;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .pf-product-info small {
@@ -1342,30 +1331,33 @@ body:has(.admin-login) > .footer {
   font-size: 12px;
 }
 
-/* CATEGORY */
-
+/* Category */
 .pf-category-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  max-width: 100%;
   padding: 6px 10px;
   border-radius: 8px;
   background: #fff0d7;
   color: #70400d;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* VARIANTS */
-
+/* Variants */
 .pf-variants {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 5px;
 }
 
 .pf-variant-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 24px;
   padding: 0 7px;
   border-radius: 7px;
@@ -1375,22 +1367,70 @@ body:has(.admin-login) > .footer {
   white-space: nowrap;
 }
 
+/* Food type symbol */
+.pf-food-type-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.pf-food-type-symbol span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.pf-symbol-veg {
+  border-color: #16834a;
+}
+
+.pf-symbol-veg span {
+  background: #16834a;
+}
+
+.pf-symbol-nonveg {
+  border-color: #bd2938;
+}
+
+.pf-symbol-nonveg span {
+  background: #bd2938;
+}
+
+/* Center compact columns */
+.pf-table-header > span:nth-child(4),
+.pf-product-row > span:nth-child(4),
+.pf-table-header > span:nth-child(5),
+.pf-product-row > span:nth-child(5),
+.pf-table-header > span:nth-child(6),
+.pf-product-row > span:nth-child(6),
+.pf-table-header > span:nth-child(7),
+.pf-product-row > span:nth-child(7) {
+  justify-self: center;
+}
+
 .pf-stock {
   color: #202a25;
   font-size: 13px;
   font-weight: 600;
+  text-align: center;
 }
 
-/* STATUS */
-
+/* Status */
 .pf-status {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 5px 9px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .pf-status i {
@@ -1417,11 +1457,11 @@ body:has(.admin-login) > .footer {
   background: #df211a;
 }
 
-/* ACTIONS */
-
+/* Actions */
 .pf-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
 }
 
@@ -1431,6 +1471,7 @@ body:has(.admin-login) > .footer {
   justify-content: center;
   width: 35px;
   height: 35px;
+  flex: 0 0 35px;
   border: 1px solid #dddcd5;
   border-radius: 8px;
   background: white;
@@ -1440,6 +1481,41 @@ body:has(.admin-login) > .footer {
 
 .pf-delete-icon {
   color: #e21d19;
+}
+/* Delete button loading state */
+.pf-delete-icon:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  pointer-events: none;
+}
+
+.pf-delete-spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #f1caca;
+  border-top-color: #dc2626;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: pf-delete-spin 0.65s linear infinite;
+}
+
+@keyframes pf-delete-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive table */
+@media (max-width: 1000px) {
+  .pf-products-card {
+    overflow-x: auto;
+  }
+
+  .pf-table-header,
+  .pf-product-row {
+    min-width: 950px;
+  }
 }
 
 /* EMPTY */

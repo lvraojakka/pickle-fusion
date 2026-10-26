@@ -66,7 +66,7 @@ export default function CustomersPage({
   const [search, setSearch] = useState("");
   const [dateFilter, setDateFilter] = useState("all");
   const [page, setPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 5;
 
   const filteredRows = useMemo(() => {
     const query = search.trim().toLowerCase();

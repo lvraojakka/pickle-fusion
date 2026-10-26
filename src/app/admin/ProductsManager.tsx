@@ -93,8 +93,11 @@ function ProductSubmitButton({
       onClick={() => setPendingAction(actionKey)}
       aria-live="polite"
     >
-      {isPending && <span className="pf-button-spinner" aria-hidden="true" />}
-      {isPending ? pendingText : idleText}
+     {isPending ? (
+  <span className="pf-delete-spinner" aria-label="Deleting" />
+) : (
+  idleText
+)}
     </button>
   );
 }
@@ -114,7 +117,7 @@ export default function ProductsManager({
   const [statusFilter, setStatusFilter] = useState("");
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const PRODUCTS_PER_PAGE = 10;
+  const PRODUCTS_PER_PAGE = 5;
 
   useEffect(() => {
     setCurrentPage(1);
@@ -434,13 +437,11 @@ export default function ProductsManager({
 
       <section className="pf-products-card">
         <div className="pf-table-header">
-          <span className="pf-check">
-            <input type="checkbox" aria-label="Select all products" />
-          </span>
 
           <span>Product</span>
           <span>Category</span>
           <span>Variants</span>
+          <span>Food Type</span>
           <span>Stock</span>
           <span>Status</span>
           <span>Actions</span>
@@ -481,9 +482,7 @@ export default function ProductsManager({
                 {/* PRODUCT ROW */}
 
                 <summary className="pf-product-row">
-                  <span className="pf-check">
-                    <input type="checkbox" aria-label={`Select ${row.name}`} />
-                  </span>
+                  
 
                   {/* PRODUCT */}
 
@@ -536,6 +535,22 @@ export default function ProductsManager({
                       );
                     })}
                   </span>
+                  {/* FOOD TYPE */}
+                  <span
+                    className={`pf-food-type-symbol ${
+                      row.food_type === "veg"
+                        ? "pf-symbol-veg"
+                        : "pf-symbol-nonveg"
+                    }`}
+                    title={
+                      row.food_type === "veg" ? "Vegetarian" : "Non-vegetarian"
+                    }
+                    aria-label={
+                      row.food_type === "veg" ? "Vegetarian" : "Non-vegetarian"
+                    }
+                  >
+                    <span />
+                  </span>
 
                   {/* STOCK */}
 
@@ -563,13 +578,23 @@ export default function ProductsManager({
                     <span className="pf-icon-button" title="Edit product">
                       ✎
                     </span>
+<form action={deleteProduct}>
+  <input
+    type="hidden"
+    name="delete_id"
+    value={String(row.id)}
+  />
 
-                    <span
-                      className="pf-icon-button pf-delete-icon"
-                      title="Delete product"
-                    >
-                      ♢
-                    </span>
+  <ProductSubmitButton
+    formAction={deleteProduct}
+    className="pf-icon-button pf-delete-icon"
+    idleText="🗑"
+    pendingText=""
+    actionKey={`delete-${String(row.id)}`}
+    pendingAction={pendingAction}
+    setPendingAction={setPendingAction}
+  />
+</form>
                   </span>
                 </summary>
 
@@ -835,16 +860,12 @@ export default function ProductsManager({
           })
         )}
       </section>
-            {filteredRows.length > 0 && (
+      {filteredRows.length > 0 && (
         <nav className="pf-pagination" aria-label="Product pages">
           <span className="pf-pagination-info">
-            Showing{" "}
-            {(safeCurrentPage - 1) * PRODUCTS_PER_PAGE + 1}
+            Showing {(safeCurrentPage - 1) * PRODUCTS_PER_PAGE + 1}
             {"–"}
-            {Math.min(
-              safeCurrentPage * PRODUCTS_PER_PAGE,
-              filteredRows.length
-            )}
+            {Math.min(safeCurrentPage * PRODUCTS_PER_PAGE, filteredRows.length)}
             {" of "}
             {filteredRows.length} products
           </span>
@@ -872,7 +893,7 @@ export default function ProductsManager({
                 >
                   {page}
                 </button>
-              )
+              ),
             )}
 
             <button

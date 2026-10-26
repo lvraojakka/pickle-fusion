@@ -18,6 +18,10 @@ type ProductRow = {
   categories: { name: string } | { name: string }[] | null;
   product_variants: VariantRow[] | null;
 };
+export type Category = {
+  name: string;
+  slug: string;
+};
 
 function categoryName(value: ProductRow["categories"]): string {
   return Array.isArray(value)
@@ -110,8 +114,8 @@ export async function getProductBySlug(
   return product.variants.length > 0 ? product : null;
 }
 
-/** Fetch categories that have active products from Supabase. */
-export async function listCategories(): Promise<string[]> {
+/** Fetch categories dynamically from Supabase. */
+export async function listCategories(): Promise<Category[]> {
   const supabase = getSupabaseServerClient();
 
   if (!supabase) {
@@ -120,13 +124,15 @@ export async function listCategories(): Promise<string[]> {
 
   const { data, error } = await supabase
     .from("categories")
-    .select("name,products!inner(is_active)")
-    .eq("products.is_active", true)
+    .select("name,slug")
     .order("name");
 
   if (error) {
     throw new Error(`Could not load categories: ${error.message}`);
   }
 
-  return [...new Set((data ?? []).map((row) => row.name as string))];
+  return (data ?? []).map((row) => ({
+    name: row.name as string,
+    slug: row.slug as string,
+  }));
 }

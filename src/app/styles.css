@@ -340,7 +340,130 @@ a.header-account-icon:active {
   transform: translateY(-3px);
   box-shadow: 0 12px 24px #46351b12;
 }
+/* Dynamic category cards */
+.categorytiles.categorytiles-four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
 
+.categorytiles.categorytiles-four > a {
+  min-width: 0;
+}
+
+/* Keep long category names within their cards */
+.categorytiles.categorytiles-four > a span {
+  overflow-wrap: anywhere;
+}
+/* Pickle Fusion — unique colors for every category */
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 1) {
+  background: #06432f;
+  border-color: #06432f;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 2) {
+  background: #69001b;
+  border-color: #69001b;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 3) {
+  background: #285447;
+  border-color: #285447;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 4) {
+  background: #812b40;
+  border-color: #812b40;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 5) {
+  background: #385c38;
+  border-color: #385c38;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 6) {
+  background: #8b493c;
+  border-color: #8b493c;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 7) {
+  background: #173c35;
+  border-color: #173c35;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 8) {
+  background: #541b2b;
+  border-color: #541b2b;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 9) {
+  background: #47644b;
+  border-color: #47644b;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 10) {
+  background: #75384c;
+  border-color: #75384c;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 11) {
+  background: #35685b;
+  border-color: #35685b;
+  color: #fffdf5;
+}
+
+.categorytiles.categorytiles-four > a:nth-child(12n + 12) {
+  background: #963d35;
+  border-color: #963d35;
+  color: #fffdf5;
+}
+
+/* Original gold accent */
+.categorytiles.categorytiles-four > a b,
+.categorytiles.categorytiles-four > a i {
+  color: #d9b65d;
+}
+
+/* Hover animation */
+.categorytiles.categorytiles-four > a {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.categorytiles.categorytiles-four > a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+@media (max-width: 900px) {
+  .categorytiles.categorytiles-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .categorytiles.categorytiles-four {
+    gap: 10px;
+  }
+
+  .categorytiles.categorytiles-four > a {
+    padding: 14px;
+  }
+
+  .categorytiles.categorytiles-four > a span {
+    font-size: clamp(16px, 4vw, 22px);
+  }
+}
 /* =========================================
    PRODUCT CARD — title and food-type logo
 ========================================= */
@@ -1598,6 +1721,46 @@ theme toggles.
   color: #c21f35;
   font-size: 18px;
   line-height: 1;
+}
+/* Veg / Non-Veg filter — Dark mode */
+.dark .pf-food-filter,
+[data-theme="dark"] .pf-food-filter,
+.dark-mode .pf-food-filter {
+  background: #201b17;
+  border-color: #514337;
+}
+
+.dark .pf-food-filter button,
+[data-theme="dark"] .pf-food-filter button,
+.dark-mode .pf-food-filter button {
+  color: #f2e8dc;
+  border-right-color: #514337;
+}
+
+.dark .pf-food-filter button.active,
+[data-theme="dark"] .pf-food-filter button.active,
+.dark-mode .pf-food-filter button.active {
+  background: #d8b477;
+  color: #24180f;
+}
+
+.dark .pf-food-filter button:focus-visible,
+[data-theme="dark"] .pf-food-filter button:focus-visible,
+.dark-mode .pf-food-filter button:focus-visible {
+  outline-color: #e8c58e;
+}
+
+/* Keep veg and non-veg icons recognizable */
+.dark .pf-filter-veg-icon,
+[data-theme="dark"] .pf-filter-veg-icon,
+.dark-mode .pf-filter-veg-icon {
+  color: #35d681;
+}
+
+.dark .pf-filter-nonveg-icon,
+[data-theme="dark"] .pf-filter-nonveg-icon,
+.dark-mode .pf-filter-nonveg-icon {
+  color: #ff6678;
 }
 /* Dark mode */
 [data-theme="dark"] .searchbox {

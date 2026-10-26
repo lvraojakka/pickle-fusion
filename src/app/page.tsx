@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { Catalog } from "@/components/store";
-import { listProducts } from "@/lib/product-data";
+import { listProducts, listCategories } from "@/lib/product-data";
 import HomeHeroCarousel from "@/components/home-hero-carousel";
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const products = await listProducts();
+  const [products, categories] = await Promise.all([
+  listProducts(),
+  listCategories(),
+]);
+
   return (
     <main>
       <section className="hero">
@@ -55,26 +59,18 @@ export default async function Home() {
             Explore all →
           </Link>
         </div>
-        <div className="categorytiles">
-          <Link href="/categories/regular-pickles">
-            <b>01</b>
-            <span>
-              Regular
-              <br />
-              Pickles
-            </span>
-            <i>Explore →</i>
-          </Link>
-          <Link href="/categories/gongura-pickles">
-            <b>02</b>
-            <span>
-              Gongura
-              <br />
-              Pickles
-            </span>
-            <i>Explore →</i>
-          </Link>
-        </div>
+        <div className="categorytiles categorytiles-four">
+  {categories.slice(0, 4).map((category, index) => (
+    <Link
+      href={`/categories/${category.slug}`}
+      key={category.slug}
+    >
+      <b>{String(index + 1).padStart(2, "0")}</b>
+      <span>{category.name}</span>
+      <i>Explore →</i>
+    </Link>
+  ))}
+</div>
       </section>
       <section className="section cream">
         <div className="wrap">
