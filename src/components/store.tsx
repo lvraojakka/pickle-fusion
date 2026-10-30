@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { money, type Product, RazorpayOptions } from "@/lib/catalog";
@@ -478,23 +479,26 @@ export function StoreFooter() {
 export function ProductCard({ product: p }: { product: Product }) {
   return (
     <Link className="product-card" href={"/products/" + p.slug}>
-      <div className={`jar ${p.imageUrl ? "has-photo" : ""}`}>
-        {p.imageUrl ? (
-          <img
-            src={p.imageUrl}
-            alt={`${p.name} pickle product photo`}
-            loading="lazy"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
-          />
-        ) : (
-          <span className="product-image-placeholder">P F</span>
-        )}
-      </div>
+     <div className={`jar ${p.imageUrl ? "has-photo" : ""}`}>
+  {p.imageUrl ? (
+    <Image
+      src={p.imageUrl}
+      alt={`${p.name} pickle product photo`}
+      width={300}
+      height={300}
+      sizes="(max-width: 768px) 100vw, 300px"
+      loading="lazy"
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        display: "block",
+      }}
+    />
+  ) : (
+    <span className="product-image-placeholder">P F</span>
+  )}
+</div>
       <div className="cardbody">
         <small className="eyebrow">{p.category}</small>
         <div className="pf-product-title-row">
@@ -523,15 +527,16 @@ export function Catalog({
   category?: string;
   initialLimit?: number;
 }) {
-   const [q, setQ] = useState("");
-  const [foodFilter, setFoodFilter] = useState<"all" | "veg" | "non_veg">("all");
+  const [q, setQ] = useState("");
+  const [foodFilter, setFoodFilter] = useState<"all" | "veg" | "non_veg">(
+    "all",
+  );
   const [expanded, setExpanded] = useState(false);
 
   const filtered = products.filter((p) => {
     const matchesCategory = !category || p.category === category;
     const matchesSearch = p.name.toLowerCase().includes(q.toLowerCase());
-    const matchesFood =
-      foodFilter === "all" || p.foodType === foodFilter;
+    const matchesFood = foodFilter === "all" || p.foodType === foodFilter;
 
     return matchesCategory && matchesSearch && matchesFood;
   });
@@ -541,7 +546,7 @@ export function Catalog({
   const visible = limited ? filtered.slice(0, initialLimit) : filtered;
   return (
     <>
-            <div className="catalogtools pf-catalog-tools">
+      <div className="catalogtools pf-catalog-tools">
         <label className="searchbox">
           <span aria-hidden="true">⌕</span>
           <input
@@ -567,7 +572,11 @@ export function Catalog({
           )}
         </label>
 
-        <div className="pf-food-filter" role="group" aria-label="Filter pickles by food type">
+        <div
+          className="pf-food-filter"
+          role="group"
+          aria-label="Filter pickles by food type"
+        >
           <button
             type="button"
             className={foodFilter === "all" ? "active" : ""}
@@ -589,7 +598,9 @@ export function Catalog({
               setExpanded(false);
             }}
           >
-            <span className="pf-filter-veg-icon" aria-hidden="true">●</span>
+            <span className="pf-filter-veg-icon" aria-hidden="true">
+              ●
+            </span>
             Veg
           </button>
 
@@ -602,7 +613,9 @@ export function Catalog({
               setExpanded(false);
             }}
           >
-            <span className="pf-filter-nonveg-icon" aria-hidden="true">▲</span>
+            <span className="pf-filter-nonveg-icon" aria-hidden="true">
+              ▲
+            </span>
             Non-Veg
           </button>
         </div>
@@ -742,10 +755,13 @@ export function ProductDetail({ product: p }: { product: Product }) {
     <main className="wrap detail">
       <div className={`detailimage ${p.imageUrl ? "has-photo" : ""}`}>
         {p.imageUrl ? (
-          <img
+          <Image
             src={p.imageUrl}
             alt={`${p.name} pickle product photo`}
-            fetchPriority="high"
+            width={600}
+            height={600}
+            sizes="(max-width: 768px) 100vw, 600px"
+            priority
             style={{
               width: "100%",
               height: "100%",
@@ -965,9 +981,12 @@ export function Cart({ products }: { products: Product[] }) {
                 <div className="cartitem" key={`${item.slug}-${item.weight}`}>
                   <div className="mini-jar">
                     {p.imageUrl ? (
-                      <img
+                      <Image
                         src={p.imageUrl}
                         alt={`${p.name} pickle`}
+                        width={120}
+                        height={120}
+                        sizes="120px"
                         loading="lazy"
                         style={{
                           width: "100%",

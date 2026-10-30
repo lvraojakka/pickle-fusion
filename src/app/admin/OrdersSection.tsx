@@ -3,8 +3,6 @@
 
 import { useMemo, useState } from "react";
 
-type UnknownRow = Record<string, unknown>;
-
 type CustomerRow = {
   full_name?: string | null;
   phone?: string | null;

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { supabaseAuth } from "@/lib/supabase/supabase-client";
@@ -449,11 +450,13 @@ export default function OrdersPage() {
                           {order.items.map((item) => (
                             <div className="order-product" key={item.id}>
                               {item.image_url ? (
-                                <img
+                                <Image
                                   src={item.image_url}
                                   alt={item.product_name}
-                                  className="order-product-image"
-                                  loading="lazy"
+                                  width={42}
+                                  height={42}
+                                  sizes="42px"
+                                  className="order-detail-item-image"
                                 />
                               ) : (
                                 <div className="order-product-image-placeholder">
@@ -657,9 +660,13 @@ export default function OrdersPage() {
                                   key={item.id}
                                 >
                                   {item.image_url ? (
-                                    <img
+                                    <Image
                                       src={item.image_url}
                                       alt={item.product_name}
+                                      width={42}
+                                      height={42}
+                                      sizes="42px"
+                                      className="order-detail-item-image"
                                     />
                                   ) : (
                                     <div className="order-detail-item-placeholder">

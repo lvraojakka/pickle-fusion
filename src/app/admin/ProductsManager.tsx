@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import React from "react";
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -66,7 +67,6 @@ function syncPackPrices(event: React.ChangeEvent<HTMLInputElement>) {
 
 function ProductSubmitButton({
   idleText,
-  pendingText,
   className = "pf-primary-button",
   formAction,
   actionKey,
@@ -191,11 +191,22 @@ export default function ProductsManager({
               <div className="pf-form-top">
                 <div className="pf-upload-column">
                   <div className="pf-image-upload-form">
-                    {imagePreview && (
-                      <div className="pf-image-preview">
-                        <img src={imagePreview} alt="Product preview" />
-                      </div>
-                    )}
+                   {imagePreview && (
+  <div className="pf-image-preview">
+    <Image
+      src={imagePreview}
+      alt="Product preview"
+      width={300}
+      height={300}
+      sizes="(max-width: 600px) 100vw, 300px"
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "contain",
+      }}
+    />
+  </div>
+)}
 
                     <label className="pf-upload-box">
                       <span className="pf-upload-icon">↥</span>
@@ -486,16 +497,19 @@ export default function ProductsManager({
 
                   {/* PRODUCT */}
 
-                  <span className="pf-product-cell">
-                    {row.image_url ? (
-                      <img
-                        src={String(row.image_url)}
-                        alt=""
-                        className="pf-product-image"
-                      />
-                    ) : (
-                      <span className="pf-product-placeholder">PF</span>
-                    )}
+                 <span className="pf-product-cell">
+  {row.image_url ? (
+    <Image
+      src={String(row.image_url)}
+      alt=""
+      width={48}
+      height={48}
+      sizes="48px"
+      className="pf-product-image"
+    />
+  ) : (
+    <span className="pf-product-placeholder">PF</span>
+  )}
 
                     <span className="pf-product-info">
                       <strong>{row.name}</strong>
@@ -636,23 +650,28 @@ export default function ProductsManager({
 
                     <div className="pf-edit-top">
                       <div className="pf-edit-image-column">
-                        {/* MAIN IMAGE */}
-                        {imagePreview ? (
-                          <img
-                            src={imagePreview}
-                            alt="New product preview"
-                            className="pf-edit-image"
-                          />
-                        ) : row.image_url ? (
-                          <img
-                            src={String(row.image_url)}
-                            alt={row.name}
-                            className="pf-edit-image"
-                          />
-                        ) : (
-                          <div className="pf-edit-placeholder">PF</div>
-                        )}
-
+  {/* MAIN IMAGE */}
+  {imagePreview ? (
+    <Image
+      src={imagePreview}
+      alt="New product preview"
+      width={300}
+      height={300}
+      sizes="300px"
+      className="pf-edit-image"
+    />
+  ) : row.image_url ? (
+    <Image
+      src={String(row.image_url)}
+      alt={row.name}
+      width={300}
+      height={300}
+      sizes="300px"
+      className="pf-edit-image"
+    />
+  ) : (
+    <div className="pf-edit-placeholder">PF</div>
+  )}
                         {/* CHANGE IMAGE */}
                         <label className="pf-change-image">
                           <span>↥</span>

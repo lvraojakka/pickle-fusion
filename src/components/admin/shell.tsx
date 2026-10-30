@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { requireAdmin, signOutAdmin } from "@/lib/admin/auth";
+import Image from "next/image";
 
 const links = [
   ["Overview", "/admin"],
@@ -30,24 +31,40 @@ export async function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="admin-root">
       <aside className="admin-sidebar">
-        <Link href="/admin" className="admin-brand">
-          <img
-            src={sidebarLogo}
-            alt="Pickle Fusion"
-            className="admin-brand-logo"
-          />
-        </Link>
+     <Link href="/admin" className="admin-brand">
+  <Image
+    src={sidebarLogo}
+    alt="Pickle Fusion"
+    width={180}
+    height={60}
+    sizes="180px"
+    className="admin-brand-logo"
+  />
+</Link>
 
-        <nav aria-label="Admin navigation">
-          {links.map(([name, href]) => (
-            <Link key={href} href={href}>
-              {name}
-            </Link>
-          ))}
-        </nav>
-        <div className="admin-sidebar-image">
-          <img src={sidebarImage} alt="" />
-        </div>
+<nav aria-label="Admin navigation">
+  {links.map(([name, href]) => (
+    <Link key={href} href={href}>
+      {name}
+    </Link>
+  ))}
+</nav>
+
+<div className="admin-sidebar-image">
+  <Image
+    src={sidebarImage}
+    alt=""
+    width={300}
+    height={300}
+    sizes="300px"
+    style={{
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      display: "block",
+    }}
+  />
+</div>
 
         <form action={handleSignOut}>
           <button type="submit" className="admin-signout">

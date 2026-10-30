@@ -1,14 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 type HomeHeroCarouselProps = {
   images: string[];
 };
 
-export default function HomeHeroCarousel({
-  images,
-}: HomeHeroCarouselProps) {
+export default function HomeHeroCarousel({ images }: HomeHeroCarouselProps) {
   const validImages = images.filter(Boolean);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -28,12 +27,15 @@ export default function HomeHeroCarousel({
 
   return (
     <div className="hero-photo hero-photo-carousel">
-      <img
+      <Image
         key={validImages[activeIndex]}
         className="hero-carousel-image"
         src={validImages[activeIndex]}
         alt="Pickle Fusion product"
-        fetchPriority="high"
+        width={1200}
+        height={800}
+        sizes="100vw"
+        priority
       />
 
       {validImages.length > 1 && (

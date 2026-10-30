@@ -3,7 +3,6 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   mapShiprocketStatus,
-  type ShippingStatus,
 } from '@/lib/shiprocket-status';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
