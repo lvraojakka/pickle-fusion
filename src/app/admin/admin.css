@@ -247,15 +247,53 @@ body:has(.admin-login) > .footer {
 .admin-tools input {
   width: min(340px, 100%);
 }
+/* Login button */
 .admin-button {
-  border: 0;
-  border-radius: 4px;
-  background: #234b36;
-  color: white;
-  padding: 11px 15px;
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #234b36;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #2d6044, #234b36);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 13px;
   font-weight: 700;
-  font-size: 12px;
   cursor: pointer;
+  box-shadow: 0 3px 8px rgba(35, 75, 54, 0.18);
+  transition: all 0.2s ease;
+}
+
+.admin-button:hover {
+  background: linear-gradient(135deg, #367451, #285b3e);
+  box-shadow: 0 5px 13px rgba(35, 75, 54, 0.25);
+  transform: translateY(-1px);
+}
+
+.admin-button:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 4px rgba(35, 75, 54, 0.18);
+}
+
+.admin-button:focus-visible {
+  outline: 3px solid rgba(45, 110, 72, 0.2);
+  outline-offset: 3px;
+}
+
+.admin-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .admin-delete-button {
@@ -1847,6 +1885,121 @@ body:has(.admin-login) > .footer {
   margin: 0;
   accent-color: #176333;
 }
+
+.pf-image-upload-form {
+  width: 100%;
+}
+
+.pf-upload-box {
+  width: 100%;
+  min-height: 260px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  text-align: center;
+  cursor: pointer;
+  border: 1.5px dashed #a8c9ad;
+  border-radius: 12px;
+  background: #f7fbf6;
+  transition: 0.2s ease;
+}
+
+.pf-upload-box:hover {
+  background: #edf7ed;
+  border-color: #16733c;
+}
+
+.pf-upload-box input[type="file"],
+.pf-change-upload input[type="file"] {
+  display: none;
+}
+
+.pf-upload-description {
+  color: #64746b;
+  font-size: 14px;
+}
+
+.pf-upload-description u {
+  color: #16733c;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.pf-image-uploaded {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pf-image-preview {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #e4e5dc;
+  border-radius: 12px;
+  background: #fffef9;
+}
+
+.pf-remove-image {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #f0d7d3;
+  border-radius: 50%;
+  background: white;
+  color: #c62828;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.pf-change-upload {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #a8c9ad;
+  border-radius: 9px;
+  background: #f5faf4;
+  color: #176b38;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pf-upload-hint {
+  color: #829087;
+  font-size: 11px;
+  text-align: center;
+}
+
+.pf-upload-error {
+  margin: 8px 0 0;
+  color: #c62828;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .pf-upload-box {
+    min-height: 190px;
+  }
+
+  .pf-image-preview {
+    height: 190px;
+  }
+}
+
 
 
 /* =========================================

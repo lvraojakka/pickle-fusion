@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 export type CategoryRow = {
   id: string | number;
@@ -93,11 +93,11 @@ function ProductSubmitButton({
       onClick={() => setPendingAction(actionKey)}
       aria-live="polite"
     >
-     {isPending ? (
-  <span className="pf-delete-spinner" aria-label="Deleting" />
-) : (
-  idleText
-)}
+      {isPending ? (
+        <span className="pf-delete-spinner" aria-label="Deleting" />
+      ) : (
+        idleText
+      )}
     </button>
   );
 }
@@ -112,6 +112,8 @@ export default function ProductsManager({
 }: ProductsManagerProps) {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageError, setImageError] = useState("");
+  const createImageInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -177,6 +179,14 @@ export default function ProductsManager({
                   className="pf-panel-close"
                   aria-label="Close"
                   onClick={(event) => {
+                    setSelectedImage(null);
+                    setImagePreview(null);
+                    setImageError("");
+
+                    if (createImageInputRef.current) {
+                      createImageInputRef.current.value = "";
+                    }
+                    // Close modal
                     const details = event.currentTarget.closest("details");
 
                     if (details) {
@@ -191,48 +201,164 @@ export default function ProductsManager({
               <div className="pf-form-top">
                 <div className="pf-upload-column">
                   <div className="pf-image-upload-form">
-                   {imagePreview && (
-  <div className="pf-image-preview">
-    <Image
-      src={imagePreview}
-      alt="Product preview"
-      width={300}
-      height={300}
-      sizes="(max-width: 600px) 100vw, 300px"
-      style={{
-        width: "100%",
-        height: "100%",
-        objectFit: "contain",
-      }}
-    />
-  </div>
-)}
+                    {imagePreview ? (
+                      /* AFTER UPLOAD */
+                      <div className="pf-image-uploaded">
+                        <div className="pf-image-preview">
+                          <button
+                            type="button"
+                            className="pf-remove-image"
+                            onClick={() => {
+                              setSelectedImage(null);
+                              setImagePreview(null);
 
-                    <label className="pf-upload-box">
-                      <span className="pf-upload-icon">↥</span>
+                              if (createImageInputRef.current) {
+                                createImageInputRef.current.value = "";
+                              }
+                            }}
+                            aria-label="Remove image"
+                          >
+                            ×
+                          </button>
 
-                      <strong>Upload Product Image</strong>
+                          <Image
+                            src={imagePreview}
+                            alt="Product preview"
+                            width={300}
+                            height={300}
+                            sizes="(max-width: 600px) 100vw, 300px"
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "contain",
+                            }}
+                          />
+                        </div>
 
-                      <small>JPG, PNG or WebP (up to 5MB)</small>
+                        <label className="pf-change-upload">
+                          <span>↥</span>
+                          Change Image
+                          <input
+                            ref={createImageInputRef}
+                            type="file"
+                            name="image"
+                            accept="image/jpeg,image/png,image/webp"
+                            form="create-product-form"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0] ?? null;
 
-                      <input
-                        type="file"
-                        name="image"
-                        accept="image/jpeg,image/png,image/webp"
-                        form="create-product-form"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0] ?? null;
+                              if (!file) return;
 
+                              if (
+                                ![
+                                  "image/jpeg",
+                                  "image/png",
+                                  "image/webp",
+                                ].includes(file.type)
+                              ) {
+                                setImageError(
+                                  "Please upload JPG, PNG or WebP.",
+                                );
+                                return;
+                              }
+
+                              if (file.size > 5 * 1024 * 1024) {
+                                setImageError("Image must be less than 5 MB.");
+                                return;
+                              }
+
+                              setImageError("");
+                              setSelectedImage(file);
+                              setImagePreview(URL.createObjectURL(file));
+                            }}
+                          />
+                        </label>
+
+                        <small className="pf-upload-hint">
+                          JPG, PNG or WebP · Max 5 MB
+                        </small>
+                      </div>
+                    ) : (
+                      /* BEFORE UPLOAD */
+                      <label
+                        className="pf-upload-box"
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={(event) => {
+                          event.preventDefault();
+
+                          const file = event.dataTransfer.files?.[0] ?? null;
+                          if (!file) return;
+
+                          if (
+                            !["image/jpeg", "image/png", "image/webp"].includes(
+                              file.type,
+                            )
+                          ) {
+                            setImageError("Please upload JPG, PNG or WebP.");
+                            return;
+                          }
+
+                          if (file.size > 5 * 1024 * 1024) {
+                            setImageError("Image must be less than 5 MB.");
+                            return;
+                          }
+
+                          setImageError("");
                           setSelectedImage(file);
+                          setImagePreview(URL.createObjectURL(file));
 
-                          if (file) {
-                            setImagePreview(URL.createObjectURL(file));
-                          } else {
-                            setImagePreview(null);
+                          if (createImageInputRef.current) {
+                            createImageInputRef.current.files =
+                              event.dataTransfer.files;
                           }
                         }}
-                      />
-                    </label>
+                      >
+                        <input
+                          ref={createImageInputRef}
+                          type="file"
+                          name="image"
+                          accept="image/jpeg,image/png,image/webp"
+                          form="create-product-form"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0] ?? null;
+                            if (!file) return;
+
+                            if (
+                              ![
+                                "image/jpeg",
+                                "image/png",
+                                "image/webp",
+                              ].includes(file.type)
+                            ) {
+                              setImageError("Please upload JPG, PNG or WebP.");
+                              return;
+                            }
+
+                            if (file.size > 5 * 1024 * 1024) {
+                              setImageError("Image must be less than 5 MB.");
+                              return;
+                            }
+
+                            setImageError("");
+                            setSelectedImage(file);
+                            setImagePreview(URL.createObjectURL(file));
+                          }}
+                        />
+
+                        <span className="pf-upload-icon">↥</span>
+                        <strong>Upload Product Image</strong>
+
+                        <span className="pf-upload-description">
+                          Drag and drop or <u>browse files</u>
+                        </span>
+
+                        <small>JPG, PNG or WebP · Max 5 MB</small>
+                      </label>
+                    )}
+
+                    {imageError && (
+                      <p className="pf-upload-error">{imageError}</p>
+                    )}
                   </div>
                 </div>
 
@@ -291,10 +417,11 @@ export default function ProductsManager({
 
                     <select
                       name="food_type"
-                      defaultValue="non_veg"
+                      defaultValue=""
                       required
                       form="create-product-form"
                     >
+                      <option value="">Choose a food type</option>
                       <option value="veg">🟢 VEG — Vegetarian</option>
                       <option value="non_veg">
                         🔺 NON-VEG — Non-vegetarian
@@ -372,6 +499,13 @@ export default function ProductsManager({
                     type="button"
                     className="pf-btn pf-btn-cancel"
                     onClick={(event) => {
+                      setSelectedImage(null);
+                      setImagePreview(null);
+                      setImageError("");
+
+                      if (createImageInputRef.current) {
+                        createImageInputRef.current.value = "";
+                      }
                       const details = event.currentTarget.closest("details");
 
                       if (details) {
@@ -448,7 +582,6 @@ export default function ProductsManager({
 
       <section className="pf-products-card">
         <div className="pf-table-header">
-
           <span>Product</span>
           <span>Category</span>
           <span>Variants</span>
@@ -493,23 +626,21 @@ export default function ProductsManager({
                 {/* PRODUCT ROW */}
 
                 <summary className="pf-product-row">
-                  
-
                   {/* PRODUCT */}
 
-                 <span className="pf-product-cell">
-  {row.image_url ? (
-    <Image
-      src={String(row.image_url)}
-      alt=""
-      width={48}
-      height={48}
-      sizes="48px"
-      className="pf-product-image"
-    />
-  ) : (
-    <span className="pf-product-placeholder">PF</span>
-  )}
+                  <span className="pf-product-cell">
+                    {row.image_url ? (
+                      <Image
+                        src={String(row.image_url)}
+                        alt=""
+                        width={48}
+                        height={48}
+                        sizes="48px"
+                        className="pf-product-image"
+                      />
+                    ) : (
+                      <span className="pf-product-placeholder">PF</span>
+                    )}
 
                     <span className="pf-product-info">
                       <strong>{row.name}</strong>
@@ -592,23 +723,23 @@ export default function ProductsManager({
                     <span className="pf-icon-button" title="Edit product">
                       ✎
                     </span>
-<form action={deleteProduct}>
-  <input
-    type="hidden"
-    name="delete_id"
-    value={String(row.id)}
-  />
+                    <form action={deleteProduct}>
+                      <input
+                        type="hidden"
+                        name="delete_id"
+                        value={String(row.id)}
+                      />
 
-  <ProductSubmitButton
-    formAction={deleteProduct}
-    className="pf-icon-button pf-delete-icon"
-    idleText="🗑"
-    pendingText=""
-    actionKey={`delete-${String(row.id)}`}
-    pendingAction={pendingAction}
-    setPendingAction={setPendingAction}
-  />
-</form>
+                      <ProductSubmitButton
+                        formAction={deleteProduct}
+                        className="pf-icon-button pf-delete-icon"
+                        idleText="🗑"
+                        pendingText=""
+                        actionKey={`delete-${String(row.id)}`}
+                        pendingAction={pendingAction}
+                        setPendingAction={setPendingAction}
+                      />
+                    </form>
                   </span>
                 </summary>
 
@@ -650,28 +781,28 @@ export default function ProductsManager({
 
                     <div className="pf-edit-top">
                       <div className="pf-edit-image-column">
-  {/* MAIN IMAGE */}
-  {imagePreview ? (
-    <Image
-      src={imagePreview}
-      alt="New product preview"
-      width={300}
-      height={300}
-      sizes="300px"
-      className="pf-edit-image"
-    />
-  ) : row.image_url ? (
-    <Image
-      src={String(row.image_url)}
-      alt={row.name}
-      width={300}
-      height={300}
-      sizes="300px"
-      className="pf-edit-image"
-    />
-  ) : (
-    <div className="pf-edit-placeholder">PF</div>
-  )}
+                        {/* MAIN IMAGE */}
+                        {imagePreview ? (
+                          <Image
+                            src={imagePreview}
+                            alt="New product preview"
+                            width={300}
+                            height={300}
+                            sizes="300px"
+                            className="pf-edit-image"
+                          />
+                        ) : row.image_url ? (
+                          <Image
+                            src={String(row.image_url)}
+                            alt={row.name}
+                            width={300}
+                            height={300}
+                            sizes="300px"
+                            className="pf-edit-image"
+                          />
+                        ) : (
+                          <div className="pf-edit-placeholder">PF</div>
+                        )}
                         {/* CHANGE IMAGE */}
                         <label className="pf-change-image">
                           <span>↥</span>
