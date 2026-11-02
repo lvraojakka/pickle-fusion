@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import "./styles.css";
@@ -11,29 +12,50 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.picklefusion.in"
+).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
-  ...(siteUrl
-    ? {
-        metadataBase: new URL(siteUrl),
-        alternates: { canonical: "/" },
-      }
-    : {}),
-  title: "Pickle Fusion | Homemade Non-Veg Pickles",
+  metadataBase: new URL(siteUrl),
+
+  title: {
+    default: "Pickle Fusion | Authentic Homemade Andhra Pickles",
+    template: "%s | Pickle Fusion",
+  },
+
   description:
-    "Pickle Fusion — Where Spice Meets Bite. Explore homemade non-veg and Gongura pickles.",
+    "Discover authentic homemade Andhra pickles from Pickle Fusion, Vijayawada. Explore traditional mango, gongura and other flavorful pickles. Order online across India.",
+
+  applicationName: "Pickle Fusion",
+
   openGraph: {
     type: "website",
+    locale: "en_IN",
     siteName: "Pickle Fusion",
-    title: "Pickle Fusion | Homemade Non-Veg Pickles",
+    title: "Pickle Fusion | Authentic Homemade Andhra Pickles",
     description:
-      "Pickle Fusion — Where Spice Meets Bite. Explore homemade non-veg and Gongura pickles.",
+      "Explore traditional homemade Andhra pickles from Pickle Fusion, Vijayawada. Discover authentic flavors and order online.",
+    url: siteUrl,
   },
+
   twitter: {
-    card: "summary",
-    title: "Pickle Fusion | Homemade Non-Veg Pickles",
-    description: "Pickle Fusion — Where Spice Meets Bite.",
+    card: "summary_large_image",
+    title: "Pickle Fusion | Authentic Homemade Andhra Pickles",
+    description:
+      "Discover traditional homemade Andhra pickles from Pickle Fusion, Vijayawada.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
@@ -43,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body className={cormorant.variable}>
         <StoreHeader />
         {children}

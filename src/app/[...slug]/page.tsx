@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Cart, Catalog, Checkout, ProductDetail } from "@/components/store";
 import { getProductBySlug, listProducts, listCategories } from "@/lib/product-data";
 import { SocialIcon } from "@/components/store";
-import ContactForm from "@/components/ContactForm";
+import ContactForm from "@/components/contact-form";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 
@@ -298,28 +298,61 @@ about: {
   },
 };
 
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string[] }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+
   if (slug[0] === "products" && slug[1]) {
     const product = await getProductBySlug(slug[1]);
-    if (product)
+
+    if (!product) {
       return {
-        title: `${product.name} | Pickle Fusion`,
-        description: `${product.name} from Pickle Fusion. Where Spice Meets Bite.`,
-        alternates: process.env.NEXT_PUBLIC_SITE_URL
-          ? { canonical: `/products/${product.slug}` }
-          : undefined,
-        openGraph: {
-          type: "website",
-          title: `${product.name} | Pickle Fusion`,
-          description: `${product.name} from Pickle Fusion.`,
-        },
+        title: "Product Not Found | Pickle Fusion",
+        robots: { index: false, follow: false },
       };
+    }
+
+    const title = `${product.name} | Pickle Fusion`;
+    const description = `Buy ${product.name} online from Pickle Fusion. Explore authentic homemade Andhra pickles from Vijayawada, India.`;
+
+    const siteUrl = (
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.picklefusion.in"
+    ).replace(/\/+$/, "");
+
+    const canonical = `${siteUrl}/products/${product.slug}`;
+
+    return {
+      title: { absolute: title },
+      description,
+      alternates: {
+        canonical,
+      },
+      openGraph: {
+        type: "website",
+        siteName: "Pickle Fusion",
+        title,
+        description,
+        url: canonical,
+        locale: "en_IN",
+        ...(product.imageUrl
+          ? { images: [{ url: product.imageUrl, alt: product.name }] }
+          : {}),
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        ...(product.imageUrl
+          ? { images: [product.imageUrl] }
+          : {}),
+      },
+    };
   }
+
   return {};
 }
 
@@ -333,21 +366,38 @@ export default async function Route({
   if (slug[0] === "products" && slug[1]) {
     const product = await getProductBySlug(slug[1]);
     if (!product) notFound();
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
-    const structuredData = {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: product.name,
-      brand: { "@type": "Brand", name: "Pickle Fusion" },
-      category: product.category,
-      offers: product.variants.map((variant) => ({
-        "@type": "Offer",
-        priceCurrency: "INR",
-        price: variant.price,
-        name: variant.weight,
-        ...(siteUrl ? { url: `${siteUrl}/products/${product.slug}` } : {}),
-      })),
-    };
+    
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.picklefusion.in"
+).replace(/\/+$/, "");
+
+const productUrl = `${siteUrl}/products/${product.slug}`;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  image: product.imageUrl ? [product.imageUrl] : undefined,
+  category: product.category,
+  brand: {
+    "@type": "Brand",
+    name: "Pickle Fusion",
+  },
+  url: productUrl,
+  offers: product.variants.map((variant) => ({
+    "@type": "Offer",
+    url: productUrl,
+    priceCurrency: "INR",
+    price: variant.price,
+    name: variant.weight,
+    availability:
+      variant.stock_quantity !== null && variant.stock_quantity > 0
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+  })),
+};
+
     const breadcrumb = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",

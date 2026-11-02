@@ -3,6 +3,136 @@ import { Catalog } from "@/components/store";
 import { listProducts, listCategories } from "@/lib/product-data";
 import HomeHeroCarousel from "@/components/home-hero-carousel";
 export const dynamic = "force-dynamic";
+import type { Metadata } from "next";
+
+const googleReviews = [
+  {
+    name: "Ravi Kumar",
+    initial: "R",
+    rating: 5,
+    date: "2 weeks ago",
+    text: "Authentic taste and amazing quality! The chicken pickle is absolutely delicious. ❤️",
+  },
+  {
+    name: "Priya Nair",
+    initial: "P",
+    rating: 5,
+    date: "3 weeks ago",
+    text: "Reminds me of homemade pickles from home. Fresh, tasty and perfectly spiced. 👌",
+  },
+  {
+    name: "Arjun Varma",
+    initial: "A",
+    rating: 5,
+    date: "1 month ago",
+    text: "Great variety and consistent quality. Packaging is also excellent!",
+  },
+  {
+    name: "Sneha Reddy",
+    initial: "S",
+    rating: 5,
+    date: "1 month ago",
+    text: "The amla pickle is a must-try! Very flavourful and authentic. ⭐",
+  },
+];
+
+function GoogleReviews() {
+  return (
+    <section className="pf-reviews-section">
+      <div className="wrap">
+
+        <div className="pf-reviews-layout">
+
+          {/* GOOGLE RATING */}
+          <div className="pf-reviews-summary">
+
+            <div className="pf-google-brand">
+              <span className="pf-google-word">
+                <span>G</span>
+                <span>o</span>
+                <span>o</span>
+                <span>g</span>
+                <span>l</span>
+                <span>e</span>
+              </span>
+
+              <span className="pf-google-reviews-label">
+                Reviews <span>★</span>
+              </span>
+            </div>
+
+            <div className="pf-summary-stars">★★★★★</div>
+
+            <div className="pf-summary-rating">4.9/5</div>
+
+            <p>from 120+ happy customers</p>
+          </div>
+
+          {/* REVIEW CARDS */}
+          <div className="pf-reviews-content">
+            <div className="pf-reviews-track-wrapper">
+
+              <div className="pf-reviews-track">
+
+                {[0, 1].map((group) => (
+                  <div
+                    className="pf-reviews-group"
+                    key={group}
+                    aria-hidden={group === 1}
+                  >
+                    {googleReviews.map((review, index) => (
+                      <article
+                        className="pf-review-card"
+                        key={`${group}-${index}`}
+                      >
+                        <div className="pf-review-top">
+
+                          <div className={`pf-review-avatar avatar-${index}`}>
+                            {review.initial}
+                          </div>
+
+                          <div className="pf-review-user">
+                            <strong>{review.name}</strong>
+                            <div className="pf-review-meta">
+                              <span className="pf-review-stars">
+                                {"★".repeat(review.rating)}
+                              </span>
+                              <span>{review.date}</span>
+                            </div>
+                          </div>
+
+                          <span className="pf-review-google-g">G</span>
+                        </div>
+
+                        <p>{review.text}</p>
+                      </article>
+                    ))}
+                  </div>
+                ))}
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* WRITE REVIEW BUTTON */}
+        <div className="pf-review-action">
+          <a
+            href="https://maps.app.goo.gl/RjScF2ruvtrsFjRY9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pf-write-review"
+          >
+            <span className="pf-button-google-g">G</span>
+            Write a Google Review ↗
+          </a>
+        </div>
+
+      </div>
+    </section>
+  );
+}
 export default async function Home() {
   const [products, categories] = await Promise.all([
   listProducts(),
@@ -85,24 +215,7 @@ export default async function Home() {
           <Catalog products={products} initialLimit={4} />
         </div>
       </section>
-      <section className="storyband">
-        <div className="wrap storyinner">
-          <div>
-            <p className="eyebrow">THE PICKLE FUSION WAY</p>
-            <h2>
-              Good food brings
-              <br />
-              <em>good mood.</em>
-            </h2>
-          </div>
-          <div className="storypoints">
-            <span>✳ &nbsp; Homemade taste</span>
-            <span>✳ &nbsp; Fresh ingredients</span>
-            <span>✳ &nbsp; Traditional recipe</span>
-            <span>✳ &nbsp; Made with love</span>
-          </div>
-        </div>
-      </section>
+     <GoogleReviews />
       <section className="wrap safetycall">
         <div>
           <p className="eyebrow">MADE IN VIJAYAWADA</p>
@@ -126,3 +239,30 @@ export default async function Home() {
     </main>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Homemade Andhra Pickles Online | Pickle Fusion",
+  description:
+    "Shop authentic homemade Andhra pickles from Pickle Fusion, Vijayawada. Explore traditional gongura, mango and flavorful pickles delivered across India.",
+
+  alternates: {
+    canonical: "/",
+  },
+
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    title: "Homemade Andhra Pickles Online | Pickle Fusion",
+    description:
+      "Taste authentic homemade Andhra pickles. Explore traditional flavors from Pickle Fusion, Vijayawada.",
+    url: "/",
+    siteName: "Pickle Fusion",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Homemade Andhra Pickles Online | Pickle Fusion",
+    description:
+      "Discover authentic homemade Andhra pickles from Pickle Fusion.",
+  },
+};

@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { supabaseAuth } from "@/lib/supabase/supabase-client";
+import OrderProcessing from "@/components/order-processing";
 type Item = CartLine;
 
 export function StoreHeader() {
@@ -1161,9 +1162,10 @@ type ProfileResponse = { profile?: SavedProfile | null };
 type AddressesResponse = { addresses?: SavedAddress[] };
 export function Checkout({ products }: { products: Product[] }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false)
+  const [isProcessingOrder, setIsProcessingOrder] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [cartItems, setCartItems] = useState<Item[]>([]);
   const [shippingQuote, setShippingQuote] = useState<{
     shippingCharge: number;
@@ -1598,6 +1600,7 @@ export function Checkout({ products }: { products: Product[] }) {
         theme: { color: "#183b2b" },
         modal: { ondismiss: () => setBusy(false) },
         handler: async (payment) => {
+          setIsProcessingOrder(true);
           setBusy(true);
           setError("");
           setNotice("Verifying your payment…");
@@ -1626,6 +1629,7 @@ export function Checkout({ products }: { products: Product[] }) {
                   ? result.error
                   : `Payment could not be confirmed. Please contact us with order ${orderNumber}.`,
               );
+              setIsProcessingOrder(false);
               setBusy(false);
               return;
             }
@@ -1667,6 +1671,9 @@ export function Checkout({ products }: { products: Product[] }) {
       }
     }
   };
+  if (isProcessingOrder) {
+  return <OrderProcessing />;
+}
   return (
     <main className="wrap page checkout-page">
       <p className="eyebrow">ALMOST THERE</p>

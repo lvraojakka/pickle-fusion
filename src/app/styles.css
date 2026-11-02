@@ -9215,3 +9215,1383 @@ body.light .pf-success {
 .pf-food-nonveg .pf-food-type-label {
   color: #c21f35;
 }
+
+
+/* =========================================================
+   PICKLE FUSION — GOOGLE REVIEWS
+   CONTINUOUS PREMIUM REVIEW STREAM
+========================================================= */
+
+.pf-reviews-section {
+  --pf-maroon: #64130d;
+  --pf-maroon-dark: #390906;
+  --pf-gold: #f5b52c;
+  --pf-cream: #fff8e9;
+  --pf-card-text: #29231e;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  padding: 48px 0 40px;
+
+  background:
+    radial-gradient(
+      ellipse at 48% 45%,
+      rgba(174, 56, 34, 0.38) 0%,
+      transparent 65%
+    ),
+    linear-gradient(
+      115deg,
+      #741c13 0%,
+      #57100c 48%,
+      #400907 100%
+    );
+
+  color: #fff;
+
+  transition:
+    background 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.4s ease;
+}
+
+.pf-reviews-section *,
+.pf-reviews-section *::before,
+.pf-reviews-section *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   DECORATIVE BOTTOM CURVE
+========================================================= */
+
+.pf-reviews-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -5%;
+  right: -5%;
+  bottom: -55px;
+  height: 105px;
+
+  background: linear-gradient(
+    90deg,
+    #a93427 0%,
+    #74180f 48%,
+    #b43b2b 100%
+  );
+
+  border-radius: 50% 50% 0 0;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* =========================================================
+   FULL WIDTH CONTAINER
+========================================================= */
+
+.pf-reviews-section > .wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0 4.5%;
+}
+
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+
+.pf-reviews-layout {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  align-items: center;
+  gap: 25px;
+  width: 100%;
+}
+
+/* =========================================================
+   GOOGLE RATING PANEL
+========================================================= */
+
+.pf-reviews-summary {
+  min-height: 195px;
+  padding-right: 25px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.48);
+}
+
+.pf-google-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  margin-bottom: 9px;
+}
+
+.pf-google-word {
+  display: flex;
+  font-family: Arial, sans-serif;
+  font-size: 47px;
+  font-weight: 700;
+  letter-spacing: -3px;
+}
+
+.pf-google-word span:nth-child(1) { color: #4285f4; }
+.pf-google-word span:nth-child(2) { color: #ea4335; }
+.pf-google-word span:nth-child(3) { color: #fbbc05; }
+.pf-google-word span:nth-child(4) { color: #4285f4; }
+.pf-google-word span:nth-child(5) { color: #34a853; }
+.pf-google-word span:nth-child(6) { color: #ea4335; }
+
+.pf-google-reviews-label {
+  margin-top: 5px;
+  color: #fff8e9;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.pf-google-reviews-label span {
+  color: #fbbc05;
+}
+
+.pf-summary-stars {
+  color: var(--pf-gold);
+  font-size: 29px;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+
+.pf-summary-rating {
+  margin-top: 4px;
+  color: #fff8e9;
+  font-family: Georgia, serif;
+  font-size: 45px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.pf-reviews-summary p {
+  margin: 7px 0 0;
+  color: #f2e8dd;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   CONTINUOUS REVIEW STREAM
+========================================================= */
+
+.pf-reviews-content {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pf-reviews-track-wrapper {
+  width: 100%;
+  overflow: hidden;
+  padding: 12px 0 18px;
+
+  /* Smooth edges */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 2%,
+    #000 98%,
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 2%,
+    #000 98%,
+    transparent 100%
+  );
+}
+
+.pf-reviews-track {
+  display: flex;
+  width: max-content;
+  align-items: stretch;
+
+  animation: pf-review-marquee 45s linear infinite;
+
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Pause entire stream on hover */
+
+.pf-reviews-track-wrapper:hover .pf-reviews-track {
+  animation-play-state: paused;
+}
+
+/* Each group must contain the same reviews */
+
+.pf-reviews-group {
+  display: flex;
+  align-items: stretch;
+  gap: 17px;
+  padding-right: 17px;
+  flex-shrink: 0;
+}
+
+/* Continuous infinite animation */
+
+@keyframes pf-review-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* =========================================================
+   REVIEW CARDS — NORMAL MODE
+========================================================= */
+
+.pf-review-card {
+  position: relative;
+
+  width: 325px;
+  min-height: 175px;
+  flex: 0 0 325px;
+
+  padding: 19px 21px;
+
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid rgba(115, 72, 38, 0.15);
+  border-radius: 19px;
+
+  background: linear-gradient(
+    145deg,
+    #fffdf7 0%,
+    #fff4df 100%
+  );
+
+  color: var(--pf-card-text);
+
+  box-shadow:
+    0 8px 24px rgba(25, 0, 0, 0.17),
+    0 1px 3px rgba(255, 255, 255, 0.5) inset;
+
+  transition:
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease,
+    background 0.45s ease;
+}
+
+.pf-review-card:hover {
+  transform: translateY(-8px) scale(1.012);
+
+  border-color: rgba(244, 173, 22, 0.65);
+
+  box-shadow:
+    0 18px 40px rgba(20, 0, 0, 0.2),
+    0 4px 12px rgba(20, 0, 0, 0.08);
+}
+
+/* =========================================================
+   REVIEW HEADER
+========================================================= */
+
+.pf-review-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.pf-review-avatar {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pf-review-avatar.avatar-0 { background: #087a36; }
+.pf-review-avatar.avatar-1 { background: #bd174b; }
+.pf-review-avatar.avatar-2 { background: #3979e6; }
+.pf-review-avatar.avatar-3 { background: #7225ae; }
+
+/* Reviewer name and date */
+
+.pf-review-user {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pf-review-user strong {
+  color: #29231e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pf-review-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.pf-review-stars {
+  color: #e9a719;
+  font-size: 16px;
+  letter-spacing: -1px;
+}
+
+.pf-review-meta > span:last-child {
+  color: #858078;
+  font-size: 11px;
+}
+
+.pf-review-google-g {
+  flex-shrink: 0;
+  font-family: Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: #4285f4;
+}
+
+/* =========================================================
+   REVIEW TEXT
+========================================================= */
+
+.pf-review-card > p {
+  margin: 13px 0 0;
+  color: #302822;
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+/* =========================================================
+   WRITE GOOGLE REVIEW BUTTON
+========================================================= */
+
+.pf-review-action {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 25px;
+}
+
+.pf-write-review {
+  min-width: 390px;
+  min-height: 60px;
+
+  padding: 14px 30px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+
+  border: 1px solid #f5c65b;
+  border-radius: 40px;
+
+  background: linear-gradient(
+    135deg,
+    #fff0bf,
+    #f7d98d
+  );
+
+  color: #54130c;
+
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.17);
+
+  transition:
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.4s ease;
+}
+
+.pf-write-review:hover {
+  background: linear-gradient(
+    135deg,
+    #fff7dc,
+    #f9df9d
+  );
+
+  transform: translateY(-4px) scale(1.015);
+
+  box-shadow:
+    0 11px 25px rgba(0, 0, 0, 0.23),
+    0 0 20px rgba(255, 211, 112, 0.14);
+}
+
+.pf-write-review:active {
+  transform: scale(0.98);
+}
+
+.pf-button-google-g {
+  font-family: Arial, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+
+  background: conic-gradient(
+    from -45deg,
+    #4285f4 0deg 90deg,
+    #34a853 90deg 180deg,
+    #fbbc05 180deg 270deg,
+    #ea4335 270deg 360deg
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+.dark .pf-reviews-section,
+[data-theme="dark"] .pf-reviews-section {
+  background:
+    radial-gradient(
+      ellipse at 48% 45%,
+      rgba(120, 35, 25, 0.25),
+      transparent 65%
+    ),
+    linear-gradient(
+      115deg,
+      #2c0908 0%,
+      #1e0706 50%,
+      #130403 100%
+    );
+
+  color: #fff;
+}
+
+.dark .pf-reviews-section::after,
+[data-theme="dark"] .pf-reviews-section::after {
+  background: linear-gradient(
+    90deg,
+    #71180f,
+    #3a0907,
+    #8a2117
+  );
+
+  opacity: 0.8;
+}
+
+.dark .pf-reviews-summary,
+[data-theme="dark"] .pf-reviews-summary {
+  border-right-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Dark review cards */
+
+.dark .pf-review-card,
+[data-theme="dark"] .pf-review-card {
+  background: linear-gradient(
+    145deg,
+    #38251f 0%,
+    #261713 100%
+  );
+
+  border: 1px solid rgba(229, 166, 66, 0.58);
+
+  color: #fff4e7;
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.32),
+    0 0 12px rgba(224, 154, 48, 0.06);
+}
+
+.dark .pf-review-card:hover,
+[data-theme="dark"] .pf-review-card:hover {
+  border-color: #e6ae49;
+
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.4),
+    0 0 22px rgba(244, 173, 22, 0.13);
+}
+
+.dark .pf-review-user strong,
+[data-theme="dark"] .pf-review-user strong {
+  color: #fff4e7;
+}
+
+.dark .pf-review-card > p,
+[data-theme="dark"] .pf-review-card > p {
+  color: #f1e6dc;
+}
+
+.dark .pf-review-meta > span:last-child,
+[data-theme="dark"] .pf-review-meta > span:last-child {
+  color: #c7b7a9;
+}
+
+.dark .pf-review-stars,
+[data-theme="dark"] .pf-review-stars {
+  color: #ffc247;
+}
+
+.dark .pf-write-review,
+[data-theme="dark"] .pf-write-review {
+  background: linear-gradient(
+    135deg,
+    #ffe7a1,
+    #eebc52
+  );
+
+  border-color: #f4c35d;
+  color: #42100a;
+
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.28),
+    0 0 18px rgba(244, 173, 22, 0.12);
+}
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1600px) {
+  .pf-reviews-section {
+    padding: 58px 0 45px;
+  }
+
+  .pf-reviews-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .pf-review-card {
+    width: 330px;
+    flex-basis: 330px;
+    min-height: 175px;
+  }
+
+  .pf-reviews-track {
+    animation-duration: 50s;
+  }
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+  .pf-reviews-section > .wrap {
+    padding: 0 3%;
+  }
+
+  .pf-reviews-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 23px;
+  }
+
+  .pf-review-card {
+    width: 290px;
+    flex-basis: 290px;
+  }
+
+  .pf-google-word {
+    font-size: 42px;
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .pf-reviews-section {
+    padding: 48px 0 38px;
+  }
+
+  .pf-reviews-layout {
+    grid-template-columns: 175px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .pf-reviews-summary {
+    padding-right: 15px;
+  }
+
+  .pf-google-word {
+    font-size: 36px;
+  }
+
+  .pf-google-reviews-label {
+    font-size: 17px;
+  }
+
+  .pf-summary-rating {
+    font-size: 37px;
+  }
+
+  .pf-summary-stars {
+    font-size: 22px;
+  }
+
+  .pf-review-card {
+    width: 275px;
+    flex-basis: 275px;
+    min-height: 175px;
+    padding: 16px;
+  }
+
+  .pf-reviews-track {
+    animation-duration: 42s;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+  .pf-reviews-section {
+    padding: 42px 0 35px;
+  }
+
+  .pf-reviews-section > .wrap {
+    padding: 0 17px;
+  }
+
+  .pf-reviews-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .pf-reviews-summary {
+    min-height: auto;
+    padding: 0 0 22px;
+
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .pf-google-word {
+    font-size: 42px;
+  }
+
+  .pf-google-reviews-label {
+    font-size: 18px;
+  }
+
+  .pf-summary-stars {
+    font-size: 25px;
+  }
+
+  .pf-summary-rating {
+    font-size: 39px;
+  }
+
+  .pf-reviews-content {
+    width: calc(100% + 17px);
+  }
+
+  .pf-review-card {
+    width: 275px;
+    flex-basis: 275px;
+    min-height: 175px;
+    padding: 17px;
+  }
+
+  .pf-reviews-track {
+    animation-duration: 36s;
+  }
+
+  .pf-review-action {
+    margin-top: 19px;
+  }
+
+  .pf-write-review {
+    width: 100%;
+    min-width: 0;
+    max-width: 350px;
+    min-height: 54px;
+    font-size: 14px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+  .pf-reviews-section > .wrap {
+    padding: 0 13px;
+  }
+
+  .pf-review-card {
+    width: 255px;
+    flex-basis: 255px;
+    padding: 15px;
+  }
+
+  .pf-review-meta {
+    gap: 5px;
+  }
+
+  .pf-review-stars {
+    font-size: 14px;
+  }
+
+  .pf-review-meta > span:last-child {
+    font-size: 10px;
+  }
+
+  .pf-write-review {
+    max-width: 100%;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-reviews-track {
+    animation: none !important;
+  }
+
+  .pf-review-card,
+  .pf-write-review {
+    transition: none;
+  }
+}
+
+/* =========================================
+   PICKLE FUSION — ORDER PROCESSING
+========================================= */
+
+.pf-processing-page {
+  --pf-maroon: #861d20;
+  --pf-maroon-dark: #681417;
+  --pf-green: #426b18;
+  --pf-green-dark: #294b12;
+  --pf-gold: #e8aa32;
+  --pf-cream: #fff7eb;
+  --pf-text: #493025;
+
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 45px 20px;
+
+  background: linear-gradient(
+    145deg,
+    #fffaf1 0%,
+    #fff1df 55%,
+    #fff8ec 100%
+  );
+
+  box-sizing: border-box;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.pf-processing-page * {
+  box-sizing: border-box;
+}
+
+.pf-processing-container {
+  width: 100%;
+  max-width: 1050px;
+  margin: auto;
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.pf-processing-brand {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.pf-processing-brand h1 {
+  margin: 0;
+  color: var(--pf-maroon);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1.15;
+}
+
+.pf-processing-brand h1 span {
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  vertical-align: top;
+  margin-left: 3px;
+}
+
+.pf-processing-tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 12px;
+
+  color: var(--pf-green-dark);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.pf-processing-tagline span {
+  width: 38px;
+  height: 2px;
+  background: var(--pf-gold);
+}
+
+.pf-processing-tagline i {
+  color: var(--pf-gold);
+  font-style: normal;
+}
+
+/* =========================================
+   PROCESSING CARD
+========================================= */
+
+.pf-processing-card {
+  position: relative;
+  width: 100%;
+  padding: 45px 55px 38px;
+  text-align: center;
+
+  background: rgba(255, 252, 245, 0.92);
+
+  border: 1.5px solid rgba(232, 170, 50, 0.75);
+  border-radius: 35px;
+
+  box-shadow:
+    0 20px 55px rgba(105, 48, 22, 0.09),
+    inset 0 0 0 5px rgba(232, 170, 50, 0.055);
+}
+
+/* =========================================
+   MAIN LOADER
+========================================= */
+
+.pf-processing-loader {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 23px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-loader-ring {
+  position: absolute;
+  inset: 0;
+
+  border: 9px solid rgba(232, 170, 50, 0.17);
+  border-top-color: var(--pf-green);
+  border-right-color: var(--pf-gold);
+
+  border-radius: 50%;
+
+  animation: pf-main-spin 1.2s linear infinite;
+}
+
+.pf-loader-center {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f6ead5;
+  border-radius: 50%;
+}
+
+.pf-loader-center span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--pf-maroon);
+
+  animation: pf-center-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pf-main-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pf-center-pulse {
+  0%, 100% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+/* =========================================
+   HEADING
+========================================= */
+
+.pf-processing-card h2 {
+  margin: 0;
+
+  color: var(--pf-maroon);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pf-processing-heading-line {
+  width: 75px;
+  height: 4px;
+  margin: 16px auto;
+
+  background: var(--pf-gold);
+  border-radius: 10px;
+}
+
+.pf-processing-description {
+  max-width: 650px;
+  margin: 0 auto;
+
+  color: var(--pf-text);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   PROGRESS BAR
+========================================= */
+
+.pf-progress-track {
+  position: relative;
+  height: 15px;
+  width: 100%;
+  margin: 43px auto 38px;
+
+  overflow: hidden;
+  border-radius: 30px;
+
+  background: #f5e3c7;
+  border: 1px solid rgba(232, 170, 50, 0.3);
+}
+
+.pf-progress-fill {
+  width: 42%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: repeating-linear-gradient(
+    120deg,
+    var(--pf-green) 0px,
+    var(--pf-green) 12px,
+    #557e25 12px,
+    #557e25 23px
+  );
+
+  animation: pf-progress-move 2.2s ease-in-out infinite;
+}
+
+@keyframes pf-progress-move {
+  0% {
+    transform: translateX(-105%);
+  }
+
+  100% {
+    transform: translateX(245%);
+  }
+}
+
+/* =========================================
+   THREE ORDER STEPS
+========================================= */
+
+.pf-processing-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 690px;
+  margin: 0 auto 40px;
+}
+
+.pf-processing-step {
+  width: 125px;
+  flex: 0 0 125px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+
+.pf-step-icon {
+  width: 48px;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+}
+
+/* Completed */
+
+.pf-processing-step.completed .pf-step-icon {
+  background: var(--pf-green);
+  color: white;
+}
+
+.pf-processing-step.completed .pf-step-icon span {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.pf-processing-step.completed strong {
+  color: var(--pf-green-dark);
+}
+
+/* Current */
+
+.pf-processing-step.current .pf-step-icon {
+  background: #fff0cf;
+  border: 1px solid rgba(232, 170, 50, 0.3);
+}
+
+.pf-processing-step.current strong {
+  color: var(--pf-maroon);
+}
+
+.pf-step-spinner {
+  width: 30px;
+  height: 30px;
+
+  border: 4px dotted var(--pf-gold);
+  border-radius: 50%;
+
+  animation: pf-main-spin 2s linear infinite;
+}
+
+/* Pending */
+
+.pf-processing-step.pending .pf-step-icon {
+  border: 2px solid #c5b49a;
+  background: transparent;
+}
+
+.pf-processing-step.pending strong {
+  color: #927f6c;
+}
+
+/* Step text */
+
+.pf-processing-step strong {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 750;
+}
+
+/* Connectors */
+
+.pf-step-connector {
+  flex: 1;
+  min-width: 20px;
+  height: 3px;
+
+  margin: 22px 10px 0;
+
+  background: #ead8bd;
+  border-radius: 10px;
+}
+
+.pf-step-connector.active {
+  background: linear-gradient(
+    90deg,
+    var(--pf-green),
+    var(--pf-gold)
+  );
+}
+
+/* =========================================
+   SECURITY NOTICE
+========================================= */
+
+.pf-processing-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  max-width: 680px;
+  min-height: 72px;
+  margin: 0 auto;
+
+  padding: 14px 24px;
+
+  border-radius: 50px;
+
+  background: #edf0d9;
+  color: var(--pf-green-dark);
+}
+
+.pf-processing-notice svg {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+}
+
+.pf-processing-notice span {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.pf-processing-footer {
+  margin: 25px 0 0;
+
+  color: #97785c;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .pf-processing-page {
+    padding: 35px 18px;
+  }
+
+  .pf-processing-brand {
+    margin-bottom: 35px;
+  }
+
+  .pf-processing-card {
+    padding: 40px 30px 32px;
+    border-radius: 27px;
+  }
+
+  .pf-processing-description {
+    font-size: 15px;
+  }
+
+  .pf-processing-steps {
+    max-width: 580px;
+  }
+
+  .pf-processing-step {
+    width: 105px;
+    flex-basis: 105px;
+  }
+
+  .pf-step-connector {
+    margin-left: 5px;
+    margin-right: 5px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+  .pf-processing-page {
+    min-height: 100svh;
+    padding: 28px 15px;
+  }
+
+  .pf-processing-brand {
+    margin-bottom: 28px;
+  }
+
+  .pf-processing-brand h1 {
+    font-size: 37px;
+  }
+
+  .pf-processing-tagline {
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .pf-processing-tagline span {
+    width: 20px;
+  }
+
+  .pf-processing-card {
+    padding: 32px 18px 27px;
+    border-radius: 23px;
+  }
+
+  .pf-processing-loader {
+    width: 78px;
+    height: 78px;
+    margin-bottom: 22px;
+  }
+
+  .pf-loader-center {
+    width: 43px;
+    height: 43px;
+  }
+
+  .pf-processing-card h2 {
+    font-size: 29px;
+  }
+
+  .pf-processing-description {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .pf-progress-track {
+    height: 12px;
+    margin: 32px auto;
+  }
+
+  .pf-processing-steps {
+    justify-content: space-between;
+    gap: 0;
+    margin-bottom: 30px;
+  }
+
+  .pf-processing-step {
+    width: 82px;
+    flex: 0 1 82px;
+    gap: 9px;
+  }
+
+  .pf-step-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pf-processing-step.completed .pf-step-icon span {
+    font-size: 23px;
+  }
+
+  .pf-step-spinner {
+    width: 25px;
+    height: 25px;
+    border-width: 3px;
+  }
+
+  .pf-processing-step strong {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .pf-step-connector {
+    min-width: 8px;
+    margin: 19px 3px 0;
+  }
+
+  .pf-processing-notice {
+    min-height: 60px;
+    padding: 12px 13px;
+    gap: 9px;
+    border-radius: 15px;
+  }
+
+  .pf-processing-notice svg {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .pf-processing-notice span {
+    font-size: 11px;
+  }
+
+  .pf-processing-footer {
+    font-size: 11px;
+    margin-top: 20px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .pf-processing-card {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .pf-processing-brand h1 {
+    font-size: 33px;
+  }
+
+  .pf-processing-card h2 {
+    font-size: 25px;
+  }
+
+  .pf-processing-step {
+    width: 74px;
+    flex-basis: 74px;
+  }
+
+  .pf-processing-step strong {
+    font-size: 10px;
+  }
+
+  .pf-processing-notice span {
+    font-size: 10px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-loader-ring,
+  .pf-loader-center span,
+  .pf-progress-fill,
+  .pf-step-spinner {
+    animation-duration: 5s;
+  }
+}
