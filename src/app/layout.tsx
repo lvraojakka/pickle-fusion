@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import "./styles.css";
@@ -17,7 +16,7 @@ const siteUrl = (
 ).replace(/\/+$/, "");
 
 const ogImage =
-  "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png";
+  "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -45,7 +44,7 @@ export const metadata: Metadata = {
         secureUrl: ogImage,
         width: 1200,
         height: 630,
-        type: "image/png",
+        type: "image/jpeg",
         alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
       },
     ],
@@ -54,8 +53,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Pickle Fusion | Where Spice Meets Bite",
-    description:
-      "Authentic homemade Andhra pickles from Vijayawada.",
+    description: "Authentic homemade Andhra pickles from Vijayawada.",
     images: [ogImage],
   },
 

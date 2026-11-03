@@ -6,12 +6,11 @@ import GoogleReviews from "@/components/google-reviews";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 
-
 export default async function Home() {
   const [products, categories] = await Promise.all([
-  listProducts(),
-  listCategories(),
-]);
+    listProducts(),
+    listCategories(),
+  ]);
 
   return (
     <main>
@@ -64,17 +63,14 @@ export default async function Home() {
           </Link>
         </div>
         <div className="categorytiles categorytiles-four">
-  {categories.slice(0, 4).map((category, index) => (
-    <Link
-      href={`/categories/${category.slug}`}
-      key={category.slug}
-    >
-      <b>{String(index + 1).padStart(2, "0")}</b>
-      <span>{category.name}</span>
-      <i>Explore →</i>
-    </Link>
-  ))}
-</div>
+          {categories.slice(0, 4).map((category, index) => (
+            <Link href={`/categories/${category.slug}`} key={category.slug}>
+              <b>{String(index + 1).padStart(2, "0")}</b>
+              <span>{category.name}</span>
+              <i>Explore →</i>
+            </Link>
+          ))}
+        </div>
       </section>
       <section className="section cream">
         <div className="wrap">
@@ -89,7 +85,7 @@ export default async function Home() {
           <Catalog products={products} initialLimit={4} />
         </div>
       </section>
-     <GoogleReviews />
+      <GoogleReviews />
       <section className="wrap safetycall">
         <div>
           <p className="eyebrow">MADE IN VIJAYAWADA</p>
@@ -114,7 +110,6 @@ export default async function Home() {
   );
 }
 
-
 export const metadata: Metadata = {
   title: "Homemade Andhra Pickles Online | Pickle Fusion",
 
@@ -134,22 +129,21 @@ export const metadata: Metadata = {
       "Authentic homemade Andhra pickles. Every jar, a family recipe.",
     images: [
       {
-        url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+        url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg",
         width: 1200,
         height: 630,
-        type: "image/png",
+        type: "image/jpeg",
         alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-    title: "Pickle Fusion | Where Spice Meets Bite",
+    title: "Homemade Andhra Pickles Online | Pickle Fusion",
     description:
       "Discover authentic homemade Andhra pickles from Pickle Fusion.",
     images: [
-      "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+      "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg",
     ],
   },
 };
