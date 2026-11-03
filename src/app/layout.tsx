@@ -29,22 +29,34 @@ export const metadata: Metadata = {
 
   applicationName: "Pickle Fusion",
 
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: "Pickle Fusion",
-    title: "Pickle Fusion | Authentic Homemade Andhra Pickles",
-    description:
-      "Explore traditional homemade Andhra pickles from Pickle Fusion, Vijayawada. Discover authentic flavors and order online.",
-    url: siteUrl,
-  },
+  
+openGraph: {
+  type: "website",
+  url: "https://www.picklefusion.in/",
+  siteName: "Pickle Fusion",
+  title: "Pickle Fusion | Where Spice Meets Bite",
+  description:
+    "Authentic homemade Andhra pickles. Every jar, a family recipe.",
+  images: [
+    {
+      url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+      width: 1200,
+      height: 630,
+      alt: "Pickle Fusion - Authentic Non-Veg and Veg Andhra Pickles",
+    },
+  ],
+},
 
-  twitter: {
-    card: "summary_large_image",
-    title: "Pickle Fusion | Authentic Homemade Andhra Pickles",
-    description:
-      "Discover traditional homemade Andhra pickles from Pickle Fusion, Vijayawada.",
-  },
+twitter: {
+  card: "summary_large_image",
+  title: "Pickle Fusion | Where Spice Meets Bite",
+  description:
+    "Authentic homemade Andhra pickles from Vijayawada.",
+  images: [
+    "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+  ],
+},
+
 
   robots: {
     index: true,

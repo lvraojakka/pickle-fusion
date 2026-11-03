@@ -773,25 +773,8 @@ a.header-account-icon:active {
   display: inline-block;
   padding-top: 7px;
 }
-.storyband {
-  background: var(--deep);
-  color: white;
-  padding: 67px 0;
-}
-.storyinner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
 .storyband h2 {
   font-size: 46px;
-}
-.storypoints {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 23px 40px;
-  font: 15px "Playfair Display";
-  color: #f2e8d3;
 }
 .storypoints span:first-letter {
   color: #ddbd73;
@@ -1202,14 +1185,6 @@ a.header-account-icon:active {
   }
   .weights span {
     padding: 4px 5px;
-  }
-  .storyinner {
-    display: block;
-  }
-  .storypoints {
-    margin-top: 28px;
-    gap: 16px;
-    font-size: 13px;
   }
   .storyband h2 {
     font-size: 39px;
@@ -5970,13 +5945,6 @@ body.dark .contact-form-footer .button {
   background: #f5f0e5;
 }
 
-.order-product-image {
-  display: block;
-  padding: 5px;
-  object-fit: contain;
-  object-position: center;
-  image-rendering: auto;
-}
 
 .order-product-image-placeholder {
   color: #08794d;
@@ -9457,6 +9425,76 @@ body.light .pf-success {
   }
 }
 
+
+/* Manual Google review cards */
+
+.pf-review-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Different colors for each review */
+.pf-review-card:nth-child(6n + 1) .pf-review-avatar {
+  background: #008f79;
+}
+
+.pf-review-card:nth-child(6n + 2) .pf-review-avatar {
+  background: #d81b60;
+}
+
+.pf-review-card:nth-child(6n + 3) .pf-review-avatar {
+  background: #536dfe;
+}
+
+.pf-review-card:nth-child(6n + 4) .pf-review-avatar {
+  background: #8e24aa;
+}
+
+.pf-review-card:nth-child(6n + 5) .pf-review-avatar {
+  background: #ef6c00;
+}
+
+.pf-review-card:nth-child(6n + 6) .pf-review-avatar {
+  background: #3949ab;
+}
+
+.pf-review-empty-stars {
+  color: #c9c9c9;
+}
+
+.pf-review-card > p {
+  margin-top: 14px;
+  line-height: 1.55;
+}
+
+/* Keep cards readable on smaller screens */
+
+@media (max-width: 768px) {
+  .pf-reviews-layout {
+    flex-direction: column;
+  }
+
+  .pf-reviews-summary {
+    width: 100%;
+  }
+
+  .pf-reviews-content {
+    width: 100%;
+  }
+
+  .pf-review-card {
+    min-width: 270px;
+  }
+}
+
 /* =========================================================
    REVIEW CARDS — NORMAL MODE
 ========================================================= */
@@ -9571,12 +9609,23 @@ body.light .pf-success {
 }
 
 .pf-review-google-g {
-  flex-shrink: 0;
   font-family: Arial, sans-serif;
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 800;
-  color: #4285f4;
+
+  background: conic-gradient(
+    from -45deg,
+    #4285f4 0deg 90deg,
+    #34a853 90deg 180deg,
+    #fbbc05 180deg 270deg,
+    #ea4335 270deg 360deg
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
+
 
 /* =========================================================
    REVIEW TEXT
