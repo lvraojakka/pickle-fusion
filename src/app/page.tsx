@@ -114,8 +114,10 @@ export default async function Home() {
   );
 }
 
+
 export const metadata: Metadata = {
   title: "Homemade Andhra Pickles Online | Pickle Fusion",
+
   description:
     "Shop authentic homemade Andhra pickles from Pickle Fusion, Vijayawada. Explore traditional gongura, mango and flavorful pickles delivered across India.",
 
@@ -125,18 +127,29 @@ export const metadata: Metadata = {
 
   openGraph: {
     type: "website",
-    locale: "en_IN",
-    title: "Homemade Andhra Pickles Online | Pickle Fusion",
-    description:
-      "Taste authentic homemade Andhra pickles. Explore traditional flavors from Pickle Fusion, Vijayawada.",
-    url: "/",
+    url: "https://www.picklefusion.in/",
     siteName: "Pickle Fusion",
+    title: "Pickle Fusion | Where Spice Meets Bite",
+    description:
+      "Authentic homemade Andhra pickles. Every jar, a family recipe.",
+    images: [
+      {
+        url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
+      },
+    ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Homemade Andhra Pickles Online | Pickle Fusion",
+    title: "Pickle Fusion | Where Spice Meets Bite",
     description:
       "Discover authentic homemade Andhra pickles from Pickle Fusion.",
+    images: [
+      "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+    ],
   },
 };
