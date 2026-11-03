@@ -16,6 +16,9 @@ const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.picklefusion.in"
 ).replace(/\/+$/, "");
 
+const ogImage =
+  "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
@@ -29,37 +32,32 @@ export const metadata: Metadata = {
 
   applicationName: "Pickle Fusion",
 
-  
-openGraph: {
-  type: "website",
-  url: "https://www.picklefusion.in/",
-  siteName: "Pickle Fusion",
-  title: "Pickle Fusion | Where Spice Meets Bite",
-  description:
-    "Authentic homemade Andhra pickles. Every jar, a family recipe.",
-  images: [
-    {
-      url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
-      secureUrl:
-        "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
-      width: 1200,
-      height: 630,
-      type: "image/png",
-      alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
-    },
-  ],
-},
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Pickle Fusion",
+    title: "Pickle Fusion | Where Spice Meets Bite",
+    description:
+      "Authentic homemade Andhra pickles. Every jar, a family recipe.",
+    images: [
+      {
+        url: ogImage,
+        secureUrl: ogImage,
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
+      },
+    ],
+  },
 
-twitter: {
-  card: "summary_large_image",
-  title: "Pickle Fusion | Where Spice Meets Bite",
-  description:
-    "Authentic homemade Andhra pickles from Vijayawada.",
-  images: [
-    "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
-  ],
-},
-
+  twitter: {
+    card: "summary_large_image",
+    title: "Pickle Fusion | Where Spice Meets Bite",
+    description:
+      "Authentic homemade Andhra pickles from Vijayawada.",
+    images: [ogImage],
+  },
 
   robots: {
     index: true,
