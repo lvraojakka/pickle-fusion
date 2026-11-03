@@ -40,9 +40,12 @@ openGraph: {
   images: [
     {
       url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
+      secureUrl:
+        "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image.png",
       width: 1200,
       height: 630,
-      alt: "Pickle Fusion - Authentic Non-Veg and Veg Andhra Pickles",
+      type: "image/png",
+      alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
     },
   ],
 },
