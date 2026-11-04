@@ -1,8 +1,7 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
-
+import { useMemo, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 type CustomerRow = {
   full_name?: string | null;
   phone?: string | null;
@@ -37,6 +36,7 @@ type OrderRow = {
   shipping_status?: string | null;
   payment_status?: string | null;
   created_at?: string | null;
+  updated_at?: string | null;
   subtotal?: number | string | null;
   discount?: number | string | null;
   shipping?: number | string | null;
@@ -47,14 +47,9 @@ type OrdersSectionProps = {
   rows: OrderRow[];
   customerById: ReadonlyMap<string, CustomerRow>;
   addressById: ReadonlyMap<string, AddressRow>;
-  itemsByOrder: ReadonlyMap<
-    string,
-    readonly ItemRow[] | null | undefined
-  >;
+  itemsByOrder: ReadonlyMap<string, readonly ItemRow[] | null | undefined>;
   error: unknown;
-  updateOrderStatus: (
-    formData: FormData,
-  ) => void | Promise<void>;
+  updateOrderStatus: (formData: FormData) => void | Promise<void>;
 };
 
 const FLOW = [
@@ -138,27 +133,51 @@ function dateText(value: unknown): string {
 function addressText(address: AddressRow | undefined): string {
   if (!address) return "Address details unavailable";
 
-  return [
-    address.line1,
-    address.line2,
-    address.area,
-    address.city,
-    address.state,
-    address.pincode,
-  ]
-    .filter(
-      (value) =>
-        typeof value === "string" || typeof value === "number",
-    )
-    .map(String)
-    .filter((value) => value.trim().length > 0)
-    .join(", ") || "Address details unavailable";
+  return (
+    [
+      address.line1,
+      address.line2,
+      address.area,
+      address.city,
+      address.state,
+      address.pincode,
+    ]
+      .filter((value) => typeof value === "string" || typeof value === "number")
+      .map(String)
+      .filter((value) => value.trim().length > 0)
+      .join(", ") || "Address details unavailable"
+  );
 }
 
 function normalized(value: unknown): string {
   return text(value, "").toLowerCase().trim();
 }
 
+function paymentStatusKey(value: unknown): string {
+  const status = text(value, "PENDING").trim().toUpperCase();
+
+  if (status === "REFUNDED") return "REFUNDED";
+  if (status === "PARTIALLY_REFUNDED") return "PARTIALLY_REFUNDED";
+
+  return status;
+}
+
+function SaveOrderButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button type="submit" className="pf-save-button" disabled={pending}>
+      {pending ? (
+        <>
+          <span className="pf-spinner" />
+          Saving...
+        </>
+      ) : (
+        "Save changes"
+      )}
+    </button>
+  );
+}
 export default function OrdersSection({
   rows,
   customerById,
@@ -169,21 +188,25 @@ export default function OrdersSection({
 }: OrdersSectionProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [paymentFilter, setPaymentFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("ALL");
+  const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ORDERS_PER_PAGE = 5;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, paymentFilter, dateFilter]);
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(
     () => new Set(),
   );
 
-  const pendingCount = rows.filter((row) =>
-    ["PENDING", "PAYMENT_PENDING"].includes(
-      text(row.status, "PENDING"),
-    ),
+  const pendingCount = rows.filter(
+    (row) => paymentStatusKey(row.payment_status) === "PENDING",
   ).length;
 
   const processingCount = rows.filter((row) =>
-    ["CONFIRMED", "PROCESSING", "PACKED"].includes(
-      text(row.status, ""),
-    ),
+    ["CONFIRMED", "PROCESSING", "PACKED"].includes(text(row.status, "")),
   ).length;
 
   const deliveredCount = rows.filter(
@@ -194,11 +217,15 @@ export default function OrdersSection({
     const query = search.toLowerCase().trim();
     const now = new Date();
 
-    return rows.filter((row) => {
+    const sortedRows = [...rows].sort((a, b) => {
+      const dateA = new Date(a.updated_at || a.created_at || 0).getTime();
+      const dateB = new Date(b.updated_at || b.created_at || 0).getTime();
+      return dateB - dateA;
+    });
+
+    return sortedRows.filter((row) => {
       const id = String(row.id ?? "");
-      const customer = customerById.get(
-        String(row.customer_id ?? ""),
-      );
+      const customer = customerById.get(String(row.customer_id ?? ""));
       const items = itemsByOrder.get(id) ?? [];
 
       const searchable = [
@@ -215,16 +242,21 @@ export default function OrdersSection({
 
       if (
         statusFilter !== "ALL" &&
-        text(row.status, "") !== statusFilter
+        text(row.status, "").toUpperCase() !== statusFilter
+      ) {
+        return false;
+      }
+
+      if (
+        paymentFilter !== "ALL" &&
+        paymentStatusKey(row.payment_status) !== paymentFilter
       ) {
         return false;
       }
 
       if (dateFilter !== "ALL") {
         const created = new Date(
-          typeof row.created_at === "string"
-            ? row.created_at
-            : "",
+          typeof row.created_at === "string" ? row.created_at : "",
         );
 
         if (Number.isNaN(created.getTime())) return false;
@@ -250,10 +282,22 @@ export default function OrdersSection({
     rows,
     search,
     statusFilter,
+    paymentFilter,
     dateFilter,
     customerById,
     itemsByOrder,
   ]);
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRows.length / ORDERS_PER_PAGE),
+  );
+
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedRows = filteredRows.slice(
+    (safeCurrentPage - 1) * ORDERS_PER_PAGE,
+    safeCurrentPage * ORDERS_PER_PAGE,
+  );
 
   function toggleOrder(id: string) {
     setExpandedOrders((previous) => {
@@ -288,12 +332,8 @@ export default function OrdersSection({
       `"${String(value ?? "").replaceAll('"', '""')}"`;
 
     const csvRows = filteredRows.map((row) => {
-      const customer = customerById.get(
-        String(row.customer_id ?? ""),
-      );
-      const address = addressById.get(
-        String(row.address_id ?? ""),
-      );
+      const customer = customerById.get(String(row.customer_id ?? ""));
+      const address = addressById.get(String(row.address_id ?? ""));
       const items = itemsByOrder.get(String(row.id ?? "")) ?? [];
 
       return [
@@ -321,10 +361,7 @@ export default function OrdersSection({
         .join(",");
     });
 
-    const csv = [
-      headers.map(escapeCsv).join(","),
-      ...csvRows,
-    ].join("\r\n");
+    const csv = [headers.map(escapeCsv).join(","), ...csvRows].join("\r\n");
 
     const blob = new Blob(["\uFEFF", csv], {
       type: "text/csv;charset=utf-8;",
@@ -341,8 +378,6 @@ export default function OrdersSection({
   return (
     <section className="pf-orders">
       <header className="pf-orders-header">
-       
-
         <div className="pf-orders-stats">
           <div className="pf-stat">
             <span className="pf-stat-icon pf-icon-green">
@@ -408,18 +443,40 @@ export default function OrdersSection({
           </svg>
           <input
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setCurrentPage(1);;
+            }}
             placeholder="Search order ID, customer or phone"
             aria-label="Search orders"
           />
         </label>
 
         <select
+          value={paymentFilter}
+          onChange={(event) => {
+            setPaymentFilter(event.target.value);
+            setCurrentPage(1);;
+          }}
+          aria-label="Filter by payment status"
+        >
+          <option value="ALL">All payment statuses</option>
+          <option value="PENDING">Payment pending</option>
+          <option value="PAID">Payment paid</option>
+          <option value="FAILED">Payment failed</option>
+          <option value="REFUNDED">Refunded</option>
+          <option value="PARTIALLY_REFUNDED">Partially refunded</option>
+        </select>
+
+        <select
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
+          onChange={(event) => {
+            setStatusFilter(event.target.value);
+            setCurrentPage(1);;
+          }}
           aria-label="Filter by order status"
         >
-          <option value="ALL">All statuses</option>
+          <option value="ALL">All order statuses</option>
           {ORDER_STATUSES.map((status) => (
             <option key={status} value={status}>
               {status.replaceAll("_", " ")}
@@ -429,7 +486,10 @@ export default function OrdersSection({
 
         <select
           value={dateFilter}
-          onChange={(event) => setDateFilter(event.target.value)}
+          onChange={(event) => {
+            setDateFilter(event.target.value);
+            setCurrentPage(1);;
+          }}
           aria-label="Filter by date"
         >
           <option value="ALL">All dates</option>
@@ -450,14 +510,10 @@ export default function OrdersSection({
         </button>
       </div>
 
-      <div className="pf-results-count">
-        Showing {filteredRows.length} of {rows.length} orders
-      </div>
-
       {error ? (
         <div className="pf-orders-message pf-orders-error">
-          Orders could not be loaded. Confirm the database tables exist
-          and administrator permissions allow reading them.
+          Orders could not be loaded. Confirm the database tables exist and
+          administrator permissions allow reading them.
         </div>
       ) : filteredRows.length === 0 ? (
         <div className="pf-orders-message">
@@ -466,47 +522,42 @@ export default function OrdersSection({
         </div>
       ) : (
         <div className="pf-orders-list">
-          {filteredRows.map((row, index) => {
+          {paginatedRows.map((row, index) => {
             const id = String(row.id ?? index);
             const current = text(row.status, "PENDING");
-            const shippingStatus = text(
-              row.shipping_status,
-              "PENDING",
-            );
-
-            const customer = customerById.get(
-              String(row.customer_id ?? ""),
-            );
-
-            const address = addressById.get(
-              String(row.address_id ?? ""),
-            );
-
+            const shippingStatus = text(row.shipping_status, "PENDING");
+            const customer = customerById.get(String(row.customer_id ?? ""));
+            const address = addressById.get(String(row.address_id ?? ""));
             const items = itemsByOrder.get(id) ?? [];
             const expanded = expandedOrders.has(id);
-
             const activeAt =
               current === "PAYMENT_PENDING"
                 ? 0
                 : current === "OUT_FOR_DELIVERY"
                   ? 5
                   : FLOW.indexOf(current);
-
             const terminal = [
               "CANCELLED",
               "REFUND_PENDING",
               "REFUNDED",
             ].includes(current);
+            const rawPaymentStatus = paymentStatusKey(row.payment_status);
+            const paymentState =
+              {
+                PENDING: "pending",
+                PAID: "success",
+                FAILED: "failed",
+                REFUNDED: "refunded",
+                PARTIALLY_REFUNDED: "partially-refunded",
+              }[rawPaymentStatus] ?? "pending";
 
-            const paid = [
-              "PAID",
-              "CONFIRMED",
-              "PROCESSING",
-              "PACKED",
-              "SHIPPED",
-              "OUT_FOR_DELIVERY",
-              "DELIVERED",
-            ].includes(current);
+            const paymentLabel = {
+              pending: "PAYMENT PENDING",
+              success: "PAYMENT SUCCESS",
+              failed: "PAYMENT FAILED",
+              refunded: "PAYMENT REFUNDED",
+              "partially-refunded": "PARTIALLY REFUNDED",
+            }[paymentState];
 
             return (
               <article className="pf-order-card" key={id}>
@@ -515,37 +566,32 @@ export default function OrdersSection({
                     <h2>
                       # {text(row.order_number, id)}
                       <button
-                        type="button"
-                        className="pf-copy-button"
-                        aria-label="Copy order number"
-                        title="Copy order number"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(
-                            text(row.order_number, id),
-                          );
-                        }}
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <rect x="8" y="7" width="12" height="14" rx="2" />
-                          <path d="M16 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
-                        </svg>
-                      </button>
+  type="button"
+  className="pf-copy-button"
+  title="Copy order number"
+  onClick={async () => {
+    await navigator.clipboard.writeText(text(row.order_number, id));
+    setCopiedOrderId(id);
+    setTimeout(() => setCopiedOrderId(null), 1500);
+  }}
+>
+  {copiedOrderId === id ? "✓" : (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8" y="7" width="12" height="14" rx="2" />
+      <path d="M16 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+    </svg>
+  )}
+</button>
                     </h2>
                     <p>Placed on {dateText(row.created_at)}</p>
                   </div>
 
                   <div className="pf-order-top-right">
                     <span
-                      className={`pf-payment-badge ${
-                        paid
-                          ? "pf-payment-success"
-                          : "pf-payment-pending"
-                      }`}
+                      className={`pf-payment-badge pf-payment-${paymentState}`}
                     >
                       <span className="pf-payment-dot" />
-                      {`Payment ${statusText(
-                        row.payment_status ?? current,
-                      )}`}
+                      {paymentLabel}
                     </span>
 
                     <div className="pf-order-grand-total">
@@ -556,9 +602,7 @@ export default function OrdersSection({
                     <button
                       type="button"
                       className="pf-expand-button"
-                      aria-label={
-                        expanded ? "Collapse order" : "Expand order"
-                      }
+                      aria-label={expanded ? "Collapse order" : "Expand order"}
                       aria-expanded={expanded}
                       onClick={() => toggleOrder(id)}
                     >
@@ -612,9 +656,7 @@ export default function OrdersSection({
                         </h3>
                         <p>
                           Payment:{" "}
-                          <strong>
-                            {statusText(row.payment_status)}
-                          </strong>
+                          <strong>{statusText(row.payment_status)}</strong>
                         </p>
                         <p>Subtotal: {money(row.subtotal)}</p>
                         <p>Discount: {money(row.discount)}</p>
@@ -629,8 +671,7 @@ export default function OrdersSection({
                       <div className="pf-items-heading">
                         <h3>Items</h3>
                         <span>
-                          {items.length}{" "}
-                          {items.length === 1 ? "item" : "items"}
+                          {items.length} {items.length === 1 ? "item" : "items"}
                         </span>
                       </div>
 
@@ -711,10 +752,7 @@ export default function OrdersSection({
                       </p>
                     )}
 
-                    <form
-                      action={updateOrderStatus}
-                      className="pf-order-form"
-                    >
+                    <form action={updateOrderStatus} className="pf-order-form">
                       <input type="hidden" name="id" value={id} />
 
                       <label>
@@ -722,9 +760,7 @@ export default function OrdersSection({
                         <select name="status" defaultValue={current}>
                           {!ORDER_STATUSES.includes(
                             current as (typeof ORDER_STATUSES)[number],
-                          ) && (
-                            <option value={current}>{current}</option>
-                          )}
+                          ) && <option value={current}>{current}</option>}
                           {ORDER_STATUSES.map((status) => (
                             <option key={status} value={status}>
                               {status}
@@ -754,25 +790,19 @@ export default function OrdersSection({
                         </select>
                       </label>
 
-                      <button type="submit" className="pf-save-button">
-                        Save changes
-                      </button>
+                      <SaveOrderButton />
                     </form>
                   </div>
                 ) : (
                   <div className="pf-order-collapsed-summary">
                     <span>
-                      {items.length}{" "}
-                      {items.length === 1 ? "item" : "items"}
+                      {items.length} {items.length === 1 ? "item" : "items"}
                     </span>
                     <span>
                       {text(customer?.full_name, "Customer unavailable")}
                     </span>
                     <span>{statusText(row.shipping_status)}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleOrder(id)}
-                    >
+                    <button type="button" onClick={() => toggleOrder(id)}>
                       View details
                     </button>
                   </div>
@@ -781,6 +811,56 @@ export default function OrdersSection({
             );
           })}
         </div>
+      )}
+
+      {filteredRows.length > 0 && (
+        <nav className="pf-pagination" aria-label="Order pages">
+          <span className="pf-pagination-info">
+            Showing {(safeCurrentPage - 1) * ORDERS_PER_PAGE + 1}
+            {"–"}
+            {Math.min(safeCurrentPage * ORDERS_PER_PAGE, filteredRows.length)}
+            {" of "}
+            {filteredRows.length} orders
+          </span>
+
+          <div className="pf-pagination-controls">
+            <button
+              type="button"
+              className="pf-page-button"
+              disabled={safeCurrentPage === 1}
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            >
+              Previous
+            </button>
+
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={`pf-page-button ${
+                    safeCurrentPage === page ? "is-current" : ""
+                  }`}
+                  aria-current={safeCurrentPage === page ? "page" : undefined}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ),
+            )}
+
+            <button
+              type="button"
+              className="pf-page-button"
+              disabled={safeCurrentPage >= totalPages}
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+            >
+              Next
+            </button>
+          </div>
+        </nav>
       )}
     </section>
   );

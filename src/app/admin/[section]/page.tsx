@@ -60,7 +60,7 @@ const sections: Record<string, Section> = {
   title: "Orders",
   table: "orders",
   select:
-    "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at",
+    "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at,updated_at",
   note: "Payment and refund status is provider-controlled. This form updates operational and shipping status only.",
 },
 
