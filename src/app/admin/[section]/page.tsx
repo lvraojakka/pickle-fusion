@@ -78,7 +78,7 @@ const sections: Record<string, Section> = {
   inventory: {
     title: "Inventory",
     table: "product_variants",
-    select: "id,weight,sku,stock_quantity,price,product:products(name)",
+    select: "id,weight,sku,stock_quantity,price,updated_at,product:products(name)",
     note: "Every stock adjustment locks the variant row and records an inventory movement.",
   },
 
@@ -127,6 +127,23 @@ export default async function AdminSectionPage({
     .limit(100);
 
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  
+  if (section === "inventory") {
+  const { data: sortedInventory, error: inventoryError } =
+    await client
+      .from("product_variants")
+      .select(
+        "id,weight,sku,stock_quantity,price,updated_at,product:products(name)"
+      )
+      .order("updated_at", { ascending: false })
+      .limit(1000);
+
+  if (inventoryError) {
+    console.error("Inventory fetch error:", inventoryError);
+  } else {
+    rows.splice(0, rows.length, ...(sortedInventory ?? []));
+  }
+}
   if (section === "products" && productId) {
     rows.sort((a, b) => {
       if (String(a.id) === productId) return -1;

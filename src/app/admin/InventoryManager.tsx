@@ -1,6 +1,8 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Pagination from "./Pagination";
 
 export type InventoryRow = {
   id: unknown;
@@ -8,6 +10,7 @@ export type InventoryRow = {
   sku: unknown;
   stock_quantity: unknown;
   price: unknown;
+  updated_at?: string | null;
   product?: {
     name?: unknown;
     image_url?: unknown;
@@ -19,27 +22,43 @@ type Props = {
   saveAllInventoryStock: (formData: FormData) => void;
 };
 
-export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
+const ITEMS_PER_PAGE = 5;
+
+export function InventoryManager({
+  rows,
+  saveAllInventoryStock,
+}: Props) {
   const [search, setSearch] = useState("");
   const [productFilter, setProductFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [bulkStock, setBulkStock] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const [stockValues, setStockValues] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
+  const [stockValues, setStockValues] = useState<Record<string, string>>(
+    () => {
+      const initial: Record<string, string> = {};
 
-    for (const row of rows) {
-      initial[String(row.id)] =
-        row.stock_quantity === null || row.stock_quantity === undefined
-          ? ""
-          : String(row.stock_quantity);
+      for (const row of rows) {
+        initial[String(row.id)] =
+          row.stock_quantity === null ||
+          row.stock_quantity === undefined
+            ? ""
+            : String(row.stock_quantity);
+      }
+
+      return initial;
     }
+  );
 
-    return initial;
-  });
   function exportInventory() {
-    const headers = ["Product", "Variant", "Price", "Current Stock", "Status"];
+    const headers = [
+      "Product",
+      "Variant",
+      "Price",
+      "Current Stock",
+      "Status",
+    ];
 
     const csvRows = filteredRows.map((row) => {
       const productName = getProductName(row);
@@ -62,7 +81,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
             const escaped = String(value).replace(/"/g, '""');
             return `"${escaped}"`;
           })
-          .join(","),
+          .join(",")
       )
       .join("\n");
 
@@ -84,6 +103,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
 
     URL.revokeObjectURL(url);
   }
+
   const products = useMemo(() => {
     return Array.from(
       new Set(
@@ -91,10 +111,10 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
           .map((row) =>
             row.product && typeof row.product === "object"
               ? String(row.product.name ?? "")
-              : "",
+              : ""
           )
-          .filter(Boolean),
-      ),
+          .filter(Boolean)
+      )
     ).sort();
   }, [rows]);
 
@@ -165,14 +185,37 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
       (statusFilter === "in" && status.label === "In stock") ||
       (statusFilter === "low" && status.label === "Low stock") ||
       (statusFilter === "out" && status.label === "Out of stock") ||
-      (statusFilter === "untracked" && status.label === "Not tracked");
+      (statusFilter === "untracked" &&
+        status.label === "Not tracked");
 
     return matchesSearch && matchesProduct && matchesStatus;
   });
 
+  // Pagination
+  const totalPages = Math.ceil(
+    filteredRows.length / ITEMS_PER_PAGE
+  );
+
+  const safeCurrentPage = Math.min(
+    currentPage,
+    Math.max(totalPages, 1)
+  );
+
+  const paginatedRows = filteredRows.slice(
+    (safeCurrentPage - 1) * ITEMS_PER_PAGE,
+    safeCurrentPage * ITEMS_PER_PAGE
+  );
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, productFilter, statusFilter]);
+
   const trackedRows = rows.filter((row) => getStock(row) !== null);
 
-  const inStock = trackedRows.filter((row) => Number(getStock(row)) > 5).length;
+  const inStock = trackedRows.filter(
+    (row) => Number(getStock(row)) > 5
+  ).length;
 
   const lowStock = trackedRows.filter((row) => {
     const stock = Number(getStock(row));
@@ -180,7 +223,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
   }).length;
 
   const outOfStock = trackedRows.filter(
-    (row) => Number(getStock(row)) === 0,
+    (row) => Number(getStock(row)) === 0
   ).length;
 
   const allVisibleSelected =
@@ -229,7 +272,11 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
   }
 
   function applyBulkStock() {
-    if (!selected.size || bulkStock === "" || !/^\d+$/.test(bulkStock)) {
+    if (
+      !selected.size ||
+      bulkStock === "" ||
+      !/^\d+$/.test(bulkStock)
+    ) {
       return;
     }
 
@@ -258,45 +305,6 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
 
   return (
     <section className="inventory-page">
-          {/* HEADER */}
-      <div className="inventory-page-header">
-        <div>
-          <span className="admin-kicker">
-            Store operations
-          </span>
-
-          <h1>Inventory</h1>
-
-          <p>
-            Manage stock for all product variants.
-            Update multiple variants at once.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="inventory-export-button"
-          onClick={exportInventory}
-        >
-          <span className="inventory-export-icon" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              width="19"
-              height="19"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 3v11" />
-              <path d="m8 10 4 4 4-4" />
-              <path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
-            </svg>
-          </span>
-          Export Inventory
-        </button>
-      </div>
-        
 
       {/* SUMMARY */}
       <div className="inventory-summary">
@@ -341,15 +349,18 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
         </div>
       </div>
 
-      {/* TABLE */}
-      <form action={saveAllInventoryStock} className="inventory-table-card">
+      {/* INVENTORY TABLE */}
+      <form
+        action={saveAllInventoryStock}
+        className="inventory-table-card"
+      >
         {/* TOOLBAR */}
         <div className="inventory-toolbar">
           <div className="inventory-toolbar-title">
             <h2>All Variants</h2>
 
             <span className="inventory-count-badge">
-              {rows.length} variants
+              {filteredRows.length} variants
             </span>
           </div>
 
@@ -361,13 +372,17 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                 type="search"
                 placeholder="Search products..."
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
               />
             </div>
 
             <select
               value={productFilter}
-              onChange={(event) => setProductFilter(event.target.value)}
+              onChange={(event) =>
+                setProductFilter(event.target.value)
+              }
             >
               <option value="all">All products</option>
 
@@ -380,23 +395,49 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
 
             <select
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(event) =>
+                setStatusFilter(event.target.value)
+              }
             >
               <option value="all">All status</option>
-
               <option value="in">In stock</option>
-
               <option value="low">Low stock</option>
-
               <option value="out">Out of stock</option>
-
               <option value="untracked">Not tracked</option>
             </select>
+            <button
+          type="button"
+          className="inventory-export-button"
+          onClick={exportInventory}
+        >
+          <span
+            className="inventory-export-icon"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3v11" />
+              <path d="m8 10 4 4 4-4" />
+              <path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </span>
+          Export Inventory
+        </button>
           </div>
         </div>
 
         {rows.length === 0 ? (
-          <div className="admin-empty">No inventory records found.</div>
+          <div className="admin-empty">
+            No inventory records found.
+          </div>
         ) : (
           <>
             {/* TABLE HEADER */}
@@ -419,21 +460,24 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
               <div />
             </div>
 
-            {/* ROWS */}
+            {/* TABLE ROWS */}
             <div className="inventory-table-body">
               {filteredRows.length === 0 ? (
                 <div className="inventory-no-results">
                   No variants match your filters.
                 </div>
               ) : (
-                filteredRows.map((row) => {
+                paginatedRows.map((row) => {
                   const id = String(row.id);
                   const productName = getProductName(row);
                   const stock = getStock(row);
                   const status = getStatus(stock);
 
                   return (
-                    <div className="inventory-table-row" key={id}>
+                    <div
+                      className="inventory-table-row"
+                      key={id}
+                    >
                       {/* CHECKBOX */}
                       <div>
                         <input
@@ -441,7 +485,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                           checked={selected.has(id)}
                           onChange={() => toggleRow(id)}
                           aria-label={`Select ${productName} ${String(
-                            row.weight,
+                            row.weight
                           )}`}
                         />
                       </div>
@@ -461,7 +505,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                         ₹{String(row.price ?? "0")}
                       </div>
 
-                      {/* CURRENT */}
+                      {/* CURRENT STOCK */}
                       <div
                         className={`inventory-current-cell ${
                           stock === 0
@@ -486,7 +530,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                             updateStock(id, event.target.value)
                           }
                           aria-label={`New stock for ${productName} ${String(
-                            row.weight,
+                            row.weight
                           )}`}
                         />
                       </div>
@@ -501,7 +545,7 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                         </span>
                       </div>
 
-                      {/* DELETE / EMPTY */}
+                      {/* ROW ACTION */}
                       <div className="inventory-row-action">
                         <button
                           type="button"
@@ -514,7 +558,11 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                       </div>
 
                       {/* HIDDEN ID */}
-                      <input type="hidden" name="variant_id" value={id} />
+                      <input
+                        type="hidden"
+                        name="variant_id"
+                        value={id}
+                      />
                     </div>
                   );
                 })
@@ -528,13 +576,17 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
           <label className="inventory-select-all">
             <input
               type="checkbox"
-              checked={allVisibleSelected && filteredRows.length > 0}
+              checked={
+                allVisibleSelected && filteredRows.length > 0
+              }
               onChange={toggleAllVisible}
             />
 
             <strong>
               Select all
-              {selectedCount > 0 ? ` (${selectedCount})` : ` (${rows.length})`}
+              {selectedCount > 0
+                ? ` (${selectedCount})`
+                : ` (${rows.length})`}
             </strong>
           </label>
 
@@ -557,7 +609,9 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
               placeholder="0"
               className="inventory-bulk-input"
               value={bulkStock}
-              onChange={(event) => setBulkStock(event.target.value)}
+              onChange={(event) =>
+                setBulkStock(event.target.value)
+              }
               disabled={!selectedCount}
             />
 
@@ -587,12 +641,29 @@ export function InventoryManager({ rows, saveAllInventoryStock }: Props) {
                 : `${rows.length} variants ready to update`}
             </span>
 
-            <button type="submit" className="inventory-save-all">
+            <button
+              type="submit"
+              className="inventory-save-all"
+            >
               ✓ &nbsp; Save all changes
             </button>
           </div>
         </div>
       </form>
+
+       {/* PAGINATION */}
+            {filteredRows.length > 0 && (
+              <div className="inventory-pagination">
+                <Pagination
+                  currentPage={safeCurrentPage}
+                  totalPages={totalPages}
+                  totalItems={filteredRows.length}
+                  itemsPerPage={ITEMS_PER_PAGE}
+                  itemLabel="variants"
+                  onPageChange={setCurrentPage}
+                />
+              </div>
+            )}
     </section>
   );
 }

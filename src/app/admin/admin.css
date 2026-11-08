@@ -168,9 +168,6 @@ body:has(.admin-login) > .footer {
   color: #294832;
   margin-top: 12px;
 }
-.admin-panel {
-  overflow: auto;
-}
 .admin-panel h2 {
   font:
     600 17px Georgia,
@@ -268,28 +265,6 @@ body:has(.admin-login) > .footer {
   }
 }
 
-.admin-delete-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: fit-content !important;
-  flex: 0 0 auto;
-  min-width: 0 !important;
-  max-width: max-content !important;
-  height: 38px;
-  padding: 0 16px;
-  margin: 0 10px;
-  border: 1px solid #c98f84;
-  border-radius: 4px;
-  background: #f35a30;
-  color: #f3eded;
-  font-size: 12px;
-  font-weight: 700;
-  font-family: Arial, sans-serif;
-  line-height: 1;
-  cursor: pointer;
-  box-sizing: border-box;
-}
 
 .admin-delete-button:hover {
   background: #e62b02;
@@ -469,12 +444,6 @@ body:has(.admin-login) > .footer {
   font-size: 13px;
   font-weight: 700;
   padding: 5px 0;
-}
-.admin-inline {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  align-items: end;
-  padding: 13px 0;
-  border-top: 1px solid #eeece5;
 }
 .admin-inline > strong {
   font-size: 12px;
@@ -974,7 +943,15 @@ body:has(.admin-login) > .footer {
 .inventory-apply:hover {
   background: #0f2d20;
 }
+.inventory-save-all,
+.inventory-apply {
+  transition: transform 0.12s ease;
+}
 
+.inventory-save-all:active,
+.inventory-apply:active {
+  transform: scale(0.96);
+}
 /* TABLET */
 
 @media (max-width: 1100px) {
@@ -1070,10 +1047,13 @@ body:has(.admin-login) > .footer {
 }
 
 .inventory-export-button:hover {
-  background: #f8f7f2;
-  border-color: #c9c5b9;
+  background: #08643d;
+  border-color: #08643d;
+  color: #ffffff;
 }
-
+.inventory-export-button:active {
+  transform: scale(0.96);
+}
 .inventory-export-icon {
   font-size: 19px;
   line-height: 1;
@@ -3008,18 +2988,7 @@ body:has(.admin-login) > .footer {
   color: #173d30;
 }
 
-.admin-categories-header {
-  margin-bottom: 28px;
-}
 
-.admin-eyebrow {
-  display: block;
-  margin-bottom: 8px;
-  color: #96712e;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.6px;
-}
 
 .admin-categories-header h2 {
   margin: 0;
@@ -3123,7 +3092,13 @@ body:has(.admin-login) > .footer {
 .admin-category-save:hover {
   background: #0b4631;
 }
+.admin-category-save {
+  transition: transform 0.12s ease;
+}
 
+.admin-category-save:active {
+  transform: scale(0.96);
+}
 .admin-category-save span {
   margin-right: 8px;
   font-size: 19px;
@@ -3211,11 +3186,6 @@ body:has(.admin-login) > .footer {
   font-weight: 650;
 }
 
-.admin-category-row-form {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 
 .admin-category-update,
 .admin-category-delete {
@@ -3255,26 +3225,19 @@ body:has(.admin-login) > .footer {
   background: #e94b43;
   color: #fff;
 }
+.admin-category-delete {
+  transition: transform 0.12s ease;
+}
 
+.admin-category-delete:active {
+  transform: scale(0.96);
+}
 .admin-category-empty {
   padding: 30px !important;
   text-align: center;
   color: #8a958e !important;
 }
 
-.admin-category-notice {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 24px;
-  padding: 14px 16px;
-  border: 1px solid #f0dfa7;
-  border-radius: 8px;
-  background: #fffbeb;
-  color: #89611b;
-  font-size: 13px;
-  line-height: 1.5;
-}
 
 .admin-category-notice span {
   font-size: 18px;
@@ -3472,7 +3435,13 @@ body:has(.admin-login) > .footer {
 .admin-category-save-changes:hover {
   background: #0b4631;
 }
+.admin-category-save-changes {
+  transition: transform 0.12s ease;
+}
 
+.admin-category-save-changes:active {
+  transform: scale(0.96);
+}
 .admin-category-cancel {
   display: inline-flex;
   align-items: center;
@@ -4203,7 +4172,15 @@ body:has(.admin-login) > .footer {
 .pf-save-button:hover {
   background: #08462d;
 }
+.pf-export-button,
+.pf-save-button {
+  transition: transform 0.12s ease;
+}
 
+.pf-export-button:active,
+.pf-save-button:active {
+  transform: scale(0.96);
+}
 .pf-export-button svg {
   width: 19px;
   height: 19px;
@@ -5844,16 +5821,6 @@ summary {
   .inventory-page-header h1 {
     font-size: 27px;
   }
-
-  .admin-card,
-  .admin-panel {
-    padding: 15px;
-  }
-
-  .admin-inline {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   /* Inventory */
 
   .inventory-page-header {
@@ -6291,9 +6258,6 @@ summary {
     padding: 12px;
   }
 
-  .admin-inline {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .admin-login-card {
     padding: 24px 18px;
@@ -6590,9 +6554,6 @@ summary {
    ADMIN SETTINGS
 ========================================= */
 
-.admin-settings-info {
-  background: #f5f9f1;
-}
 
 .admin-settings-info .admin-category-card-header {
   padding: 18px 20px;
