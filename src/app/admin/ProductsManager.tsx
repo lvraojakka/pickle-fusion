@@ -3,6 +3,7 @@ import Image from "next/image";
 import React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import Pagination from "./Pagination";
 export type CategoryRow = {
   id: string | number;
   name: string;
@@ -1011,53 +1012,14 @@ export default function ProductsManager({
         )}
       </section>
       {filteredRows.length > 0 && (
-        <nav className="pf-pagination" aria-label="Product pages">
-          <span className="pf-pagination-info">
-            Showing {(safeCurrentPage - 1) * PRODUCTS_PER_PAGE + 1}
-            {"–"}
-            {Math.min(safeCurrentPage * PRODUCTS_PER_PAGE, filteredRows.length)}
-            {" of "}
-            {filteredRows.length} products
-          </span>
-
-          <div className="pf-pagination-controls">
-            <button
-              type="button"
-              className="pf-page-button"
-              disabled={safeCurrentPage === 1}
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            >
-              Previous
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (page) => (
-                <button
-                  key={page}
-                  type="button"
-                  className={`pf-page-button ${
-                    safeCurrentPage === page ? "is-current" : ""
-                  }`}
-                  aria-current={safeCurrentPage === page ? "page" : undefined}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </button>
-              ),
-            )}
-
-            <button
-              type="button"
-              className="pf-page-button"
-              disabled={safeCurrentPage >= totalPages}
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-            >
-              Next
-            </button>
-          </div>
-        </nav>
+        <Pagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          itemsPerPage={PRODUCTS_PER_PAGE}
+          itemLabel="products"
+          onPageChange={setCurrentPage}
+        />
       )}
     </div>
   );

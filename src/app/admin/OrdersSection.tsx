@@ -2,6 +2,7 @@
 
 import { useMemo, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
+import Pagination from "./Pagination";
 type CustomerRow = {
   full_name?: string | null;
   phone?: string | null;
@@ -445,7 +446,7 @@ export default function OrdersSection({
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
-              setCurrentPage(1);;
+              setCurrentPage(1);
             }}
             placeholder="Search order ID, customer or phone"
             aria-label="Search orders"
@@ -456,7 +457,7 @@ export default function OrdersSection({
           value={paymentFilter}
           onChange={(event) => {
             setPaymentFilter(event.target.value);
-            setCurrentPage(1);;
+            setCurrentPage(1);
           }}
           aria-label="Filter by payment status"
         >
@@ -472,7 +473,7 @@ export default function OrdersSection({
           value={statusFilter}
           onChange={(event) => {
             setStatusFilter(event.target.value);
-            setCurrentPage(1);;
+            setCurrentPage(1);
           }}
           aria-label="Filter by order status"
         >
@@ -488,7 +489,7 @@ export default function OrdersSection({
           value={dateFilter}
           onChange={(event) => {
             setDateFilter(event.target.value);
-            setCurrentPage(1);;
+            setCurrentPage(1);
           }}
           aria-label="Filter by date"
         >
@@ -566,22 +567,26 @@ export default function OrdersSection({
                     <h2>
                       # {text(row.order_number, id)}
                       <button
-  type="button"
-  className="pf-copy-button"
-  title="Copy order number"
-  onClick={async () => {
-    await navigator.clipboard.writeText(text(row.order_number, id));
-    setCopiedOrderId(id);
-    setTimeout(() => setCopiedOrderId(null), 1500);
-  }}
->
-  {copiedOrderId === id ? "✓" : (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="8" y="7" width="12" height="14" rx="2" />
-      <path d="M16 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
-    </svg>
-  )}
-</button>
+                        type="button"
+                        className="pf-copy-button"
+                        title="Copy order number"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(
+                            text(row.order_number, id),
+                          );
+                          setCopiedOrderId(id);
+                          setTimeout(() => setCopiedOrderId(null), 1500);
+                        }}
+                      >
+                        {copiedOrderId === id ? (
+                          "✓"
+                        ) : (
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="8" y="7" width="12" height="14" rx="2" />
+                            <path d="M16 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+                          </svg>
+                        )}
+                      </button>
                     </h2>
                     <p>Placed on {dateText(row.created_at)}</p>
                   </div>
@@ -814,53 +819,14 @@ export default function OrdersSection({
       )}
 
       {filteredRows.length > 0 && (
-        <nav className="pf-pagination" aria-label="Order pages">
-          <span className="pf-pagination-info">
-            Showing {(safeCurrentPage - 1) * ORDERS_PER_PAGE + 1}
-            {"–"}
-            {Math.min(safeCurrentPage * ORDERS_PER_PAGE, filteredRows.length)}
-            {" of "}
-            {filteredRows.length} orders
-          </span>
-
-          <div className="pf-pagination-controls">
-            <button
-              type="button"
-              className="pf-page-button"
-              disabled={safeCurrentPage === 1}
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            >
-              Previous
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (page) => (
-                <button
-                  key={page}
-                  type="button"
-                  className={`pf-page-button ${
-                    safeCurrentPage === page ? "is-current" : ""
-                  }`}
-                  aria-current={safeCurrentPage === page ? "page" : undefined}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </button>
-              ),
-            )}
-
-            <button
-              type="button"
-              className="pf-page-button"
-              disabled={safeCurrentPage >= totalPages}
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-            >
-              Next
-            </button>
-          </div>
-        </nav>
+        <Pagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          itemsPerPage={ORDERS_PER_PAGE}
+          itemLabel="orders"
+          onPageChange={setCurrentPage}
+        />
       )}
     </section>
   );

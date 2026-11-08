@@ -24,9 +24,13 @@ import {
 } from "@/app/admin/actions";
 
 import { notFound } from "next/navigation";
+import AdminToast from "@/components/admin/admin-toast";
 import CustomersPage from "../CustomersPage";
 import OrdersSection from "../OrdersSection";
-
+import CategoriesSection from "@/app/admin/CategoriesSection";
+import SettingsSection from "@/app/admin/SettingsSection";
+import CouponsSection from "@/app/admin/CouponsSection";
+import React from "react";
 type Section = {
   title: string;
   table: string;
@@ -48,28 +52,28 @@ const sections: Record<string, Section> = {
     select: "id,product_id,weight,price,sku,stock_quantity,is_active",
     note: "Variant pricing and stock quantities are managed per product size.",
   },
-  
+
   categories: {
     title: "Categories",
     table: "categories",
-    select: "id,name,slug,created_at",
+    select: "id,name,slug,created_at, updated_at",
     note: "Category changes use the authenticated administrator session and database RLS.",
   },
 
- orders: {
-  title: "Orders",
-  table: "orders",
-  select:
-    "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at,updated_at",
-  note: "Payment and refund status is provider-controlled. This form updates operational and shipping status only.",
-},
+  orders: {
+    title: "Orders",
+    table: "orders",
+    select:
+      "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at,updated_at",
+    note: "Payment and refund status is provider-controlled. This form updates operational and shipping status only.",
+  },
 
-customers: {
-  title: "Customers",
-  table: "customers",
-  select: "id,full_name,phone,email,created_at",
-  note: "Customer personal data is visible only after administrator RLS rules are configured.",
-},
+  customers: {
+    title: "Customers",
+    table: "customers",
+    select: "id,full_name,phone,email,created_at",
+    note: "Customer personal data is visible only after administrator RLS rules are configured.",
+  },
 
   inventory: {
     title: "Inventory",
@@ -81,29 +85,18 @@ customers: {
   coupons: {
     title: "Coupons",
     table: "coupons",
-    select: "id,code,discount_type,discount_value,active,expires_at",
+    select: "id,code,discount_type,discount_value,active,expires_at,created_at,updated_at",
     note: "Coupon CRUD is available; checkout coupon redemption is not yet enabled.",
   },
 
   settings: {
     title: "Settings",
     table: "site_settings",
-    select: "key,value",
+    select: "key,value, updated_at",
     note: "Settings are stored as JSON values and are readable only to administrator sessions.",
   },
 };
 
-function dateTimeLocal(value: unknown) {
-  if (typeof value !== "string") return "";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
 
 export default async function AdminSectionPage({
   params,
@@ -135,31 +128,31 @@ export default async function AdminSectionPage({
 
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
   if (section === "products" && productId) {
-  rows.sort((a, b) => {
-    if (String(a.id) === productId) return -1;
-    if (String(b.id) === productId) return 1;
-    return 0;
-  });
-}
+    rows.sort((a, b) => {
+      if (String(a.id) === productId) return -1;
+      if (String(b.id) === productId) return 1;
+      return 0;
+    });
+  }
   const inventoryRows = rows as unknown as InventoryRow[];
   type CustomerOrderRow = {
-  id: string;
-  customer_id: string | null;
-  created_at: string;
-  total: number | string | null;
-};
+    id: string;
+    customer_id: string | null;
+    created_at: string;
+    total: number | string | null;
+  };
 
-const { data: customerOrderData, error: customerOrderError } =
-  section === "customers"
-    ? await client
-        .from("orders")
-        .select("id,customer_id,created_at,total")
-        .order("created_at", { ascending: false })
-        .limit(1000)
-    : { data: [] as CustomerOrderRow[], error: null };
+  const { data: customerOrderData, error: customerOrderError } =
+    section === "customers"
+      ? await client
+          .from("orders")
+          .select("id,customer_id,created_at,total")
+          .order("created_at", { ascending: false })
+          .limit(1000)
+      : { data: [] as CustomerOrderRow[], error: null };
 
-const orderRows: CustomerOrderRow[] =
-  (customerOrderData ?? []) as CustomerOrderRow[];
+  const orderRows: CustomerOrderRow[] = (customerOrderData ??
+    []) as CustomerOrderRow[];
   /*
    * Product categories
    */
@@ -282,36 +275,36 @@ const orderRows: CustomerOrderRow[] =
     (orderAddresses ?? []).map((address) => [address.id, address]),
   );
 
-const itemsByOrder = new Map<
-  string,
-  {
-    id: string | number;
-    order_id: string | number;
-    product_name: string;
-    weight: string;
-    quantity: number;
-    unit_price: number;
-    line_total: number;
-  }[]
->();
+  const itemsByOrder = new Map<
+    string,
+    {
+      id: string | number;
+      order_id: string | number;
+      product_name: string;
+      weight: string;
+      quantity: number;
+      unit_price: number;
+      line_total: number;
+    }[]
+  >();
 
-for (const item of orderItems ?? []) {
-  const orderId = String(item.order_id);
-  const existing = itemsByOrder.get(orderId) ?? [];
+  for (const item of orderItems ?? []) {
+    const orderId = String(item.order_id);
+    const existing = itemsByOrder.get(orderId) ?? [];
 
-  existing.push({
-    ...item,
-    id: item.id,
-    order_id: item.order_id,
-    product_name: String(item.product_name ?? ""),
-    weight: String(item.weight ?? ""),
-    quantity: Number(item.quantity ?? 0),
-    unit_price: Number(item.unit_price ?? 0),
-    line_total: Number(item.line_total ?? 0),
-  });
+    existing.push({
+      ...item,
+      id: item.id,
+      order_id: item.order_id,
+      product_name: String(item.product_name ?? ""),
+      weight: String(item.weight ?? ""),
+      quantity: Number(item.quantity ?? 0),
+      unit_price: Number(item.unit_price ?? 0),
+      line_total: Number(item.line_total ?? 0),
+    });
 
-  itemsByOrder.set(orderId, existing);
-}
+    itemsByOrder.set(orderId, existing);
+  }
 
   return (
     <AdminShell>
@@ -342,90 +335,49 @@ for (const item of orderItems ?? []) {
         )}
 
         {/* =====================================================
-            CATEGORIES
-        ====================================================== */}
+    CATEGORIES
+====================================================== */}
 
         {section === "categories" && (
-          <section className="admin-panel">
-            <h2>Add category</h2>
-
-            <form action={saveCategory} className="admin-form">
-              <label>
-                Name
-                <input name="name" required />
-              </label>
-
-              <label>
-                Slug
-                <input name="slug" placeholder="Generated from name if blank" />
-              </label>
-
-              <button className="admin-button">Save category</button>
-            </form>
-
-            <h2 style={{ marginTop: 24 }}>Existing categories</h2>
-
-            {rows.map((row) => (
-              <form
-                action={saveCategory}
-                className="admin-form admin-inline"
-                key={String(row.id)}
-              >
-                <input type="hidden" name="id" value={String(row.id)} />
-                <input type="hidden" name="delete_id" value={String(row.id)} />
-                <label>
-                  Name
-                  <input name="name" defaultValue={String(row.name)} />
-                </label>
-
-                <label>
-                  Slug
-                  <input name="slug" defaultValue={String(row.slug)} />
-                </label>
-
-                <div className="admin-actions">
-                  <button className="admin-button">Update</button>
-
-                  <button
-                    type="submit"
-                    formAction={deleteCategory}
-                    className="admin-delete-button"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </form>
-            ))}
-          </section>
+          <CategoriesSection
+            rows={rows.map((row) => ({
+              id: String(row.id),
+              name: String(row.name),
+              slug: String(row.slug),
+              created_at: String(row.created_at ?? ""),
+              updated_at: String(row.updated_at ?? row.created_at ?? ""),
+            }))}
+            saveCategory={saveCategory}
+            deleteCategory={deleteCategory}
+          />
         )}
-
         {/* =====================================================
             ORDERS
         ====================================================== */}
 
-{section === "orders" && (
-  <OrdersSection
-    rows={rows}
-    customerById={customerById}
-    addressById={addressById}
-    itemsByOrder={itemsByOrder}
-    error={error}
-    updateOrderStatus={updateOrderStatus}
-  />
-)}
+        {section === "orders" && (
+          <OrdersSection
+            rows={rows}
+            customerById={customerById}
+            addressById={addressById}
+            itemsByOrder={itemsByOrder}
+            error={error}
+            updateOrderStatus={updateOrderStatus}
+          />
+        )}
 
         {/* =====================================================
             CUSTOMERS
         ====================================================== */}
 
-{section === "customers" && (
-  <CustomersPage
-    rows={rows}
-    orders={orderRows}
-    error={Boolean(error || customerOrderError)}
-    deleteCustomer={deleteCustomer}
-  />
-)}
+        {section === "customers" && (
+          <CustomersPage
+            rows={rows}
+            orders={orderRows}
+            error={Boolean(error || customerOrderError)}
+            deleteCustomer={deleteCustomer}
+          />
+        )}
 
         {/* =====================================================
             INVENTORY
@@ -440,199 +392,43 @@ for (const item of orderItems ?? []) {
         {/* =====================================================
             COUPONS
         ====================================================== */}
-
-        {section === "coupons" && (
-          <section className="admin-panel">
-            <h2>Add coupon</h2>
-
-            <form action={saveCoupon} className="admin-form">
-              <label>
-                Code
-                <input name="code" required />
-              </label>
-
-              <label>
-                Discount type
-                <select name="discount_type">
-                  <option value="percent">Percent</option>
-
-                  <option value="fixed">Fixed amount (₹)</option>
-                </select>
-              </label>
-
-              <label>
-                Discount value
-                <input name="discount_value" type="number" min="1" required />
-              </label>
-
-              <label>
-                Expires at (optional)
-                <input name="expires_at" type="datetime-local" />
-              </label>
-
-              <label>
-                <span>
-                  <input type="checkbox" name="active" defaultChecked /> Active
-                </span>
-              </label>
-
-              <button className="admin-button">Create coupon</button>
-            </form>
-
-            <h2 style={{ marginTop: 24 }}>Existing coupons</h2>
-
-            {rows.map((row) => (
-              <form
-                action={saveCoupon}
-                className="admin-form admin-inline"
-                key={String(row.id)}
-              >
-                <input type="hidden" name="id" value={String(row.id)} />
-
-                <label>
-                  Code
-                  <input name="code" defaultValue={String(row.code)} />
-                </label>
-
-                <label>
-                  Type
-                  <select
-                    name="discount_type"
-                    defaultValue={String(row.discount_type)}
-                  >
-                    <option value="percent">Percent</option>
-
-                    <option value="fixed">Fixed amount</option>
-                  </select>
-                </label>
-
-                <label>
-                  Value
-                  <input
-                    name="discount_value"
-                    type="number"
-                    defaultValue={String(row.discount_value)}
-                  />
-                </label>
-
-                <label>
-                  Expires at
-                  <input
-                    name="expires_at"
-                    type="datetime-local"
-                    defaultValue={dateTimeLocal(row.expires_at)}
-                  />
-                </label>
-
-                <label>
-                  <span>
-                    <input
-                      type="checkbox"
-                      name="active"
-                      defaultChecked={Boolean(row.active)}
-                    />{" "}
-                    Active
-                  </span>
-                </label>
-
-                <div className="admin-actions">
-                  <button className="admin-button">Update</button>
-
-                  <button
-                    type="submit"
-                    formAction={deleteCoupon}
-                    name="delete_id"
-                    value={String(row.id)}
-                    className="admin-delete-button"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </form>
-            ))}
-          </section>
-        )}
+{section === "coupons" && (
+  <CouponsSection
+    rows={rows.map((row) => ({
+      id: String(row.id),
+      code: String(row.code ?? ""),
+      discount_type: String(row.discount_type ?? "percent"),
+      discount_value: String(row.discount_value ?? ""),
+      expires_at: row.expires_at
+        ? String(row.expires_at)
+        : null,
+      active: Boolean(row.active),
+      updated_at: String(row.updated_at ?? row.created_at ?? ""),
+    }))}
+    saveCoupon={saveCoupon}
+    deleteCoupon={deleteCoupon}
+  />
+)}
 
         {/* =====================================================
-            SETTINGS
-        ====================================================== */}
-
+    SETTINGS
+====================================================== */}
         {section === "settings" && (
-          <section className="admin-panel">
-            <h2>Save a site setting</h2>
-
-            <form action={saveSiteSetting} className="admin-form">
-              <label>
-                Key
-                <input name="key" placeholder="support_email" required />
-              </label>
-
-              <label>
-                Value
-                <input name="value" placeholder="Text or JSON" required />
-              </label>
-
-              <button className="admin-button">Save setting</button>
-            </form>
-
-            <h2 style={{ marginTop: 24 }}>Edit existing settings</h2>
-
-            {rows.map((row) => (
-              <form
-                action={saveSiteSetting}
-                className="admin-form admin-inline"
-                key={String(row.key)}
-              >
-                <label>
-                  Key
-                  <input name="key" defaultValue={String(row.key)} readOnly />
-                </label>
-
-                <label>
-                  Value
-                  <input
-                    name="value"
-                    defaultValue={
-                      typeof row.value === "string"
-                        ? row.value
-                        : JSON.stringify(row.value)
-                    }
-                    required
-                  />
-                </label>
-
-                <div className="admin-actions">
-                  <button className="admin-button">Update setting</button>
-
-                  <button
-                    type="submit"
-                    formAction={deleteSiteSetting}
-                    name="delete_key"
-                    value={String(row.key)}
-                    className="admin-delete-button"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </form>
-            ))}
-          </section>
+          <SettingsSection
+            rows={rows.map((row) => ({
+              key: String(row.key ?? ""),
+              value: row.value,
+              updated_at: String(row.updated_at ?? ""),
+            }))}
+            saveSiteSetting={saveSiteSetting}
+            deleteSiteSetting={deleteSiteSetting}
+          />
         )}
 
-        {/* =====================================================
-            NOTICE
-        ====================================================== */}
+        {/* CENTRAL ADMIN NOTIFICATION */}
+        <AdminToast message={notice} />
 
-        {notice && (
-          <p className="admin-note" role="status">
-            {notice}
-          </p>
-        )}
-
-        {/* =====================================================
-            SECTION NOTE
-        ====================================================== */}
-
+        {/* PERMANENT SECTION NOTE */}
         <p className="admin-note">{config.note}</p>
       </main>
     </AdminShell>

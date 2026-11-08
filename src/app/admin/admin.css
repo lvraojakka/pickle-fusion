@@ -12,7 +12,6 @@ body:has(.admin-login) > .footer {
 }
 /* Admin top bar */
 
-
 .admin-back-dashboard:hover {
   background: #14532d;
   color: #fff;
@@ -1545,6 +1544,10 @@ body:has(.admin-login) > .footer {
   color: #1c2922;
 }
 
+/* ==============================
+   PAGINATION
+============================== */
+
 .pf-pagination {
   display: flex;
   align-items: center;
@@ -1557,6 +1560,7 @@ body:has(.admin-login) > .footer {
 .pf-pagination-info {
   color: var(--pf-muted, #6b7280);
   font-size: 13px;
+  font-weight: 500;
 }
 
 .pf-pagination-controls {
@@ -1566,35 +1570,93 @@ body:has(.admin-login) > .footer {
   flex-wrap: wrap;
 }
 
-.pf-page-button {
+/* Normal buttons */
+.pf-pagination-controls .pf-page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 38px;
   min-height: 36px;
   padding: 7px 11px;
-  border: 1px solid var(--pf-border, #e5e7eb);
+
+  border: 1px solid #d5e3d7;
   border-radius: 8px;
-  background: var(--pf-card, #fff);
-  color: inherit;
+
+  background-color: #ffffff !important;
+  color: #245638 !important;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+
   cursor: pointer;
+  opacity: 1 !important;
+  box-shadow: none;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.pf-page-button.is-current {
-  background: #222;
-  color: #fff;
-  border-color: #222;
+/* Hover buttons */
+.pf-pagination-controls .pf-page-button:not(:disabled):not(.is-current):hover {
+  background-color: #e1f1e4 !important;
+  border-color: #08643d !important;
+  color: #064e32 !important;
+  opacity: 1 !important;
+  box-shadow: 0 2px 5px rgba(8, 100, 61, 0.10);
 }
 
-.pf-page-button:disabled {
-  opacity: 0.4;
+/* Active page */
+.pf-pagination-controls .pf-page-button.is-current,
+.pf-pagination-controls .pf-page-button.is-current:hover {
+  background-color: #08643d !important;
+  border-color: #08643d !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  box-shadow: 0 2px 5px rgba(8, 100, 61, 0.18);
+  cursor: default;
+}
+
+/* Disabled buttons */
+.pf-pagination-controls .pf-page-button:disabled {
+  background-color: #f3f6f3 !important;
+  border-color: #e1e8e2 !important;
+  color: #9aa79d !important;
+  opacity: 0.7 !important;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
+/* Keyboard focus */
+.pf-pagination-controls .pf-page-button:focus-visible {
+  outline: 3px solid rgba(57, 131, 77, 0.22);
+  outline-offset: 2px;
+}
+/* Press feel */
+.pf-pagination-controls .pf-page-button:not(:disabled) {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pf-pagination-controls .pf-page-button:not(:disabled):active {
+  transform: scale(0.94);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+}
+/* Mobile */
 @media (max-width: 600px) {
   .pf-pagination {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
+  }
+
+  .pf-pagination-controls {
+    gap: 6px;
   }
 }
-
 /* =========================================================
    PRODUCT PANEL
 ========================================================= */
@@ -1972,8 +2034,6 @@ body:has(.admin-login) > .footer {
     height: 190px;
   }
 }
-
-
 
 /* =========================================
    ADMIN PRODUCT MANAGER — BUTTONS
@@ -2939,6 +2999,525 @@ body:has(.admin-login) > .footer {
   color: #c2c9c6;
   stroke-width: 1.6;
 }
+/* =========================================
+   CATEGORIES ADMIN
+========================================= */
+
+.admin-categories {
+  width: 100%;
+  color: #173d30;
+}
+
+.admin-categories-header {
+  margin-bottom: 28px;
+}
+
+.admin-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #96712e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+.admin-categories-header h2 {
+  margin: 0;
+  color: #104c38;
+  font-family: Georgia, serif;
+  font-size: 32px;
+}
+
+.admin-categories-header p {
+  margin: 8px 0 0;
+  color: #718078;
+  font-size: 14px;
+}
+
+.admin-category-card {
+  padding: 26px;
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid #e7e9df;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(25, 55, 40, 0.04);
+}
+
+.admin-category-card-header {
+  margin-bottom: 22px;
+}
+
+.admin-category-card-header h3,
+.admin-existing-header h3 {
+  margin: 0;
+  color: #173d30;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.admin-category-card-header p {
+  margin: 6px 0 0;
+  color: #7a857e;
+  font-size: 13px;
+}
+
+.admin-category-add-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.admin-category-add-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #263b32;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-category-add-form label b {
+  color: #dc4141;
+}
+
+.admin-category-add-form input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dce2db;
+  border-radius: 8px;
+  background: #fff;
+  color: #243b30;
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.admin-category-add-form input:focus {
+  border-color: #176044;
+  box-shadow: 0 0 0 3px rgba(23, 96, 68, 0.1);
+}
+
+.admin-category-add-form input::placeholder {
+  color: #a0aaa3;
+}
+
+.admin-category-save {
+  grid-column: 1 / -1;
+  height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: #10583e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.admin-category-save:hover {
+  background: #0b4631;
+}
+
+.admin-category-save span {
+  margin-right: 8px;
+  font-size: 19px;
+  vertical-align: -1px;
+}
+
+/* Existing categories */
+
+.admin-existing-card {
+  padding-bottom: 22px;
+}
+
+.admin-existing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-category-count {
+  padding: 8px 15px;
+  border-radius: 30px;
+  background: #edf5eb;
+  color: #176044;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.admin-category-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-category-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-category-table th {
+  padding: 14px 16px;
+  background: #edf4e9;
+  color: #284638;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-category-table th:first-child {
+  border-radius: 8px 0 0 8px;
+  width: 65px;
+  text-align: center;
+}
+
+.admin-category-table th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.admin-category-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #edf0eb;
+  color: #263d32;
+  font-size: 14px;
+}
+
+.admin-category-index {
+  text-align: center;
+  color: #87938b !important;
+  font-weight: 650;
+}
+
+.admin-category-name {
+  font-weight: 750;
+}
+
+.admin-category-slug {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #eef3f0;
+  color: #355b4b;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-category-row-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-category-update,
+.admin-category-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 108px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.admin-category-update {
+  border: 1px solid #176b47;
+  color: #176b47;
+}
+
+.admin-category-update:hover {
+  background: #176b47;
+  color: #fff;
+}
+
+.admin-category-delete {
+  border: 1px solid #e94b43;
+  color: #e0443d;
+}
+
+.admin-category-delete:hover {
+  background: #e94b43;
+  color: #fff;
+}
+
+.admin-category-empty {
+  padding: 30px !important;
+  text-align: center;
+  color: #8a958e !important;
+}
+
+.admin-category-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px solid #f0dfa7;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #89611b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-category-notice span {
+  font-size: 18px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .admin-category-card {
+    padding: 18px;
+  }
+
+  .admin-categories-header h2 {
+    font-size: 27px;
+  }
+
+  .admin-category-add-form {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .admin-category-save {
+    grid-column: auto;
+  }
+
+  .admin-category-table {
+    min-width: 650px;
+  }
+
+  .admin-existing-header {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-category-card {
+    padding: 15px;
+  }
+
+  .admin-existing-header h3 {
+    font-size: 19px;
+  }
+
+  .admin-category-count {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   CATEGORY INLINE EDIT
+========================================= */
+
+.admin-category-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-category-row-actions form {
+  margin: 0;
+}
+
+.admin-category-update,
+.admin-category-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 105px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-category-update {
+  border: 1px solid #176b47;
+  color: #176b47;
+}
+
+.admin-category-update:hover {
+  background: #176b47;
+  color: #fff;
+}
+
+.admin-category-delete {
+  border: 1px solid #e94b43;
+  color: #e0443d;
+}
+
+.admin-category-delete:hover {
+  background: #e94b43;
+  color: #fff;
+}
+
+/* Hide editing row by default */
+
+.admin-category-edit-row {
+  display: none;
+}
+
+.admin-category-edit-row > td {
+  padding: 0 12px 14px !important;
+  border-bottom: 1px solid #dce9dc;
+}
+
+/* Toggle controls visibility */
+
+.admin-category-edit-toggle {
+  display: none;
+}
+
+.admin-category-edit-row:has(.admin-category-edit-toggle:checked) {
+  display: table-row;
+}
+
+.admin-category-edit-content {
+  display: none;
+  padding: 16px;
+  border: 1px solid #c9e1c9;
+  border-radius: 9px;
+  background: #f3f8f0;
+}
+
+.admin-category-edit-toggle:checked ~ .admin-category-edit-content {
+  display: block;
+}
+
+/* Edit form */
+
+.admin-category-inline-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.admin-category-inline-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #294638;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-category-inline-form label b {
+  color: #df4545;
+}
+
+.admin-category-inline-form input:not([type="hidden"]) {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d8e1d7;
+  border-radius: 7px;
+  background: #fff;
+  color: #244435;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+.admin-category-inline-form input:focus {
+  border-color: #176b47;
+  box-shadow: 0 0 0 3px rgba(23, 107, 71, 0.1);
+}
+
+/* Save and Cancel */
+
+.admin-category-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.admin-category-save-changes {
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid #10583e;
+  border-radius: 8px;
+  background: #10583e;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.admin-category-save-changes:hover {
+  background: #0b4631;
+}
+
+.admin-category-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid #cbd5d0;
+  border-radius: 8px;
+  background: #fff;
+  color: #52645a;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.admin-category-cancel:hover {
+  background: #edf2ee;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .admin-category-inline-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-category-edit-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-category-inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-category-edit-actions {
+    grid-column: auto;
+    flex-wrap: wrap;
+  }
+
+  .admin-category-row-actions {
+    flex-wrap: wrap;
+  }
+}
 
 /* ========================================
    PICKLE FUSION — CUSTOMERS
@@ -2955,8 +3534,6 @@ body:has(.admin-login) > .footer {
   min-width: 0;
   color: #202923;
 }
-
-
 
 .customers-heading h2 {
   margin: 0;
@@ -3456,7 +4033,6 @@ body:has(.admin-login) > .footer {
   margin-bottom: 22px;
 }
 
-
 .pf-orders-title h1 {
   margin: 0;
   color: #103c2a;
@@ -3637,7 +4213,6 @@ body:has(.admin-login) > .footer {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
 
 .pf-orders-list {
   display: flex;
@@ -4302,8 +4877,6 @@ body:has(.admin-login) > .footer {
   cursor: not-allowed;
 }
 
-
-
 /* Responsive */
 @media (max-width: 1100px) {
   .pf-orders-toolbar {
@@ -4334,7 +4907,7 @@ body:has(.admin-login) > .footer {
     justify-content: center;
     flex-wrap: wrap;
   }
-}/* Keep search, filters and export in one line */
+} /* Keep search, filters and export in one line */
 .pf-orders-toolbar {
   display: grid !important;
   grid-template-columns:
@@ -4385,12 +4958,12 @@ body:has(.admin-login) > .footer {
   }
 }
 @media (max-width: 1350px) {
-.pf-orders-header {
+  .pf-orders-header {
     align-items: flex-start;
     flex-direction: column;
   }
 
-.pf-orders-stats {
+  .pf-orders-stats {
     width: 100%;
   }
 }
@@ -4679,7 +5252,6 @@ summary {
   max-width: 100%;
   overscroll-behavior-x: contain;
 }
-
 
 .admin-table th,
 .admin-table td {
@@ -5278,7 +5850,6 @@ summary {
     padding: 15px;
   }
 
-
   .admin-inline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5537,7 +6108,6 @@ summary {
 
   /* Customers */
 
-
   .customers-heading h2 {
     font-size: 27px;
   }
@@ -5721,9 +6291,6 @@ summary {
     padding: 12px;
   }
 
-
-
-
   .admin-inline {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -5904,5 +6471,620 @@ summary {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================
+   CENTRAL ADMIN TOAST
+========================================= */
+
+.admin-toast {
+  position: fixed !important;
+  top: 24px !important;
+  right: 24px !important;
+  z-index: 99999 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+
+  min-width: 260px !important;
+  max-width: calc(100vw - 32px) !important;
+  padding: 16px 20px !important;
+
+  border: 1px solid #bbebca !important;
+  border-radius: 12px !important;
+
+  background: #f0fbf3 !important;
+  color: #166534 !important;
+
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12) !important;
+
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+
+  animation: adminToastIn 0.25s ease-out;
+}
+
+.admin-toast .admin-toast-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+
+  border-radius: 50% !important;
+  background: #15803d !important;
+  color: #ffffff !important;
+
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
+.admin-toast.error {
+  border-color: #fecaca !important;
+  background: #fff5f5 !important;
+  color: #b91c1c !important;
+}
+
+.admin-toast.error .admin-toast-icon {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.admin-toast {
+  overflow: hidden;
+  position: fixed;
+}
+
+.admin-toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: #15803d;
+  transform-origin: left;
+  animation: adminToastProgress 3.5s linear forwards;
+}
+
+.admin-toast.error .admin-toast-progress {
+  background: #dc2626;
+}
+
+@keyframes adminToastProgress {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes adminToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-toast {
+    top: 12px !important;
+    right: 12px !important;
+    left: 12px !important;
+    min-width: 0 !important;
+  }
+}
+
+/* =========================================
+   ADMIN SETTINGS
+========================================= */
+
+.admin-settings-info {
+  background: #f5f9f1;
+}
+
+.admin-settings-info .admin-category-card-header {
+  padding: 18px 20px;
+}
+
+.admin-settings-info p,
+.admin-existing-header p {
+  margin: 5px 0 0;
+  color: #68766c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-settings-table {
+  min-width: 850px;
+}
+
+.admin-settings-table th:nth-child(1) {
+  width: 55px;
+}
+
+.admin-settings-table th:nth-child(2) {
+  width: 190px;
+}
+
+.admin-settings-table th:nth-child(3) {
+  width: 245px;
+}
+
+.admin-settings-table th:nth-child(5) {
+  width: 100px;
+}
+
+.admin-settings-description {
+  color: #657168;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Settings inline edit */
+.admin-settings-table .admin-category-edit-row {
+  display: none;
+}
+
+.admin-settings-table
+  .admin-category-edit-row:has(.admin-category-edit-toggle:checked) {
+  display: table-row;
+}
+
+.admin-settings-table .admin-category-edit-row > td {
+  padding: 0 12px 14px !important;
+}
+
+.admin-settings-table .admin-category-edit-toggle {
+  display: none;
+}
+
+.admin-settings-table .admin-category-edit-content {
+  display: none;
+  padding: 16px;
+  border: 1px solid #c9e1c9;
+  border-radius: 9px;
+  background: #f3f8f0;
+}
+
+.admin-settings-table
+  .admin-category-edit-toggle:checked
+  ~ .admin-category-edit-content {
+  display: block;
+}
+
+.admin-settings-table .admin-category-inline-form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.admin-settings-table .admin-category-inline-form > label {
+  flex: 1;
+  min-width: 220px;
+}
+
+.admin-settings-table .admin-category-inline-form input {
+  width: 100%;
+}
+
+.admin-settings-value {
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .admin-settings-table {
+    min-width: 850px;
+  }
+}
+
+/* ==============================
+   COUPONS
+============================== */
+
+.admin-coupons {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Coupon cards */
+
+.admin-coupon-add-card,
+.admin-coupon-existing-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d5dfd7;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(20, 50, 30, 0.05);
+}
+
+/* Card header */
+
+.admin-coupon-add-card > .admin-category-card-header,
+.admin-coupon-existing-card > .admin-existing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 14px 22px;
+  background: #e5f2e2;
+  border-bottom: 1px solid #dce9da;
+}
+
+.admin-coupon-add-card .admin-category-card-header h3 {
+  margin: 0;
+  color: #103c23;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Add coupon form */
+
+.admin-coupon-add-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 18px 22px;
+  align-items: end;
+  padding: 22px;
+}
+
+.admin-coupon-add-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #26352b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-coupon-add-form label b {
+  color: #dc2626;
+}
+
+.admin-coupon-add-form label small {
+  color: #78847b;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Inputs and select */
+
+.admin-coupon-add-form input:not([type="checkbox"]),
+.admin-coupon-add-form select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 45px;
+  padding: 0 12px;
+  border: 1px solid #d0d8d3;
+  border-radius: 8px;
+  background: #fff;
+  color: #25332a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
+  box-shadow: none;
+}
+
+.admin-coupon-add-form input::placeholder {
+  color: #87918b;
+}
+
+.admin-coupon-add-form input:focus,
+.admin-coupon-add-form select:focus {
+  border-color: #39834d;
+  box-shadow: 0 0 0 3px rgba(57, 131, 77, 0.1);
+}
+
+/* Active checkbox */
+
+.admin-coupon-add-form > .admin-coupon-active {
+  align-self: end;
+  justify-content: center;
+  padding-bottom: 10px;
+  white-space: nowrap;
+}
+
+.admin-coupon-active > span {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+}
+
+.admin-coupon-active input,
+.admin-coupon-status input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #176b35;
+}
+
+/* Create button */
+
+.admin-coupon-create-action {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+}
+
+.admin-coupon-create-action .admin-category-save {
+  min-width: 165px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 9px;
+  background: #064e32;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-coupon-create-action .admin-category-save:hover {
+  background: #043d27;
+}
+
+/* Coupon table */
+
+.admin-coupon-table {
+  min-width: 850px;
+}
+
+.admin-coupon-table th,
+.admin-coupon-table td {
+  vertical-align: middle;
+}
+
+/* Coupon status */
+
+.admin-coupon-status-badge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-coupon-status-badge.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.admin-coupon-status-badge.inactive {
+  background: #f1f2f3;
+  color: #59616a;
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+  .admin-coupon-add-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-coupon-add-form > .admin-coupon-active {
+    align-self: end;
+    padding-bottom: 0;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 560px) {
+  .admin-coupon-add-form {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .admin-coupon-add-card > .admin-category-card-header,
+  .admin-coupon-existing-card > .admin-existing-header {
+    padding: 14px 16px;
+  }
+
+  .admin-coupon-add-card .admin-category-card-header h3 {
+    font-size: 18px;
+  }
+
+  .admin-coupon-create-action {
+    grid-column: 1;
+  }
+
+  .admin-coupon-create-action .admin-category-save {
+    width: 100%;
+  }
+}
+/* =================================
+   COUPON INLINE EDIT - FIX
+================================= */
+
+.admin-coupon-inline-form {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+  background: #f1f8ef;
+  border: 1px solid #cce5ce;
+  border-radius: 9px;
+}
+
+.admin-coupon-inline-form > label {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 0;
+  color: #244532;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-coupon-inline-form > label b {
+  color: #dc2626;
+}
+
+.admin-coupon-inline-form input:not([type="checkbox"]),
+.admin-coupon-inline-form select {
+  display: block;
+  width: 100% !important;
+  min-width: 0;
+  height: 40px !important;
+  padding: 0 11px !important;
+  border: 1px solid #d3dfd4 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  color: #26352b !important;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 500;
+  box-shadow: none !important;
+  outline: none;
+}
+
+.admin-coupon-inline-form input:focus,
+.admin-coupon-inline-form select:focus {
+  border-color: #39834d !important;
+  box-shadow: 0 0 0 3px rgba(57, 131, 77, 0.09) !important;
+}
+
+/* Active checkbox */
+
+.admin-coupon-inline-form .admin-coupon-edit-active {
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-height: 40px;
+}
+
+.admin-coupon-inline-form .admin-coupon-edit-active > span {
+  display: inline-flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.admin-coupon-inline-form input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  position: static !important;
+  display: inline-block !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: #176b35;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Save and Cancel */
+
+.admin-coupon-inline-form .admin-category-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.admin-coupon-inline-form .admin-category-save-changes,
+.admin-coupon-inline-form .admin-category-cancel {
+  min-height: 39px;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-coupon-inline-form .admin-category-save-changes {
+  border: 1px solid #08643d;
+  background: #08643d;
+  color: #fff;
+}
+
+.admin-coupon-inline-form .admin-category-save-changes:hover {
+  background: #064e32;
+}
+
+.admin-coupon-inline-form .admin-category-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d3ded5;
+  background: #fff;
+  color: #34463a;
+}
+
+.admin-coupon-inline-form .admin-category-cancel:hover {
+  background: #f7faf7;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .admin-coupon-inline-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-coupon-inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-coupon-inline-form .admin-category-edit-actions {
+    flex-wrap: wrap;
+  }
+}
+/* Responsive */
+
+@media (max-width: 900px) {
+  .admin-coupon-add-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-coupon-add-form {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .admin-coupon-create-action {
+    grid-column: auto;
+  }
+
+  .admin-coupon-create-action .admin-category-save {
+    width: 100%;
+  }
+
+  .admin-coupon-add-form label {
+    width: 100%;
   }
 }
