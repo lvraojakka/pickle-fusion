@@ -111,7 +111,7 @@ export default function ProductsManager({
   saveProduct,
   deleteProduct,
 }: ProductsManagerProps) {
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageError, setImageError] = useState("");
   const createImageInputRef = useRef<HTMLInputElement>(null);
@@ -158,9 +158,50 @@ export default function ProductsManager({
   );
   return (
     <div className="pf-products-page">
-      <div className="pf-products-header">
-        <div className="pf-products-header-spacer" />
+      <div className="pf-products-toolbar">
+        <div className="pf-search-box">
+          <span>⌕</span>
 
+          <input
+            type="search"
+            placeholder="Search products..."
+            aria-label="Search products"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+            }}
+          />
+        </div>
+
+        <select
+          className="pf-filter"
+          value={categoryFilter}
+          onChange={(event) => {
+            setCategoryFilter(event.target.value);
+          }}
+        >
+          <option value="">All Categories</option>
+
+          {categoryRows.map((category) => (
+            <option key={String(category.id)} value={String(category.id)}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="pf-filter"
+          value={statusFilter}
+          onChange={(event) => {
+            setStatusFilter(event.target.value);
+          }}
+        >
+          <option value="">All Status</option>
+
+          <option value="active">Active</option>
+
+          <option value="inactive">Inactive</option>
+        </select>
         <details className="pf-add-product">
           <summary className="pf-add-product-button">
             <span>+</span>
@@ -529,52 +570,6 @@ export default function ProductsManager({
             </div>
           </div>
         </details>
-      </div>
-
-      <div className="pf-products-toolbar">
-        <div className="pf-search-box">
-          <span>⌕</span>
-
-          <input
-            type="search"
-            placeholder="Search products..."
-            aria-label="Search products"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-            }}
-          />
-        </div>
-
-        <select
-          className="pf-filter"
-          value={categoryFilter}
-          onChange={(event) => {
-            setCategoryFilter(event.target.value);
-          }}
-        >
-          <option value="">All Categories</option>
-
-          {categoryRows.map((category) => (
-            <option key={String(category.id)} value={String(category.id)}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className="pf-filter"
-          value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value);
-          }}
-        >
-          <option value="">All Status</option>
-
-          <option value="active">Active</option>
-
-          <option value="inactive">Inactive</option>
-        </select>
       </div>
 
       {/* =========================

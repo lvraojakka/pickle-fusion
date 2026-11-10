@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
-
+import { SubmitButton } from "@/components/admin/submit-button";
 type CategoryRow = {
   id: string;
   name: string;
@@ -69,7 +69,9 @@ export default function CategoriesSection({
             <input name="slug" placeholder="Generated from name if blank" />
           </label>
 
-          <button className="admin-category-save">Save Category</button>
+          <SubmitButton action="create" className="admin-category-save">
+            Save Category
+          </SubmitButton>
         </form>
       </div>
 
@@ -131,12 +133,12 @@ export default function CategoriesSection({
                               name="id"
                               value={String(row.id)}
                             />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              action="delete"
                               className="admin-category-delete"
                             >
                               Delete
-                            </button>
+                            </SubmitButton>
                           </form>
                         </div>
                       </td>
@@ -178,12 +180,12 @@ export default function CategoriesSection({
                             </label>
 
                             <div className="admin-category-edit-actions">
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                action="update"
                                 className="admin-category-save-changes"
                               >
                                 ✓ Save changes
-                              </button>
+                              </SubmitButton>
 
                               <label
                                 htmlFor={editId}

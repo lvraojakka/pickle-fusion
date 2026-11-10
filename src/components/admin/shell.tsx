@@ -31,52 +31,48 @@ export async function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="admin-root">
       <aside className="admin-sidebar">
-     <Link href="/admin" className="admin-brand">
-  <Image
-    src={sidebarLogo}
-    alt="Pickle Fusion"
-    width={180}
-    height={60}
-    sizes="180px"
-    className="admin-brand-logo"
-  />
-</Link>
+        <Link href="/admin" className="admin-brand">
+          <Image
+            src={sidebarLogo}
+            alt="Pickle Fusion"
+            width={180}
+            height={60}
+            sizes="180px"
+            className="admin-brand-logo"
+          />
+        </Link>
 
-<nav aria-label="Admin navigation">
-  {links.map(([name, href]) => (
-    <Link key={href} href={href}>
-      {name}
-    </Link>
-  ))}
-</nav>
+        <nav aria-label="Admin navigation">
+          {links.map(([name, href]) => (
+            <Link key={href} href={href}>
+              {name}
+            </Link>
+          ))}
+        </nav>
 
-<div className="admin-sidebar-image">
-  <Image
-    src={sidebarImage}
-    alt=""
-    width={300}
-    height={300}
-    sizes="300px"
-    style={{
-      width: "100%",
-      height: "100%",
-      objectFit: "cover",
-      display: "block",
-    }}
-  />
-</div>
-
-        <form action={handleSignOut}>
+        <div className="admin-sidebar-image">
+          <Image
+            src={sidebarImage}
+            alt=""
+            width={300}
+            height={300}
+            sizes="300px"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        </div>
+        <form action={handleSignOut} className="admin-sidebar-actions">
           <button type="submit" className="admin-signout">
             Sign out
           </button>
         </form>
       </aside>
 
-           <div className="admin-main">
-
-        {children}
-      </div>
+      <div className="admin-main">{children}</div>
     </div>
   );
 }

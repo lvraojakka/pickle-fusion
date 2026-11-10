@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Pagination from "./Pagination";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 export type InventoryRow = {
   id: unknown;
@@ -545,24 +546,7 @@ export function InventoryManager({
                         </span>
                       </div>
 
-                      {/* ROW ACTION */}
-                      <div className="inventory-row-action">
-                        <button
-                          type="button"
-                          className="inventory-trash"
-                          title="Remove variant"
-                          disabled
-                        >
-                          ♧
-                        </button>
-                      </div>
-
-                      {/* HIDDEN ID */}
-                      <input
-                        type="hidden"
-                        name="variant_id"
-                        value={id}
-                      />
+                     
                     </div>
                   );
                 })
@@ -641,12 +625,12 @@ export function InventoryManager({
                 : `${rows.length} variants ready to update`}
             </span>
 
-            <button
-              type="submit"
+            <SubmitButton
+              action="update"
               className="inventory-save-all"
             >
               ✓ &nbsp; Save all changes
-            </button>
+            </SubmitButton>
           </div>
         </div>
       </form>

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
-
+import { SubmitButton } from "@/components/admin/submit-button";
 type CouponRow = {
   id: string;
   code: string;
@@ -134,9 +134,9 @@ export default function CouponsSection({
           </label>
 
           <div className="admin-coupon-create-action">
-            <button type="submit" className="admin-category-save">
+            <SubmitButton action="create" className="admin-category-save">
               Create Coupon
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </div>
@@ -220,12 +220,12 @@ export default function CouponsSection({
                               value={String(row.id)}
                             />
 
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              action="delete"
                               className="admin-category-delete"
                             >
                               Delete
-                            </button>
+                            </SubmitButton>
                           </form>
                         </div>
                       </td>
@@ -300,12 +300,13 @@ export default function CouponsSection({
                             </label>
 
                             <div className="admin-category-edit-actions">
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                action="update"
                                 className="admin-category-save-changes"
                               >
                                 Save changes
-                              </button>
+                              </SubmitButton>
+                               
 
                               <label
                                 htmlFor={editId}

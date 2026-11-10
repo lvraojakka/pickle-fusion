@@ -7449,7 +7449,6 @@ html[data-theme="dark"] .account-nav button.account-nav-active:hover {
 
 .pf-header {
   min-height: 80px;
-  padding: 15px max(28px, calc((100% - 1180px) / 2));
   display: flex;
   align-items: center;
   justify-content: space-between;

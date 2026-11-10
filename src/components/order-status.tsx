@@ -60,7 +60,7 @@ export function OrderStatus({
     unknown
   > | null>(null);
   const [orderLoading, setOrderLoading] = useState(true);
-  const [orderError, setOrderError] = useState("");
+  const [, setOrderError] = useState("");
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     let active = true;

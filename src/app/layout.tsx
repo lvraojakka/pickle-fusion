@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import "./styles.css";
 import { StoreHeader, StoreFooter } from "@/components/store";
-
+import StoreChrome from "@/components/store-chrome";
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -76,11 +76,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{
+  var t=localStorage.getItem('admin-theme');
+  document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');
+}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className={cormorant.variable}>
-        <StoreHeader />
-        {children}
-        <StoreFooter />
+        <StoreChrome header={<StoreHeader />} footer={<StoreFooter />}>
+          {children}
+        </StoreChrome>
       </body>
     </html>
   );

@@ -1,8 +1,8 @@
-
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 type SettingRow = {
   key: string;
@@ -10,9 +10,7 @@ type SettingRow = {
   updated_at: string;
 };
 
-type SettingAction = (
-  formData: FormData
-) => void | Promise<void>;
+type SettingAction = (formData: FormData) => void | Promise<void>;
 
 type SettingsSectionProps = {
   rows: SettingRow[];
@@ -51,69 +49,52 @@ export default function SettingsSection({
 }: SettingsSectionProps) {
   const [currentPage, setCurrentPage] = useState(1);
 
-useEffect(() => {
-  setCurrentPage(1);
-}, [rows]);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [rows]);
 
-const sortedRows = [...rows].sort(
-  (a, b) =>
-    new Date(b.updated_at).getTime() -
-    new Date(a.updated_at).getTime()
-);
+  const sortedRows = [...rows].sort(
+    (a, b) =>
+      new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+  );
 
-const totalPages = Math.ceil(sortedRows.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(sortedRows.length / ITEMS_PER_PAGE);
 
-const safeCurrentPage = Math.min(
-  currentPage,
-  Math.max(totalPages, 1)
-);
+  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
 
-const paginatedRows = sortedRows.slice(
-  (safeCurrentPage - 1) * ITEMS_PER_PAGE,
-  safeCurrentPage * ITEMS_PER_PAGE
-);
+  const paginatedRows = sortedRows.slice(
+    (safeCurrentPage - 1) * ITEMS_PER_PAGE,
+    safeCurrentPage * ITEMS_PER_PAGE,
+  );
   return (
     <section className="admin-categories">
-
       {/* Add New Setting */}
       <div className="admin-category-card">
         <div className="admin-category-card-header">
           <div>
             <h3>Add New Setting</h3>
-            <p>
-              Add a new configuration key and its value.
-            </p>
+            <p>Add a new configuration key and its value.</p>
           </div>
         </div>
 
-        <form
-          action={saveSiteSetting}
-          className="admin-category-add-form"
-        >
+        <form action={saveSiteSetting} className="admin-category-add-form">
           <label>
-            <span>Key <b>*</b></span>
-            <input
-              name="key"
-              required
-              placeholder="e.g., support_email"
-            />
+            <span>
+              Key <b>*</b>
+            </span>
+            <input name="key" required placeholder="e.g., support_email" />
           </label>
 
           <label>
-            <span>Value <b>*</b></span>
-            <input
-              name="value"
-              required
-              placeholder="Enter setting value"
-            />
+            <span>
+              Value <b>*</b>
+            </span>
+            <input name="value" required placeholder="Enter setting value" />
           </label>
 
-          <button
-            type="submit"
-            className="admin-category-save"
-          >
-            Save Setting
-          </button>
+          <SubmitButton action="create" className="admin-category-save">
+            Create
+          </SubmitButton>
         </form>
       </div>
 
@@ -122,9 +103,7 @@ const paginatedRows = sortedRows.slice(
         <div className="admin-existing-header">
           <h3>Existing Settings</h3>
 
-          <span className="admin-category-count">
-            {rows.length} Settings
-          </span>
+          <span className="admin-category-count">{rows.length} Settings</span>
         </div>
 
         <div className="admin-category-table-wrap">
@@ -150,16 +129,11 @@ const paginatedRows = sortedRows.slice(
                     {/* Display Row */}
                     <tr>
                       <td className="admin-category-index">
-                        {(safeCurrentPage - 1) *
-                          ITEMS_PER_PAGE +
-                          index +
-                          1}
+                        {(safeCurrentPage - 1) * ITEMS_PER_PAGE + index + 1}
                       </td>
 
                       <td>
-                        <span className="admin-category-slug">
-                          {key}
-                        </span>
+                        <span className="admin-category-slug">{key}</span>
                       </td>
 
                       <td className="admin-settings-description">
@@ -167,9 +141,7 @@ const paginatedRows = sortedRows.slice(
                           "Custom website configuration value."}
                       </td>
 
-                      <td className="admin-settings-value">
-                        {value || "—"}
-                      </td>
+                      <td className="admin-settings-value">{value || "—"}</td>
 
                       <td>
                         <div className="admin-category-row-actions">
@@ -182,14 +154,13 @@ const paginatedRows = sortedRows.slice(
                           </label>
 
                           <form action={deleteSiteSetting}>
-                            <button
-                              type="submit"
-                              name="key"
-                              value={key}
+                            <SubmitButton
+                              action="delete"
                               className="admin-category-delete"
                             >
                               Delete
-                            </button>
+                            </SubmitButton>
+                            <input type="hidden" name="key" value={key} />
                           </form>
                         </div>
                       </td>
@@ -210,11 +181,7 @@ const paginatedRows = sortedRows.slice(
                             action={saveSiteSetting}
                             className="admin-category-inline-form"
                           >
-                            <input
-                              type="hidden"
-                              name="key"
-                              value={key}
-                            />
+                            <input type="hidden" name="key" value={key} />
 
                             <label>
                               Value
@@ -226,12 +193,12 @@ const paginatedRows = sortedRows.slice(
                             </label>
 
                             <div className="admin-category-edit-actions">
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                action="update"
                                 className="admin-category-save-changes"
                               >
                                 ✓ Save changes
-                              </button>
+                              </SubmitButton>
 
                               <label
                                 htmlFor={editId}
@@ -250,10 +217,7 @@ const paginatedRows = sortedRows.slice(
 
               {rows.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="admin-category-empty"
-                  >
+                  <td colSpan={5} className="admin-category-empty">
                     No settings found. Add your first setting above.
                   </td>
                 </tr>

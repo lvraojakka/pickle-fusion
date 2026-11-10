@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useEffect, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Pagination from "./Pagination";
+import { SubmitButton } from "@/components/admin/submit-button";
 type CustomerRow = {
   full_name?: string | null;
   phone?: string | null;
@@ -163,22 +163,6 @@ function paymentStatusKey(value: unknown): string {
   return status;
 }
 
-function SaveOrderButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <button type="submit" className="pf-save-button" disabled={pending}>
-      {pending ? (
-        <>
-          <span className="pf-spinner" />
-          Saving...
-        </>
-      ) : (
-        "Save changes"
-      )}
-    </button>
-  );
-}
 export default function OrdersSection({
   rows,
   customerById,
@@ -794,8 +778,9 @@ export default function OrdersSection({
                           ))}
                         </select>
                       </label>
-
-                      <SaveOrderButton />
+                      <SubmitButton action="update" className="pf-save-button">
+                        Save changes
+                      </SubmitButton>
                     </form>
                   </div>
                 ) : (
