@@ -2559,6 +2559,198 @@ html[data-theme="dark"] .pf-add-product-button:active {
        SIDEBAR ILLUSTRATION AND SIGN-OUT
    ========================================================= */
 
+
+/* =========================================
+   ADMIN SIDEBAR - COMMON LAYOUT
+========================================= */
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   SIDEBAR LOGO
+========================================= */
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 130px;
+  flex-shrink: 0;
+
+  padding: 24px 16px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.admin-brand-logo {
+  display: block;
+
+  width: 180px;
+  max-width: 100%;
+  height: 65px;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: transparent;
+
+  /* Same large logo size in both themes */
+  transform: scale(1.5);
+  transform-origin: center center;
+}
+
+/* =========================================
+   LIGHT / DARK IMAGE SWITCHING
+========================================= */
+
+/* Light mode */
+.admin-light-image {
+  display: block;
+}
+
+.admin-dark-image {
+  display: none;
+}
+
+/* Dark mode */
+html[data-theme="dark"] .admin-light-image {
+  display: none !important;
+}
+
+html[data-theme="dark"] .admin-dark-image {
+  display: block !important;
+}
+
+/* Dark logo blending */
+html[data-theme="dark"] .admin-brand-logo.admin-dark-image {
+  mix-blend-mode: screen;
+}
+
+/* =========================================
+   SIDEBAR NAVIGATION
+========================================= */
+
+.admin-sidebar nav {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.admin-sidebar nav a {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   SIDEBAR FOOD IMAGE
+========================================= */
+
+.admin-sidebar-image {
+  position: relative;
+
+  display: block;
+  width: 100%;
+  height: clamp(280px, 36vh, 350px);
+
+  margin-top: auto;
+  flex: 0 0 auto;
+
+  overflow: hidden;
+  background: transparent;
+}
+
+.admin-sidebar-photo {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center bottom;
+
+  background: transparent;
+}
+
+/* =========================================
+   SIGN OUT
+========================================= */
+
+.admin-sidebar > :last-child {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+
+  .admin-brand {
+    min-height: 120px;
+    padding: 22px 12px;
+  }
+
+  .admin-brand-logo {
+    width: 170px;
+    height: 60px;
+    transform: scale(1.5);
+  }
+
+  .admin-sidebar-image {
+    height: clamp(260px, 34vh, 330px);
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+
+  .admin-sidebar {
+    min-height: 100vh;
+  }
+
+  .admin-brand {
+    min-height: 130px;
+    padding: 24px 12px;
+  }
+
+  .admin-brand-logo {
+    width: 180px;
+    height: 65px;
+
+    /* Identical logo size in light and dark */
+    transform: scale(1.5);
+  }
+
+  .admin-sidebar-image {
+    height: 350px;
+    max-height: 36vh;
+  }
+
+  .admin-sidebar-photo {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-brand-logo {
+    transition: none;
+  }
+}
+
 .admin-sidebar-image {
   position: absolute;
   left: 0;
@@ -5246,18 +5438,39 @@ html[data-theme="dark"] .pf-notification-button:hover {
 }
 
 .customers-export-button {
-  padding: 0 14px;
-  color: #155d37;
-  background: #f5faf6;
-  border: 1px solid #dce9df;
-  border-radius: 8px;
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #dcd9cf;
+  border-radius: 5px;
+  background: #fff;
+  color: #234b36;
   font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .customers-export-button:hover {
-  background: #e8f4e9;
+  background: #08643d;
+  border-color: #08643d;
+  color: #ffffff;
+}
+.customers-export-button:active {
+  transform: scale(0.96);
+}
+.customers-export-icon {
+  font-size: 19px;
+  line-height: 1;
+  font-weight: 400;
+}
+@media (max-width: 700px) {
+  .customers-export-button {
+    width: 100%;
+  }
 }
 
 .customer-date-time {
@@ -9629,15 +9842,16 @@ summary {
 }
 
 :root[data-theme="dark"] .customers-export-button {
-  color: #6ecf9b;
-  background-color: var(--dm-surface-2);
-  border-color: var(--dm-border);
+  border-color: var(--dm-border-strong);
+  background-color: var(--dm-surface);
+  color: var(--dm-text);
 }
 
 :root[data-theme="dark"] .customers-export-button:hover {
-  background-color: var(--dm-surface-3);
+  background-color: #08643d;
+  border-color: #29a36f;
+  color: #ffffff;
 }
-
 :root[data-theme="dark"] .customer-date-time {
   color: var(--dm-muted);
 }

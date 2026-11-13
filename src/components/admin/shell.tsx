@@ -14,11 +14,19 @@ const links = [
   ["Settings", "/admin/settings"],
 ];
 
+// Light mode images
 const sidebarImage =
   "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/admin-assets/pickle-sidebar.png";
+
 const sidebarLogo =
   "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/admin-assets/pickle-fusion-logo.png";
 
+// Dark mode images
+const sidebarDarkImage =
+  "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/admin-assets/pickle-fusion-sidebar-dark.png";
+
+const sidebarLogoDark =
+  "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/admin-assets/pickle-fusion-logo-dark.png";
 export async function AdminShell({ children }: { children: ReactNode }) {
   await requireAdmin();
 
@@ -32,13 +40,24 @@ export async function AdminShell({ children }: { children: ReactNode }) {
     <div className="admin-root">
       <aside className="admin-sidebar">
         <Link href="/admin" className="admin-brand">
+          {/* Light mode logo */}
           <Image
             src={sidebarLogo}
             alt="Pickle Fusion"
             width={180}
             height={60}
             sizes="180px"
-            className="admin-brand-logo"
+            className="admin-brand-logo admin-light-image"
+          />
+
+          {/* Dark mode logo */}
+          <Image
+            src={sidebarLogoDark}
+            alt="Pickle Fusion"
+            width={180}
+            height={60}
+            sizes="180px"
+            className="admin-brand-logo admin-dark-image"
           />
         </Link>
 
@@ -51,18 +70,24 @@ export async function AdminShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="admin-sidebar-image">
+          {/* Light mode sidebar image */}
           <Image
             src={sidebarImage}
             alt=""
             width={300}
             height={300}
             sizes="300px"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
+            className="admin-sidebar-photo admin-light-image"
+          />
+
+          {/* Dark mode sidebar image */}
+          <Image
+            src={sidebarDarkImage}
+            alt=""
+            width={300}
+            height={300}
+            sizes="300px"
+            className="admin-sidebar-photo admin-dark-image"
           />
         </div>
         <form action={handleSignOut} className="admin-sidebar-actions">

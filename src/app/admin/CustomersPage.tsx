@@ -254,14 +254,33 @@ export default function CustomersPage({
           <span className="customers-count">
             {filteredRows.length} customers
           </span>
-
-          <button
-            type="button"
-            className="customers-export-button"
-            onClick={exportCsv}
+                 <button
+          type="button"
+          className="customers-export-button"
+          onClick={exportCsv}
+        >
+          <span
+            className="customers-export-icon"
+            aria-hidden="true"
           >
-            ↓ Export
-          </button>
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3v11" />
+              <path d="m8 10 4 4 4-4" />
+              <path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </span>
+          Export Customers
+        </button>
+         
         </div>
 
         {error ? (
