@@ -960,6 +960,9 @@ export function Cart({ products }: { products: Product[] }) {
     <main className="wrap page">
       <p className="eyebrow">YOUR SELECTION</p>
       <h1>Your bag</h1>
+       <p className="cart-heading-description">
+          Good food brings people together. Here&apos;s what you&apos;ve added to your cart.
+        </p>
       {!validItems.length ? (
         <div className="empty">
           <p>
@@ -1021,12 +1024,34 @@ export function Cart({ products }: { products: Product[] }) {
                     <span>
                       {item.weight} · {money(v.price)}
                     </span>
-                    <button
-                      className="remove"
-                      onClick={() => update(items.filter((_, j) => j !== idx))}
-                    >
-                      Remove
-                    </button>
+                      <button
+                        type="button"
+                        className="remove"
+                        aria-label={`Remove ${p.name} from cart`}
+                        title={`Remove ${p.name}`}
+                        onClick={() =>
+                          update(items.filter((_, j) => j !== idx))
+                        }
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 6h18" />
+                          <path d="M8 6V4h8v2" />
+                          <path d="m19 6-1 14H6L5 6" />
+                          <path d="M10 11v5M14 11v5" />
+                        </svg>
+
+                        <span>Remove</span>
+                      </button>
                   </div>
                   <div className="qty">
                     <button

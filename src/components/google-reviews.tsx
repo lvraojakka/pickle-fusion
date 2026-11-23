@@ -11,10 +11,21 @@ type GoogleReview = {
 };
 
 const reviews: GoogleReview[] = [
+  {
+    name: "Nagarjun Reddy",
+    rating: 5,
+    date: "19 hours ago",
+    text: "Super taste madam....homely pickels la unai....asala expect cheyaledhu intha taste untai ani...🙂🙂....chicken pickle super madam.....anni chala bagunai madam",
+  },  {
+    name: "chintu jash",
+    rating: 5,
+    date: "6 days ago",
+    text: "Boneless chicken is super tasty and yummy—a must-buy for spicy food lovers!",
+  },
       {
     name: "Yenugula Syavanth",
     rating: 5,
-    date: "an hour ago",
+    date: "2 weeks ago",
     text: "I Truly recommend 🐔chicken pickle it’s very tasty. Worth Buying 🤩",
   },
   {
@@ -118,7 +129,7 @@ export default function GoogleReviews() {
 
             <div className="pf-summary-rating">5.0/5</div>
 
-            <p>from 24 Google reviews</p>
+            <p>from 28 Google reviews</p>
           </div>
 
           {/* MANUAL GOOGLE REVIEW CARDS */}
