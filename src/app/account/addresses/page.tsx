@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabaseAuth } from "@/lib/supabase/supabase-client";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 type Address = {
   id: string;
@@ -100,6 +100,7 @@ export default function AddressesPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  const savingRef = useRef(false);
   const loadAddresses = useCallback(async () => {
     setError("");
 
@@ -179,6 +180,8 @@ export default function AddressesPage() {
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     setError("");
     setNotice("");
@@ -217,6 +220,7 @@ export default function AddressesPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to save address.");
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }

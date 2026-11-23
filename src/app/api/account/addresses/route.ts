@@ -5,6 +5,24 @@ import { adminDb } from "@/lib/supabase/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
+const ADDRESS_FIELDS =
+  "id, line1, line2, area, city, state, pincode, is_default, created_at";
+
+type AddressData = {
+  line1: string;
+  line2: string;
+  area: string;
+  city: string;
+  state: string;
+  pincode: string;
+};
+
+type AddressRecord = AddressData & {
+  id: string;
+  is_default: boolean;
+  created_at: string;
+};
+
 async function getContext(request: NextRequest) {
   const token = request.headers
     .get("authorization")
@@ -78,8 +96,26 @@ function cleanText(value: unknown, maxLength = 150): string {
     : "";
 }
 
+function normalizeAddressText(value: string | null | undefined): string {
+  return (value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function isSameAddress(
+  existing: AddressData,
+  incoming: AddressData
+): boolean {
+  return (
+    normalizeAddressText(existing.line1) === normalizeAddressText(incoming.line1) &&
+    normalizeAddressText(existing.line2) === normalizeAddressText(incoming.line2) &&
+    normalizeAddressText(existing.area) === normalizeAddressText(incoming.area) &&
+    normalizeAddressText(existing.city) === normalizeAddressText(incoming.city) &&
+    normalizeAddressText(existing.state) === normalizeAddressText(incoming.state) &&
+    normalizeAddressText(existing.pincode) === normalizeAddressText(incoming.pincode)
+  );
+}
+
 function validateAddress(body: Record<string, unknown>) {
-  const address = {
+  const address: AddressData = {
     line1: cleanText(body.line1, 200),
     line2: cleanText(body.line2, 200),
     area: cleanText(body.area, 150),
@@ -97,7 +133,8 @@ function validateAddress(body: Record<string, unknown>) {
   ) {
     return {
       address: null,
-      error: "Enter your address, area, city, state, and valid 6-digit PIN code.",
+      error:
+        "Enter your address, area, city, state, and valid 6-digit PIN code.",
     };
   }
 
@@ -114,6 +151,32 @@ async function readBody(request: NextRequest) {
   return body as Record<string, unknown>;
 }
 
+async function setCustomerDefault(
+  db: NonNullable<ReturnType<typeof adminDb>>,
+  customerId: string,
+  addressId: string
+) {
+  const { error: clearError } = await db
+    .from("addresses")
+    .update({ is_default: false })
+    .eq("customer_id", customerId);
+
+  if (clearError) throw clearError;
+
+  const { data, error } = await db
+    .from("addresses")
+    .update({ is_default: true })
+    .eq("id", addressId)
+    .eq("customer_id", customerId)
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  return data;
+}
+
+// GET: Load saved addresses
 export async function GET(request: NextRequest) {
   try {
     const context = await getContext(request);
@@ -131,7 +194,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await context.db
       .from("addresses")
-      .select("id, line1, line2, area, city, state, pincode, is_default, created_at")
+      .select(ADDRESS_FIELDS)
       .eq("customer_id", context.customer.id)
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: false });
@@ -152,6 +215,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
+// POST: Save address without creating duplicates
 export async function POST(request: NextRequest) {
   try {
     const context = await getContext(request);
@@ -165,7 +229,10 @@ export async function POST(request: NextRequest) {
 
     if (!context.customer) {
       return NextResponse.json(
-        { error: "Your customer profile is not initialized. Refresh your account and try again." },
+        {
+          error:
+            "Your customer profile is not initialized. Refresh your account and try again.",
+        },
         { status: 409 }
       );
     }
@@ -180,28 +247,67 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { count, error: countError } = await context.db
-      .from("addresses")
-      .select("id", { count: "exact", head: true })
-      .eq("customer_id", context.customer.id);
+    const customerId = context.customer.id;
 
-    if (countError) throw countError;
+    // Check existing addresses before inserting
+    const { data: existingAddresses, error: lookupError } =
+      await context.db
+        .from("addresses")
+        .select(ADDRESS_FIELDS)
+        .eq("customer_id", customerId);
 
-    if ((count ?? 0) >= 20) {
+    if (lookupError) throw lookupError;
+
+    const duplicate = (existingAddresses ?? []).find((item) =>
+      isSameAddress(item, address)
+    ) as AddressRecord | undefined;
+
+    // Return the existing address if it is already saved
+    if (duplicate) {
+      let savedAddress = duplicate;
+
+      if (body.is_default === true && !duplicate.is_default) {
+        await setCustomerDefault(
+          context.db,
+          customerId,
+          duplicate.id
+        );
+
+        const { data, error } = await context.db
+          .from("addresses")
+          .select(ADDRESS_FIELDS)
+          .eq("id", duplicate.id)
+          .eq("customer_id", customerId)
+          .single();
+
+        if (error) throw error;
+
+        savedAddress = data as AddressRecord;
+      }
+
+      return NextResponse.json({
+        address: savedAddress,
+        duplicate: true,
+        message: "This address is already saved.",
+      });
+    }
+
+    const count = existingAddresses?.length ?? 0;
+
+    if (count >= 20) {
       return NextResponse.json(
         { error: "You can save up to 20 addresses." },
         { status: 400 }
       );
     }
 
-    const makeDefault =
-      body.is_default === true || (count ?? 0) === 0;
+    const makeDefault = body.is_default === true || count === 0;
 
     if (makeDefault) {
       const { error: clearError } = await context.db
         .from("addresses")
         .update({ is_default: false })
-        .eq("customer_id", context.customer.id);
+        .eq("customer_id", customerId);
 
       if (clearError) throw clearError;
     }
@@ -210,13 +316,61 @@ export async function POST(request: NextRequest) {
       .from("addresses")
       .insert({
         ...address,
-        customer_id: context.customer.id,
+        customer_id: customerId,
         is_default: makeDefault,
       })
-      .select("id, line1, line2, area, city, state, pincode, is_default, created_at")
+      .select(ADDRESS_FIELDS)
       .single();
 
-    if (error) throw error;
+    if (error) {
+      // Database unique index protection for simultaneous requests
+      if (error.code === "23505") {
+        const { data: latestAddresses, error: latestError } =
+          await context.db
+            .from("addresses")
+            .select(ADDRESS_FIELDS)
+            .eq("customer_id", customerId);
+
+        if (latestError) throw latestError;
+
+        const latestDuplicate = (latestAddresses ?? []).find((item) =>
+          isSameAddress(item, address)
+        ) as AddressRecord | undefined;
+
+        if (latestDuplicate) {
+          if (body.is_default === true && !latestDuplicate.is_default) {
+            await setCustomerDefault(
+              context.db,
+              customerId,
+              latestDuplicate.id
+            );
+
+            const { data: updated, error: updateError } =
+              await context.db
+                .from("addresses")
+                .select(ADDRESS_FIELDS)
+                .eq("id", latestDuplicate.id)
+                .eq("customer_id", customerId)
+                .single();
+
+            if (updateError) throw updateError;
+
+            return NextResponse.json({
+              address: updated,
+              duplicate: true,
+            });
+          }
+
+          return NextResponse.json({
+            address: latestDuplicate,
+            duplicate: true,
+            message: "This address is already saved.",
+          });
+        }
+      }
+
+      throw error;
+    }
 
     return NextResponse.json({ address: data }, { status: 201 });
   } catch (error) {
@@ -232,6 +386,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
+// PATCH: Update address or set default
 export async function PATCH(request: NextRequest) {
   try {
     const context = await getContext(request);
@@ -252,6 +407,7 @@ export async function PATCH(request: NextRequest) {
 
     const body = await readBody(request);
     const id = cleanText(body.id, 100);
+    const customerId = context.customer.id;
 
     if (!id) {
       return NextResponse.json(
@@ -262,9 +418,9 @@ export async function PATCH(request: NextRequest) {
 
     const { data: existing, error: lookupError } = await context.db
       .from("addresses")
-      .select("id, is_default")
+      .select(ADDRESS_FIELDS)
       .eq("id", id)
-      .eq("customer_id", context.customer.id)
+      .eq("customer_id", customerId)
       .maybeSingle();
 
     if (lookupError) throw lookupError;
@@ -277,24 +433,12 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (body.action === "set_default") {
-      const { error: clearError } = await context.db
-        .from("addresses")
-        .update({ is_default: false })
-        .eq("customer_id", context.customer.id);
+      await setCustomerDefault(context.db, customerId, id);
 
-      if (clearError) throw clearError;
-
-      const { data, error } = await context.db
-        .from("addresses")
-        .update({ is_default: true })
-        .eq("id", id)
-        .eq("customer_id", context.customer.id)
-        .select("id")
-        .single();
-
-      if (error) throw error;
-
-      return NextResponse.json({ success: true, addressId: data.id });
+      return NextResponse.json({
+        success: true,
+        addressId: id,
+      });
     }
 
     const { address, error: validationError } = validateAddress(body);
@@ -306,13 +450,33 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    // Prevent editing an address into an existing duplicate
+    const { data: allAddresses, error: allError } = await context.db
+      .from("addresses")
+      .select(ADDRESS_FIELDS)
+      .eq("customer_id", customerId)
+      .neq("id", id);
+
+    if (allError) throw allError;
+
+    const duplicate = (allAddresses ?? []).some((item) =>
+      isSameAddress(item, address)
+    );
+
+    if (duplicate) {
+      return NextResponse.json(
+        { error: "This address is already saved. Please use the existing address." },
+        { status: 409 }
+      );
+    }
+
     const makeDefault = body.is_default === true;
 
     if (makeDefault) {
       const { error: clearError } = await context.db
         .from("addresses")
         .update({ is_default: false })
-        .eq("customer_id", context.customer.id);
+        .eq("customer_id", customerId);
 
       if (clearError) throw clearError;
     }
@@ -324,11 +488,20 @@ export async function PATCH(request: NextRequest) {
         ...(makeDefault ? { is_default: true } : {}),
       })
       .eq("id", id)
-      .eq("customer_id", context.customer.id)
-      .select("id, line1, line2, area, city, state, pincode, is_default, created_at")
+      .eq("customer_id", customerId)
+      .select(ADDRESS_FIELDS)
       .single();
 
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23505") {
+        return NextResponse.json(
+          { error: "This address is already saved." },
+          { status: 409 }
+        );
+      }
+
+      throw error;
+    }
 
     return NextResponse.json({ address: data });
   } catch (error) {
@@ -344,6 +517,7 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
+// DELETE: Delete address while preserving order history
 export async function DELETE(request: NextRequest) {
   try {
     const context = await getContext(request);
@@ -374,11 +548,13 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
+    const customerId = context.customer.id;
+
     const { data: existing, error: lookupError } = await context.db
       .from("addresses")
       .select("id, is_default")
       .eq("id", id)
-      .eq("customer_id", context.customer.id)
+      .eq("customer_id", customerId)
       .maybeSingle();
 
     if (lookupError) throw lookupError;
@@ -390,19 +566,50 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
+    // Protect addresses used by existing orders
+    const { count: orderCount, error: orderError } = await context.db
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("address_id", id);
+
+    if (orderError) throw orderError;
+
+    if ((orderCount ?? 0) > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "This address is linked to an existing order and cannot be deleted.",
+        },
+        { status: 409 }
+      );
+    }
+
     const { error: deleteError } = await context.db
       .from("addresses")
       .delete()
       .eq("id", id)
-      .eq("customer_id", context.customer.id);
+      .eq("customer_id", customerId);
 
-    if (deleteError) throw deleteError;
+    if (deleteError) {
+      if (deleteError.code === "23503") {
+        return NextResponse.json(
+          {
+            error:
+              "This address is linked to an existing order and cannot be deleted.",
+          },
+          { status: 409 }
+        );
+      }
 
+      throw deleteError;
+    }
+
+    // Select another default address if the deleted one was default
     if (existing.is_default) {
       const { data: nextAddress, error: nextError } = await context.db
         .from("addresses")
         .select("id")
-        .eq("customer_id", context.customer.id)
+        .eq("customer_id", customerId)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -414,7 +621,7 @@ export async function DELETE(request: NextRequest) {
           .from("addresses")
           .update({ is_default: true })
           .eq("id", nextAddress.id)
-          .eq("customer_id", context.customer.id);
+          .eq("customer_id", customerId);
 
         if (defaultError) throw defaultError;
       }
