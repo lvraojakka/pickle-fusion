@@ -690,7 +690,13 @@ export function Catalog({
   );
 }
 
-export function ProductDetail({ product: p }: { product: Product }) {
+export function ProductDetail({
+  product: p,
+  relatedProducts = [],
+}: {
+  product: Product;
+  relatedProducts?: Product[];
+}) {
   const [variant, setVariant] = useState(0);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -758,28 +764,74 @@ export function ProductDetail({ product: p }: { product: Product }) {
 
   return (
     <main className="wrap detail">
-      <div className={`detailimage ${p.imageUrl ? "has-photo" : ""}`}>
-        {p.imageUrl ? (
-          <Image
-            src={p.imageUrl}
-            alt={`${p.name} - homemade Andhra food product by Pickle Fusion`}
-            width={600}
-            height={600}
-            sizes="(max-width: 768px) 100vw, 600px"
-            priority
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "contain",
-              display: "block",
-            }}
-          />
-        ) : (
-          <span className="product-image-placeholder">P F</span>
+      {/* LEFT COLUMN: PRODUCT IMAGE + RELATED PRODUCTS */}
+      <div className="detail-media-column">
+        {/* MAIN PRODUCT IMAGE */}
+        <div className={`detailimage ${p.imageUrl ? "has-photo" : ""}`}>
+          {p.imageUrl ? (
+            <Image
+              src={p.imageUrl}
+              alt={`${p.name} - homemade Andhra food product by Pickle Fusion`}
+              width={600}
+              height={600}
+              sizes="(max-width: 768px) 100vw, 600px"
+              priority
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                display: "block",
+              }}
+            />
+          ) : (
+            <span className="product-image-placeholder">P F</span>
+          )}
+        </div>
+
+        {/* RELATED PRODUCTS BELOW MAIN IMAGE */}
+        {relatedProducts.length > 0 && (
+          <section className="related-products">
+            <div className="related-products-heading">
+              <h2>You May Also Like</h2>
+              <Link href="/shop">View All →</Link>
+            </div>
+
+            <div className="related-products-grid">
+              {relatedProducts.slice(0, 4).map((item) => (
+                <Link
+                  href={`/products/${item.slug}`}
+                  className="related-product-card"
+                  key={item.slug}
+                >
+                  {item.imageUrl ? (
+                    <Image
+                      src={item.imageUrl}
+                      alt={`${item.name} - Pickle Fusion`}
+                      width={200}
+                      height={200}
+                      sizes="(max-width: 600px) 25vw, 140px"
+                    />
+                  ) : (
+                    <div className="related-product-placeholder">P F</div>
+                  )}
+
+                  <div className="related-product-info">
+                    <h3>{item.name}</h3>
+
+                    {item.variants[0] && (
+                      <strong>{money(item.variants[0].price)}</strong>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
       </div>
 
+      {/* RIGHT COLUMN: PRODUCT DETAILS */}
       <div className="detailcopy">
+        {/* BREADCRUMB */}
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
@@ -799,16 +851,20 @@ export function ProductDetail({ product: p }: { product: Product }) {
         </nav>
 
         <p className="eyebrow">{p.category}</p>
+
         <div className="pf-product-detail-title-row">
           <h1>{p.name}</h1>
           <FoodTypeLogo type={p.foodType} size={18} showLabel />
         </div>
+
         <p className="sub">
           {p.shortDescription || "Homemade taste, made with love."}
         </p>
 
+        {/* PRICE */}
         <strong className="price">{money(currentVariant.price)}</strong>
 
+        {/* VARIANTS */}
         <label className="fieldtitle">Choose size</label>
 
         <div className="variantrow">
@@ -826,6 +882,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
           ))}
         </div>
 
+        {/* STOCK STATUS */}
         {stock !== null && (
           <div
             className={`stock-status ${
@@ -862,6 +919,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </div>
         )}
 
+        {/* QUANTITY */}
         <label className="fieldtitle">Quantity</label>
 
         <div className={`qty ${outOfStock ? "qty-disabled" : ""}`}>
@@ -886,6 +944,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </button>
         </div>
 
+        {/* ADD TO BAG */}
         <button
           type="button"
           className="button primary full desktop-add"
@@ -899,6 +958,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
               : "Add to bag"}
         </button>
 
+        {/* WHATSAPP ORDER */}
         <a
           className={`button outline full ${
             outOfStock ? "whatsapp-disabled" : ""
@@ -914,6 +974,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
         >
           Order on WhatsApp
         </a>
+
         {/* TRUST FEATURES */}
         <div className="trust">
           <div className="trust-item">
@@ -1027,6 +1088,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
         )}
       </div>
 
+      {/* STICKY BUY BAR */}
       <div className="sticky-buy">
         <span>
           <small>

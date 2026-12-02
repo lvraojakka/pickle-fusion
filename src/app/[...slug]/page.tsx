@@ -567,8 +567,6 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
   },
 };
 
-
-
 export async function generateMetadata({
   params,
 }: {
@@ -582,92 +580,92 @@ export async function generateMetadata({
   ).replace(/\/+$/, "");
 
   // =========================================
-// PRODUCT PAGE SEO
-// =========================================
+  // PRODUCT PAGE SEO
+  // =========================================
 
-if (slug[0] === "products" && slug.length === 2) {
-  const product = await getProductBySlug(slug[1]);
+  if (slug[0] === "products" && slug.length === 2) {
+    const product = await getProductBySlug(slug[1]);
 
-  if (!product) {
+    if (!product) {
+      return {
+        title: "Product Not Found | Pickle Fusion",
+        robots: {
+          index: false,
+          follow: false,
+        },
+      };
+    }
+
+    const title = `${product.name} | Buy Online | Pickle Fusion`;
+
+    // Use the product's own description for better SEO
+    const rawDescription =
+      product.shortDescription?.trim() ||
+      product.description?.trim() ||
+      `Buy ${product.name} online from Pickle Fusion. Explore authentic homemade Andhra flavours from Vijayawada, India.`;
+
+    // Keep the meta description concise
+    const description =
+      rawDescription.length > 160
+        ? `${rawDescription.slice(0, 157).trimEnd()}...`
+        : rawDescription;
+
+    const canonical = `${siteUrl}/products/${product.slug}`;
+
     return {
-      title: "Product Not Found | Pickle Fusion",
+      title: {
+        absolute: title,
+      },
+
+      description,
+
+      alternates: {
+        canonical,
+      },
+
+      openGraph: {
+        type: "website",
+        siteName: "Pickle Fusion",
+        title,
+        description,
+        url: canonical,
+        locale: "en_IN",
+        ...(product.imageUrl
+          ? {
+              images: [
+                {
+                  url: product.imageUrl,
+                  alt: `${product.name} - Pickle Fusion`,
+                },
+              ],
+            }
+          : {}),
+      },
+
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        ...(product.imageUrl
+          ? {
+              images: [product.imageUrl],
+            }
+          : {}),
+      },
+
       robots: {
-        index: false,
-        follow: false,
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+          "max-video-preview": -1,
+        },
       },
     };
   }
-
-  const title = `${product.name} | Buy Online | Pickle Fusion`;
-
-  // Use the product's own description for better SEO
-  const rawDescription =
-    product.shortDescription?.trim() ||
-    product.description?.trim() ||
-    `Buy ${product.name} online from Pickle Fusion. Explore authentic homemade Andhra flavours from Vijayawada, India.`;
-
-  // Keep the meta description concise
-  const description =
-    rawDescription.length > 160
-      ? `${rawDescription.slice(0, 157).trimEnd()}...`
-      : rawDescription;
-
-  const canonical = `${siteUrl}/products/${product.slug}`;
-
-  return {
-    title: {
-      absolute: title,
-    },
-
-    description,
-
-    alternates: {
-      canonical,
-    },
-
-    openGraph: {
-      type: "website",
-      siteName: "Pickle Fusion",
-      title,
-      description,
-      url: canonical,
-      locale: "en_IN",
-      ...(product.imageUrl
-        ? {
-            images: [
-              {
-                url: product.imageUrl,
-                alt: `${product.name} - Pickle Fusion`,
-              },
-            ],
-          }
-        : {}),
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(product.imageUrl
-        ? {
-            images: [product.imageUrl],
-          }
-        : {}),
-    },
-
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
-}
 
   // =========================================
   // CATEGORY PAGE SEO
@@ -676,9 +674,7 @@ if (slug[0] === "products" && slug.length === 2) {
   if (slug[0] === "categories" && slug.length === 2) {
     const categories = await listCategories();
 
-    const category = categories.find(
-      (item) => item.slug === slug[1],
-    );
+    const category = categories.find((item) => item.slug === slug[1]);
 
     if (!category) {
       return {
@@ -879,8 +875,6 @@ if (slug[0] === "products" && slug.length === 2) {
   };
 }
 
-
-
 export default async function Route({
   params,
 }: {
@@ -898,62 +892,60 @@ export default async function Route({
 
     const productUrl = `${siteUrl}/products/${product.slug}`;
 
-   
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "Product",
+    const structuredData = {
+      "@context": "https://schema.org",
+      "@type": "Product",
 
-  name: product.name,
+      name: product.name,
 
-  description:
-    product.shortDescription ||
-    product.description ||
-    `${product.name} from Pickle Fusion.`,
+      description:
+        product.shortDescription ||
+        product.description ||
+        `${product.name} from Pickle Fusion.`,
 
-  ...(product.imageUrl
-    ? {
-        image: [product.imageUrl],
-      }
-    : {}),
+      ...(product.imageUrl
+        ? {
+            image: [product.imageUrl],
+          }
+        : {}),
 
-  category: product.category,
+      category: product.category,
 
-  brand: {
-    "@type": "Brand",
-    name: "Pickle Fusion",
-  },
+      brand: {
+        "@type": "Brand",
+        name: "Pickle Fusion",
+      },
 
-  url: productUrl,
+      url: productUrl,
 
-  ...(product.variants.length > 0
-    ? {
-        offers: product.variants.map((variant) => ({
-          "@type": "Offer",
-          url: productUrl,
-          priceCurrency: "INR",
-          price: variant.price,
-          name: variant.weight,
+      ...(product.variants.length > 0
+        ? {
+            offers: product.variants.map((variant) => ({
+              "@type": "Offer",
+              url: productUrl,
+              priceCurrency: "INR",
+              price: variant.price,
+              name: variant.weight,
 
-          ...(variant.stock_quantity !== null
-            ? {
-                availability:
-                  variant.stock_quantity > 0
-                    ? "https://schema.org/InStock"
-                    : "https://schema.org/OutOfStock",
-              }
-            : {}),
+              ...(variant.stock_quantity !== null
+                ? {
+                    availability:
+                      variant.stock_quantity > 0
+                        ? "https://schema.org/InStock"
+                        : "https://schema.org/OutOfStock",
+                  }
+                : {}),
 
-          itemCondition: "https://schema.org/NewCondition",
+              itemCondition: "https://schema.org/NewCondition",
 
-          seller: {
-            "@type": "Organization",
-            name: "Pickle Fusion",
-          },
-        })),
-      }
-    : {}),
-};
-
+              seller: {
+                "@type": "Organization",
+                name: "Pickle Fusion",
+              },
+            })),
+          }
+        : {}),
+    };
 
     const breadcrumb = {
       "@context": "https://schema.org",
@@ -981,6 +973,16 @@ const structuredData = {
         },
       ],
     };
+    const allProducts = await listProducts();
+
+    const relatedProducts = allProducts
+      .filter(
+        (item) =>
+          item.category === product.category &&
+          item.slug !== product.slug &&
+          item.variants.length > 0,
+      )
+      .slice(0, 4);
     return (
       <>
         <script
@@ -995,7 +997,7 @@ const structuredData = {
             __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c"),
           }}
         />
-        <ProductDetail product={product} />
+        <ProductDetail product={product} relatedProducts={relatedProducts} />
       </>
     );
   }
