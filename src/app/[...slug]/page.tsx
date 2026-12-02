@@ -947,6 +947,14 @@ export default async function Route({
         : {}),
     };
 
+    const categorySlug = product.category
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, "and")
+      .replace(/\s+/g, "-");
+
+    const categoryUrl = `${siteUrl}/categories/${categorySlug}`;
+
     const breadcrumb = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -955,21 +963,25 @@ export default async function Route({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: siteUrl || "/",
+          item: siteUrl,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Shop",
-          item: siteUrl ? `${siteUrl}/shop` : "/shop",
+          item: `${siteUrl}/shop`,
         },
         {
           "@type": "ListItem",
           position: 3,
+          name: product.category,
+          item: categoryUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
           name: product.name,
-          item: siteUrl
-            ? `${siteUrl}/products/${product.slug}`
-            : `/products/${product.slug}`,
+          item: productUrl,
         },
       ],
     };
