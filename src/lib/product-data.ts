@@ -13,6 +13,11 @@ type VariantRow = {
 type ProductRow = {
   name: string;
   slug: string;
+  short_description: string | null;
+  description: string | null;
+  ingredients: string | null;
+  storage_instructions: string | null;
+  shelf_life: string | null;
   image_url: string | null;
   food_type: "veg" | "non_veg";
   categories: { name: string } | { name: string }[] | null;
@@ -35,6 +40,11 @@ function toProduct(row: ProductRow): Product {
     slug: row.slug,
     category: categoryName(row.categories),
     foodType: row.food_type,
+    shortDescription: row.short_description,
+    description: row.description,
+    ingredients: row.ingredients,
+    storageInstructions: row.storage_instructions,
+    shelfLife: row.shelf_life,
     imageUrl: row.image_url,
     variants: (row.product_variants ?? [])
       .filter((variant) => variant.is_active)
@@ -52,7 +62,7 @@ function toProduct(row: ProductRow): Product {
 }
 
 const PRODUCT_SELECT =
-  "name,slug,food_type,image_url,categories!inner(name),product_variants(weight,price,is_active,stock_quantity)";
+  "name,slug,food_type,short_description,description,ingredients,storage_instructions,shelf_life,image_url,categories!inner(name),product_variants(weight,price,is_active,stock_quantity)";
 
 /** Fetch active products and their active variants from Supabase. */
 export async function listProducts(
@@ -114,25 +124,44 @@ export async function getProductBySlug(
   return product.variants.length > 0 ? product : null;
 }
 
-/** Fetch categories dynamically from Supabase. */
+
+
+/** Fetch categories that contain active products with active variants. */
 export async function listCategories(): Promise<Category[]> {
-  const supabase = getSupabaseServerClient();
+  const [categories, products] = await Promise.all([
+    (async () => {
+      const supabase = getSupabaseServerClient();
 
-  if (!supabase) {
-    throw new Error("Supabase is not configured.");
-  }
+      if (!supabase) {
+        throw new Error("Supabase is not configured.");
+      }
 
-  const { data, error } = await supabase
-    .from("categories")
-    .select("name,slug")
-    .order("name");
+      const { data, error } = await supabase
+        .from("categories")
+        .select("name,slug")
+        .order("name");
 
-  if (error) {
-    throw new Error(`Could not load categories: ${error.message}`);
-  }
+      if (error) {
+        throw new Error(`Could not load categories: ${error.message}`);
+      }
 
-  return (data ?? []).map((row) => ({
-    name: row.name as string,
-    slug: row.slug as string,
-  }));
+      return data ?? [];
+    })(),
+    listProducts(),
+  ]);
+
+  const activeCategoryNames = new Set(
+    products
+      .map((product) => product.category.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  return categories
+    .filter((category) =>
+      activeCategoryNames.has(category.name.trim().toLowerCase())
+    )
+    .map((category) => ({
+      name: category.name,
+      slug: category.slug,
+    }));
 }

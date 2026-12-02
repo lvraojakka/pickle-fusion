@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, signInAdmin, signOutAdmin } from '@/lib/admin/auth';
-
+import { generateProductDetails } from "@/lib/product-details-generator";
 const text = (form: FormData, key: string, max = 200) => String(form.get(key) ?? '').trim().slice(0, max);
 const uuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const positiveInteger = (value: string) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
@@ -116,6 +116,21 @@ export async function saveProduct(formData: FormData) {
   redirect('/admin/products?notice=Please%20select%20a%20valid%20food%20type');
  }  const imageFile = formData.get("image");
 
+const { data: category, error: categoryError } = await client
+  .from("categories")
+  .select("name")
+  .eq("id", categoryId)
+  .single();
+
+if (categoryError || !category) {
+  redirect("/admin/products?notice=Invalid%20product%20category");
+}
+
+const generatedDetails = generateProductDetails(
+  name,
+  category.name,
+  foodType,
+);
 let imageUrl = text(formData, "image_url", 1000);
 
 if (imageFile instanceof File && imageFile.size > 0) {
@@ -131,7 +146,20 @@ if (imageFile instanceof File && imageFile.size > 0) {
     );
   }
 }
-  const values = { name, slug, category_id: categoryId, food_type: foodType, is_active: active, is_featured: featured, image_url: imageUrl || null };
+  const values = {
+  name,
+  slug,
+  category_id: categoryId,
+  food_type: foodType,
+  short_description: generatedDetails.short_description,
+  description: generatedDetails.description,
+  ingredients: generatedDetails.ingredients,
+  storage_instructions: generatedDetails.storage_instructions,
+  shelf_life: generatedDetails.shelf_life,
+  is_active: active,
+  is_featured: featured,
+  image_url: imageUrl || null,
+};
   const productResult = id
     ? await client.from('products').update(values).eq('id', id).select('id').single()
     : await client.from('products').insert(values).select('id').single();

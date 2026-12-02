@@ -4,6 +4,11 @@ export type Product = {
   category: string;
   imageUrl?: string | null;
   foodType: "veg" | "non_veg";
+  shortDescription?: string | null;
+  description?: string | null;
+  ingredients?: string | null;
+  storageInstructions?: string | null;
+  shelfLife?: string | null;
   variants: {
     weight: string;
     price: number;
@@ -17,7 +22,7 @@ export const money = (n: number) =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(n);
-  
+
 export type RazorpayResult = {
   razorpay_order_id: string;
   razorpay_payment_id: string;

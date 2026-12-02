@@ -11,10 +11,34 @@ type GoogleReview = {
 };
 
 const reviews: GoogleReview[] = [
+   {
+    name: "Tama Naga Durga",
+    rating: 5,
+    date: "a day ago",
+    text: "I have tasted the pickles and the taste was very good and amazing, if you are missing the taste of home-cooked pickles, just go for it as it is worth it.",
+  }, 
+   {
+    name: "nikhil valugonda",
+    rating: 5,
+    date: "4 days ago",
+    text: "I ordered pickles from them. I love in London. The packing was good and taste was good as well.i recommend this store.",
+  }, 
+    {
+    name: "sai lokesh",
+    rating: 5,
+    date: "4 days ago",
+    text: "Tastes just like homemade! I’ve tried several brands over the years, but nothing comes close to the authenticity of pickle fusion . The aroma when you open the jar, the quality of the ingredients, and the exact blend of tanginess and spice hit all the right nostalgic notes. It doesn't taste mass-produced at all—it tastes like it was made in small batches with love. Paired it with parathas/dal-chawal today and it made my whole week. Definitely reordering!.",
+  }, 
+  {
+    name: "Mubeena Shaik",
+    rating: 5,
+    date: "6 days ago",
+    text: "Tasty and so spicy never except that much of taste.must buy one.😍",
+  },
   {
     name: "Nagarjun Reddy",
     rating: 5,
-    date: "19 hours ago",
+    date: "a week ago",
     text: "Super taste madam....homely pickels la unai....asala expect cheyaledhu intha taste untai ani...🙂🙂....chicken pickle super madam.....anni chala bagunai madam",
   },  {
     name: "chintu jash",
@@ -129,7 +153,7 @@ export default function GoogleReviews() {
 
             <div className="pf-summary-rating">5.0/5</div>
 
-            <p>from 28 Google reviews</p>
+            <p>from 32 Google reviews</p>
           </div>
 
           {/* MANUAL GOOGLE REVIEW CARDS */}

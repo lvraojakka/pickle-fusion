@@ -108,6 +108,9 @@ export function StoreHeader() {
           <Link href="/about" onClick={() => setMenuOpen(false)}>
             Our Story
           </Link>
+          <Link href="/faq" onClick={() => setMenuOpen(false)}>
+            FAQ
+          </Link>
           <Link href="/contact" onClick={() => setMenuOpen(false)}>
             Contact
           </Link>
@@ -312,6 +315,7 @@ export function StoreFooter() {
   ];
 
   const helpLinks = [
+    { label: "FAQ", href: "/faq" },
     { label: "Contact", href: "/contact" },
     { label: "Shipping information", href: "/shipping-policy" },
     { label: "Refund information", href: "/refund-policy" },
@@ -480,26 +484,26 @@ export function StoreFooter() {
 export function ProductCard({ product: p }: { product: Product }) {
   return (
     <Link className="product-card" href={"/products/" + p.slug}>
-     <div className={`jar ${p.imageUrl ? "has-photo" : ""}`}>
-  {p.imageUrl ? (
-    <Image
-      src={p.imageUrl}
-      alt={`${p.name} pickle product photo`}
-      width={300}
-      height={300}
-      sizes="(max-width: 768px) 100vw, 300px"
-      loading="lazy"
-      style={{
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        display: "block",
-      }}
-    />
-  ) : (
-    <span className="product-image-placeholder">P F</span>
-  )}
-</div>
+      <div className={`jar ${p.imageUrl ? "has-photo" : ""}`}>
+        {p.imageUrl ? (
+          <Image
+            src={p.imageUrl}
+            alt={`${p.name} pickle product photo`}
+            width={300}
+            height={300}
+            sizes="(max-width: 768px) 100vw, 300px"
+            loading="lazy"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        ) : (
+          <span className="product-image-placeholder">P F</span>
+        )}
+      </div>
       <div className="cardbody">
         <small className="eyebrow">{p.category}</small>
         <div className="pf-product-title-row">
@@ -758,7 +762,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
         {p.imageUrl ? (
           <Image
             src={p.imageUrl}
-            alt={`${p.name} pickle product photo`}
+            alt={`${p.name} - homemade Andhra food product by Pickle Fusion`}
             width={600}
             height={600}
             sizes="(max-width: 768px) 100vw, 600px"
@@ -776,16 +780,32 @@ export function ProductDetail({ product: p }: { product: Product }) {
       </div>
 
       <div className="detailcopy">
-        <div className="crumb">
-          <Link href="/shop">Shop</Link> / {p.category}
-        </div>
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/shop">Shop</Link>
+          <span aria-hidden="true">/</span>
+          <Link
+            href={`/categories/${p.category
+              .toLowerCase()
+              .trim()
+              .replace(/&/g, "and")
+              .replace(/\s+/g, "-")}`}
+          >
+            {p.category}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{p.name}</span>
+        </nav>
 
         <p className="eyebrow">{p.category}</p>
         <div className="pf-product-detail-title-row">
           <h1>{p.name}</h1>
           <FoodTypeLogo type={p.foodType} size={18} showLabel />
         </div>
-        <p className="sub">Homemade taste, made with love.</p>
+        <p className="sub">
+          {p.shortDescription || "Homemade taste, made with love."}
+        </p>
 
         <strong className="price">{money(currentVariant.price)}</strong>
 
@@ -894,17 +914,117 @@ export function ProductDetail({ product: p }: { product: Product }) {
         >
           Order on WhatsApp
         </a>
-
+        {/* TRUST FEATURES */}
         <div className="trust">
-          <span>Homemade Taste</span>
-          <span>Fresh Ingredients</span>
-          <span>Traditional Recipe</span>
-          <span>Made With Love</span>
+          <div className="trust-item">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 27V14M16 19C9 19 6 14 6 8c6 0 10 3 10 9M16 15c0-6 4-10 10-10 0 6-4 10-10 10Z" />
+            </svg>
+            <span>
+              Homemade
+              <br />
+              Taste
+            </span>
+          </div>
+
+          <div className="trust-item">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 27V8M16 15C10 15 7 11 7 5c6 0 9 4 9 10ZM16 19c0-6 4-10 10-10 0 6-4 10-10 10Z" />
+            </svg>
+            <span>
+              Fresh
+              <br />
+              Ingredients
+            </span>
+          </div>
+
+          <div className="trust-item">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M5 15h22l-2 9H7l-2-9ZM9 15l7-7 7 7M16 8V4M16 24v4M12 28h8" />
+              <path d="M22 5c0 3-2 5-5 5" />
+            </svg>
+            <span>
+              Traditional
+              <br />
+              Recipe
+            </span>
+          </div>
+
+          <div className="trust-item">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 27 5.5 16.5C-1 9.5 9 2 16 10c7-8 17-.5 10.5 6.5L16 27Z" />
+            </svg>
+            <span>
+              Made
+              <br />
+              With Love
+            </span>
+          </div>
         </div>
 
-        <p className="muted">
-          Product details will be updated by the business.
-        </p>
+        {/* PRODUCT INFORMATION */}
+        {(p.description ||
+          p.ingredients ||
+          p.storageInstructions ||
+          p.shelfLife) && (
+          <section className="product-information">
+            {p.description && (
+              <details className="product-info-item" open>
+                <summary>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M7 3h12l7 7v19H7z" />
+                    <path d="M19 3v8h7M11 16h11M11 21h11M11 26h7" />
+                  </svg>
+                  <h2>Product Description</h2>
+                  <span className="product-info-arrow">⌄</span>
+                </summary>
+                <p>{p.description}</p>
+              </details>
+            )}
+
+            {p.ingredients && (
+              <details className="product-info-item">
+                <summary>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M27 4C13 4 5 9 5 19c0 5 4 8 8 8 9 0 14-10 14-23Z" />
+                    <path d="M4 28 22 10M13 19l-1-7M19 14l6 1" />
+                  </svg>
+                  <h2>Ingredients</h2>
+                  <span className="product-info-arrow">⌄</span>
+                </summary>
+                <p>{p.ingredients}</p>
+              </details>
+            )}
+
+            {p.storageInstructions && (
+              <details className="product-info-item">
+                <summary>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="7" y="3" width="18" height="26" rx="2" />
+                    <path d="M7 12h18M12 8v1M12 17v5" />
+                  </svg>
+                  <h2>Storage Instructions</h2>
+                  <span className="product-info-arrow">⌄</span>
+                </summary>
+                <p>{p.storageInstructions}</p>
+              </details>
+            )}
+
+            {p.shelfLife && (
+              <details className="product-info-item">
+                <summary>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="4" y="7" width="24" height="21" rx="2" />
+                    <path d="M10 3v8M22 3v8M4 14h24M10 19h2M16 19h2M22 19h0M10 23h2M16 23h2" />
+                  </svg>
+                  <h2>Shelf Life</h2>
+                  <span className="product-info-arrow">⌄</span>
+                </summary>
+                <p>{p.shelfLife}</p>
+              </details>
+            )}
+          </section>
+        )}
       </div>
 
       <div className="sticky-buy">
@@ -960,9 +1080,10 @@ export function Cart({ products }: { products: Product[] }) {
     <main className="wrap page">
       <p className="eyebrow">YOUR SELECTION</p>
       <h1>Your bag</h1>
-       <p className="cart-heading-description">
-          Good food brings people together. Here&apos;s what you&apos;ve added to your cart.
-        </p>
+      <p className="cart-heading-description">
+        Good food brings people together. Here&apos;s what you&apos;ve added to
+        your cart.
+      </p>
       {!validItems.length ? (
         <div className="empty">
           <p>
@@ -1024,34 +1145,32 @@ export function Cart({ products }: { products: Product[] }) {
                     <span>
                       {item.weight} · {money(v.price)}
                     </span>
-                      <button
-                        type="button"
-                        className="remove"
-                        aria-label={`Remove ${p.name} from cart`}
-                        title={`Remove ${p.name}`}
-                        onClick={() =>
-                          update(items.filter((_, j) => j !== idx))
-                        }
+                    <button
+                      type="button"
+                      className="remove"
+                      aria-label={`Remove ${p.name} from cart`}
+                      title={`Remove ${p.name}`}
+                      onClick={() => update(items.filter((_, j) => j !== idx))}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
                       >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M3 6h18" />
-                          <path d="M8 6V4h8v2" />
-                          <path d="m19 6-1 14H6L5 6" />
-                          <path d="M10 11v5M14 11v5" />
-                        </svg>
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="m19 6-1 14H6L5 6" />
+                        <path d="M10 11v5M14 11v5" />
+                      </svg>
 
-                        <span>Remove</span>
-                      </button>
+                      <span>Remove</span>
+                    </button>
                   </div>
                   <div className="qty">
                     <button
@@ -1187,7 +1306,7 @@ type ProfileResponse = { profile?: SavedProfile | null };
 type AddressesResponse = { addresses?: SavedAddress[] };
 export function Checkout({ products }: { products: Product[] }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(false);
   const [isProcessingOrder, setIsProcessingOrder] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -1697,8 +1816,8 @@ export function Checkout({ products }: { products: Product[] }) {
     }
   };
   if (isProcessingOrder) {
-  return <OrderProcessing />;
-}
+    return <OrderProcessing />;
+  }
   return (
     <main className="wrap page checkout-page">
       <p className="eyebrow">ALMOST THERE</p>
@@ -1847,10 +1966,6 @@ export function Checkout({ products }: { products: Product[] }) {
           >
             {busy ? "Preparing secure payment…" : "Continue to secure payment"}
           </button>
-          <p className="checkout-fineprint">
-            Your order total and available items are confirmed securely by the
-            store before payment.
-          </p>
         </form>
         <aside className="checkout-aside">
           <div className="checkout-summary checkout-summary-premium">

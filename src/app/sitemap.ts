@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listCategories(),
   ]);
 
+  // Static website pages
   const fixedPages: MetadataRoute.Sitemap = [
     {
       url: siteUrl,
@@ -46,6 +47,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     {
+      url: `${siteUrl}/faq`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
       url: `${siteUrl}/shipping-policy`,
       changeFrequency: "monthly",
       priority: 0.4,
@@ -65,26 +71,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.4,
     },
-    {
-      url: `${siteUrl}/faq`,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
   ];
 
-  const categoryPages: MetadataRoute.Sitemap = categories.map(
-    (category) => ({
-      url: `${siteUrl}/categories/${category.slug}`,
+  // Dynamic category pages
+  const categoryPages: MetadataRoute.Sitemap = categories
+    .filter((category) => category.slug?.trim())
+    .map((category) => ({
+      url: `${siteUrl}/categories/${category.slug.trim()}`,
       changeFrequency: "weekly",
       priority: 0.7,
-    }),
+    }));
+
+  // Dynamic product pages
+  const productPages: MetadataRoute.Sitemap = products
+    .filter((product) => product.slug?.trim())
+    .map((product) => ({
+      url: `${siteUrl}/products/${product.slug.trim()}`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
+
+  // Remove duplicate URLs
+  const allPages = [
+    ...fixedPages,
+    ...categoryPages,
+    ...productPages,
+  ];
+
+  const uniquePages = Array.from(
+    new Map(allPages.map((page) => [page.url, page])).values(),
   );
 
-  const productPages: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${siteUrl}/products/${product.slug}`,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  return [...fixedPages, ...categoryPages, ...productPages];
+  return uniquePages;
 }

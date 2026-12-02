@@ -118,7 +118,43 @@ h2 em {
   color: var(--muted);
   font-size: 11px;
 }
+.crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
 
+.crumb a {
+  color: #17632e;
+  text-decoration: none;
+}
+
+.crumb a:hover {
+  text-decoration: underline;
+}
+
+.crumb span {
+  color: #858b80;
+}
+
+.crumb [aria-current="page"] {
+  color: #555d52;
+}
+html[data-theme="dark"] .crumb a {
+  color: #a7d39c;
+}
+
+html[data-theme="dark"] .crumb span {
+  color: #aab5a8;
+}
+
+html[data-theme="dark"] .crumb [aria-current="page"] {
+  color: #f0efdf;
+}
 .empty {
   padding: 55px;
   border: 1px solid #e8decd;
@@ -870,25 +906,29 @@ h2 em {
   white-space: nowrap;
 }
 
+
 .searchbox {
   display: flex;
   align-items: center;
   gap: 9px;
   width: min(410px, 75%);
   min-height: 46px;
+  box-sizing: border-box;
   padding: 0 12px;
   border: 1px solid #ded5c7;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fff;
   color: var(--muted);
+  overflow: hidden;
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .searchbox:focus-within {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px #c3994c20;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(195, 153, 76, 0.15);
 }
 
 .searchbox > span {
@@ -907,14 +947,25 @@ h2 em {
   flex: 1;
   width: 100%;
   min-width: 0;
-  padding: 13px 0;
-  border: 0;
-  outline: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 12px 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   font-size: 13px;
   line-height: 1.5;
   appearance: none;
+}
+
+.searchbox input:focus,
+.searchbox input:focus-visible {
+  outline: none;
+  border: none;
+  box-shadow: none;
 }
 
 .searchbox input::placeholder {
@@ -952,6 +1003,7 @@ h2 em {
 .searchbox button:active {
   transform: scale(0.9);
 }
+
 
 /* Veg / Non-veg filter */
 .pf-food-filter {
@@ -1562,6 +1614,295 @@ h2 em {
   display: none;
 }
 
+/* =========================================
+   PRODUCT TRUST FEATURES
+========================================= */
+
+.trust {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  margin-top: 18px;
+  padding: 12px 4px;
+  border-radius: 10px;
+  background: #f7f7ef;
+}
+
+.trust-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 58px;
+  text-align: center;
+  color: #26382b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.trust-item + .trust-item {
+  border-left: 1px solid #e3e3d8;
+}
+
+/* Trust outline icons */
+
+.trust-item svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: #17632e;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Remove unwanted decorative symbols */
+
+.trust-item > span::before,
+.trust-item > span::after {
+  content: none !important;
+  display: none !important;
+}
+
+
+/* =========================================
+   PRODUCT INFORMATION CARD
+========================================= */
+
+.product-information {
+  display: grid;
+  gap: 0;
+  margin-top: 18px;
+  padding: 0 18px;
+  border: 1px solid #e9e6dc;
+  border-radius: 14px;
+  background: #fffefa;
+  box-shadow: 0 3px 14px rgba(35, 55, 38, 0.035);
+}
+
+/* Individual information sections */
+
+.product-info-item {
+  min-width: 0;
+  border: 0;
+}
+
+.product-info-item + .product-info-item {
+  border-top: 1px solid #eae7df;
+}
+
+/* Clickable heading */
+
+.product-info-item summary {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.product-info-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.product-info-item summary::marker {
+  content: "";
+}
+
+/* Product information SVG icons */
+
+.product-info-item summary svg {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  fill: none;
+  stroke: #17632e;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Information headings */
+
+.product-info-item summary h2 {
+  min-width: 0;
+  margin: 0;
+  color: #20251f;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Expand / collapse arrow */
+
+.product-info-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #17632e;
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.product-info-item[open] .product-info-arrow {
+  transform: rotate(180deg);
+}
+
+/* Information content */
+
+.product-info-item > p {
+  margin: 0 0 14px 40px;
+  color: #424840;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Keyboard accessibility */
+
+.product-info-item summary:focus-visible {
+  outline: 2px solid #17632e;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+html[data-theme="dark"] .trust {
+  background: #17251a;
+}
+
+html[data-theme="dark"] .trust-item {
+  color: #e0e9dc;
+}
+
+html[data-theme="dark"] .trust-item + .trust-item {
+  border-color: #304638;
+}
+
+html[data-theme="dark"] .trust-item svg {
+  stroke: #a7d39c;
+}
+
+html[data-theme="dark"] .product-information {
+  background: #101c14;
+  border-color: #304638;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .product-info-item + .product-info-item {
+  border-color: #304638;
+}
+
+html[data-theme="dark"] .product-info-item summary svg {
+  stroke: #a7d39c;
+}
+
+html[data-theme="dark"] .product-info-item summary h2 {
+  color: #f0efdf;
+}
+
+html[data-theme="dark"] .product-info-arrow {
+  color: #a7d39c;
+}
+
+html[data-theme="dark"] .product-info-item > p {
+  color: #d4dfd2;
+}
+
+html[data-theme="dark"] .product-info-item summary:focus-visible {
+  outline-color: #a7d39c;
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+  /* Trust features */
+
+  .trust {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 12px;
+    padding: 12px 6px;
+  }
+
+  .trust-item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .trust-item:nth-child(n + 3) {
+    border-top: 1px solid #e3e3d8;
+    padding-top: 12px;
+  }
+
+  html[data-theme="dark"] .trust-item:nth-child(n + 3) {
+    border-color: #304638;
+  }
+
+  .trust-item svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Product information */
+
+  .product-information {
+    margin-top: 15px;
+    padding: 0 13px;
+    border-radius: 12px;
+  }
+
+  .product-info-item summary {
+    grid-template-columns: 24px minmax(0, 1fr) 18px;
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .product-info-item summary svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .product-info-item summary h2 {
+    font-size: 15px;
+  }
+
+  .product-info-arrow {
+    font-size: 18px;
+  }
+
+  .product-info-item > p {
+    margin: 0 0 12px 34px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .product-info-arrow {
+    transition: none;
+  }
+}
+
 /* ==========================================================================
    8. CART & CHECKOUT
    ========================================================================== */
@@ -2028,7 +2369,7 @@ h2 em {
   color: #752c2b;
 }
 
-.checkout-fineprint,
+
 .checkout-estimate,
 .checkout-empty {
   margin: 0;
@@ -6838,9 +7179,7 @@ html[data-theme="dark"] .checkout-line-premium > span {
 html[data-theme="dark"] .checkout-line small,
 html[data-theme="dark"] .checkout-estimate,
 html[data-theme="dark"] .checkout-empty,
-html[data-theme="dark"] .checkout-fineprint {
-  color: #b8c6b6 !important;
-}
+
 
 /* Premium summary rows */
 html[data-theme="dark"] .checkout-line-premium,
@@ -9327,4 +9666,248 @@ html[data-theme="dark"] .store-back-button:hover {
 
 html[data-theme="dark"] .store-back-button:focus-visible {
   outline-color: #d1b95f;
+}
+
+/* =========================================
+   FAQ SECTION – NORMAL MODE
+========================================= */
+
+.faq-content {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.faq-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.faq-item {
+  border: 1px solid var(--border, #deded4);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text, #24352a);
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-icon {
+  flex: 0 0 auto;
+  font-size: 22px;
+  color: #537b55;
+  transition: transform 0.2s ease;
+}
+
+.faq-item[open] .faq-icon {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  padding: 0 20px 18px;
+  color: var(--muted, #626b63);
+}
+
+.faq-answer p {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.faq-contact {
+  margin-top: 40px;
+  padding: 28px;
+  border: 1px solid var(--border, #deded4);
+  border-radius: 14px;
+  background: var(--surface, #f5f4ed);
+  color: var(--text, #24352a);
+}
+
+.faq-contact a {
+  color: #537b55;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   FAQ SECTION – DARK MODE
+========================================= */
+
+html[data-theme="dark"] .faq-item {
+  border-color: #304638;
+  background: #0d1911;
+}
+
+html[data-theme="dark"] .faq-item summary {
+  color: #f0efdf;
+}
+
+html[data-theme="dark"] .faq-icon {
+  color: #a4c99b;
+}
+
+html[data-theme="dark"] .faq-answer {
+  color: #c0cbbf;
+}
+
+html[data-theme="dark"] .faq-contact {
+  border-color: #304638;
+  background: #14251a;
+  color: #f0efdf;
+}
+
+html[data-theme="dark"] .faq-contact a {
+  color: #a4c99b;
+}
+
+
+/* =========================================
+   POLICY PAGES – NORMAL MODE
+========================================= */
+
+.page.prose {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+  color: #24352a;
+}
+
+.page.prose > h1 {
+  margin: 0 0 28px;
+  color: #234b36;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.3;
+}
+
+.page.prose h2 {
+  margin: 32px 0 14px;
+  color: #315d40;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+/* Policy paragraphs */
+.page.prose p {
+  display: block;
+  margin: 0 0 20px;
+  color: #454f47;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Policy lists */
+.page.prose ul,
+.page.prose ol {
+  margin: 12px 0 24px;
+  padding-left: 26px;
+}
+
+.page.prose li {
+  margin-bottom: 12px;
+  color: #454f47;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+/* Policy links */
+.page.prose a {
+  color: #376b43;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page.prose a:hover {
+  color: #234b36;
+}
+
+/* Eyebrow */
+.page.prose .eyebrow {
+  margin-bottom: 10px;
+  color: #537b55;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+
+/* =========================================
+   POLICY PAGES – DARK MODE
+========================================= */
+
+html[data-theme="dark"] .page.prose {
+  color: #f0efdf;
+}
+
+html[data-theme="dark"] .page.prose > h1 {
+  color: #b6d5a9;
+}
+
+html[data-theme="dark"] .page.prose h2 {
+  color: #a4c99b;
+}
+
+html[data-theme="dark"] .page.prose p,
+html[data-theme="dark"] .page.prose li {
+  color: #e0e7dc;
+  opacity: 1;
+  visibility: visible;
+}
+
+html[data-theme="dark"] .page.prose a {
+  color: #b6d5a9;
+}
+
+html[data-theme="dark"] .page.prose a:hover {
+  color: #e0efda;
+}
+
+html[data-theme="dark"] .page.prose .eyebrow {
+  color: #a4c99b;
+}
+
+
+/* =========================================
+   POLICY PAGES – MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .page.prose {
+    padding: 32px 18px 44px;
+  }
+
+  .page.prose > h1 {
+    margin-bottom: 22px;
+    font-size: 28px;
+  }
+
+  .page.prose h2 {
+    margin-top: 26px;
+    font-size: 19px;
+  }
+
+  .page.prose p,
+  .page.prose li {
+    font-size: 15px;
+    line-height: 1.85;
+  }
 }
