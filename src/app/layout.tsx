@@ -18,6 +18,29 @@ const siteUrl = (
 const ogImage =
   "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg";
 
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  "@id": `${siteUrl}/#organization`,
+  name: "Pickle Fusion",
+  url: siteUrl,
+  description:
+    "Authentic homemade Andhra veg and non-veg pickles from Vijayawada, India.",
+  sameAs: ["https://www.instagram.com/picklefusion.in"],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "Customer Service",
+    email: "picklefusion.store@gmail.com",
+    telephone: "+918885851441",
+  },
+  hasMerchantReturnPolicy: {
+    "@type": "MerchantReturnPolicy",
+    "@id": `${siteUrl}/refund-policy#return-policy`,
+    applicableCountry: "IN",
+    merchantReturnLink: `${siteUrl}/refund-policy`,
+  },
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
@@ -88,6 +111,13 @@ export default function RootLayout({
         />
       </head>
       <body className={cormorant.variable}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+
         <StoreChrome header={<StoreHeader />} footer={<StoreFooter />}>
           {children}
         </StoreChrome>

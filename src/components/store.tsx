@@ -324,7 +324,7 @@ export function StoreFooter() {
   ];
 
   const socialLinks = [
-    { label: "Instagram", href: "https://instagram.com/picklefusion" },
+    { label: "Instagram", href: "https://www.instagram.com/picklefusion.in" },
     { label: "Facebook", href: "https://facebook.com/" },
     { label: "WhatsApp", href: "https://wa.me/918885851441" },
     { label: "YouTube", href: "https://youtube.com/" },
@@ -488,7 +488,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         {p.imageUrl ? (
           <Image
             src={p.imageUrl}
-            alt={`${p.name} pickle product photo`}
+            alt={`${p.name} ${p.category} - Pickle Fusion`}
             width={300}
             height={300}
             sizes="(max-width: 768px) 100vw, 300px"
@@ -693,9 +693,11 @@ export function Catalog({
 export function ProductDetail({
   product: p,
   relatedProducts = [],
+  categorySlug,
 }: {
   product: Product;
   relatedProducts?: Product[];
+  categorySlug?: string;
 }) {
   const [variant, setVariant] = useState(0);
   const [qty, setQty] = useState(1);
@@ -771,7 +773,7 @@ export function ProductDetail({
           {p.imageUrl ? (
             <Image
               src={p.imageUrl}
-              alt={`${p.name} - homemade Andhra food product by Pickle Fusion`}
+              alt={`${p.name} ${p.category} - Pickle Fusion`}
               width={600}
               height={600}
               sizes="(max-width: 768px) 100vw, 600px"
@@ -806,7 +808,7 @@ export function ProductDetail({
                   {item.imageUrl ? (
                     <Image
                       src={item.imageUrl}
-                      alt={`${item.name} - Pickle Fusion`}
+                      alt={`${item.name} ${item.category} - Pickle Fusion`}
                       width={200}
                       height={200}
                       sizes="(max-width: 600px) 25vw, 140px"
@@ -837,15 +839,11 @@ export function ProductDetail({
           <span aria-hidden="true">/</span>
           <Link href="/shop">Shop</Link>
           <span aria-hidden="true">/</span>
-          <Link
-            href={`/categories/${p.category
-              .toLowerCase()
-              .trim()
-              .replace(/&/g, "and")
-              .replace(/\s+/g, "-")}`}
-          >
-            {p.category}
-          </Link>
+          {categorySlug ? (
+            <Link href={`/categories/${categorySlug}`}>{p.category}</Link>
+          ) : (
+            <span>{p.category}</span>
+          )}
           <span aria-hidden="true">/</span>
           <span aria-current="page">{p.name}</span>
         </nav>

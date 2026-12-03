@@ -553,12 +553,6 @@ html[data-theme="dark"] .pf-chart-point {
   width: 100%;
 }
 
-.inventory-page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 24px;
-}
 
 .inventory-page-header h1 {
   margin: 6px 0 0;
@@ -877,13 +871,6 @@ html[data-theme="dark"] .pf-chart-point {
 
 /* ACTION */
 
-.inventory-trash {
-  border: 0;
-  background: transparent;
-  color: #d44b3b;
-  font-size: 20px;
-  cursor: pointer;
-}
 
 .inventory-trash:disabled {
   opacity: 0.8;
@@ -1163,13 +1150,6 @@ html[data-theme="dark"] .pf-chart-point {
 
 /* HEADER */
 
-.pf-products-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 26px;
-}
 
 .pf-products-breadcrumb strong {
   color: #17231e;
@@ -2453,10 +2433,6 @@ html[data-theme="dark"] .pf-add-product-button:active {
     padding: 20px 12px 30px;
   }
 
-  .pf-products-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 
   .pf-products-header h1 {
     font-size: 30px;
@@ -4217,10 +4193,6 @@ html[data-theme="dark"] .pf-notification-button:hover {
     height: 34px;
   }
 
-  .admin-theme-switch {
-    width: 65px;
-    height: 34px;
-  }
 
   .admin-theme-switch span {
     width: 27px;
@@ -4426,11 +4398,6 @@ html[data-theme="dark"] .pf-notification-button:hover {
     font-size: 10px;
   }
 
-  .pf-period {
-    gap: 4px;
-    padding: 7px;
-    font-size: 9px;
-  }
 
   .pf-sales-summary {
     gap: 24px;
@@ -6267,16 +6234,6 @@ html[data-theme="dark"] .pf-notification-button:hover {
   outline: 3px solid rgb(16 87 58 / 25%);
   outline-offset: 2px;
 }
-.pf-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
-  border-radius: 50%;
-  display: inline-block;
-  animation: pf-spin 0.7s linear infinite;
-  flex-shrink: 0;
-}
 
 @keyframes pf-spin {
   to {
@@ -7242,9 +7199,6 @@ summary {
     padding: 22px 18px;
   }
 
-  .pf-products-header {
-    align-items: flex-start;
-  }
 
   .pf-form-top,
   .pf-edit-top {
@@ -7294,11 +7248,6 @@ summary {
   }
   /* Inventory */
 
-  .inventory-page-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 14px;
-  }
 
   .inventory-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7362,10 +7311,6 @@ summary {
     padding: 20px 14px 30px;
   }
 
-  .pf-products-header {
-    flex-direction: column;
-    gap: 16px;
-  }
 
   .pf-products-header h1 {
     font-size: 31px;
@@ -7530,9 +7475,6 @@ summary {
     flex-wrap: wrap;
   }
 
-  .pf-period {
-    max-width: 100%;
-  }
 
   .pf-category-content {
     justify-content: center;
@@ -10581,4 +10523,486 @@ button[data-pending]::before {
   border-radius: 50%;
   vertical-align: -2px;
   animation: admin-spin 0.7s linear infinite;
+}
+
+
+/* =========================================================
+   PICKLE FUSION ADMIN — FINAL MOBILE RESPONSIVE OVERRIDES
+   Desktop and tablet styles remain unchanged.
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  /* 1. Prevent horizontal page overflow */
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body:has(.admin-root) {
+    overflow-x: hidden;
+  }
+
+  .admin-root,
+  .admin-main,
+  .admin-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* 2. Reset desktop and old mobile sidebar */
+
+  .admin-root {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  .admin-sidebar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    padding: 10px 12px !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+
+    box-sizing: border-box;
+    overflow: visible !important;
+  }
+
+  /* 3. Brand / logo */
+
+  .admin-brand {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start !important;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 48px !important;
+
+    padding: 5px 4px !important;
+    box-sizing: border-box;
+  }
+
+  .admin-brand-logo {
+    width: 115px !important;
+    height: auto !important;
+    max-height: 45px;
+
+    transform: none !important;
+    object-fit: contain;
+  }
+
+  /* 4. Horizontal navigation */
+
+  .admin-sidebar nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+
+    width: 100% !important;
+    min-width: 0;
+
+    gap: 5px !important;
+    padding: 5px 0 8px !important;
+
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .admin-sidebar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-sidebar nav a,
+  .admin-nav-link {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: max-content;
+
+    min-height: 38px;
+    padding: 9px 11px !important;
+
+    font-size: 12px !important;
+    white-space: nowrap !important;
+
+    border-radius: 7px;
+  }
+
+  .admin-nav-link span {
+    display: inline !important;
+    font-size: inherit !important;
+  }
+
+  .admin-nav-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  /* 5. Theme and sign-out actions */
+
+  .admin-sidebar form {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  .admin-sidebar-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 5px;
+    margin: 0 !important;
+  }
+
+  .admin-signout {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: auto !important;
+    min-height: 36px;
+    padding: 7px 9px !important;
+
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  .admin-signout span {
+    font-size: 12px !important;
+  }
+
+  .admin-theme-icon-button {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+  }
+
+  .admin-sidebar-image {
+    display: none !important;
+  }
+
+  /* 6. Main dashboard */
+
+  .admin-main {
+    display: block !important;
+    position: relative;
+
+    padding: 0 !important;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+
+  .admin-content {
+    display: block;
+    padding: 18px 12px !important;
+    margin: 0 !important;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+
+  .admin-content h1 {
+    font-size: 25px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  /* 7. Overview */
+
+  .pf-overview {
+    width: 100% !important;
+    max-width: 100%;
+    padding: 18px 12px 25px !important;
+    box-sizing: border-box;
+  }
+
+  .pf-header {
+    min-height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pf-header-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .pf-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  .pf-tables-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .pf-tables-grid > * {
+    grid-column: auto !important;
+    min-width: 0;
+  }
+
+  .pf-charts-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .pf-sales-toolbar,
+  .pf-sales-summary {
+    gap: 12px;
+  }
+
+  .pf-sales-chart {
+    max-width: 100%;
+  }
+
+  /* 8. Products */
+
+  .pf-products-page {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 12px 28px !important;
+    box-sizing: border-box;
+  }
+
+
+  .pf-products-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .pf-filter,
+  .pf-search,
+  .pf-export-button,
+  .pf-add-product-button {
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .pf-form-top,
+  .pf-edit-top {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* 9. Inventory */
+
+  .inventory-page {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .inventory-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px;
+  }
+
+  .inventory-summary-card {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .inventory-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .inventory-filters {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .inventory-search,
+  .inventory-filters select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .inventory-table-card {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .inventory-table-header,
+  .inventory-table-row {
+    min-width: 850px;
+  }
+
+  .inventory-bulk-bar {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .inventory-bulk-controls,
+  .inventory-save-area {
+    width: 100%;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  /* 10. Customers and orders */
+
+  .customers-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .customers-toolbar,
+  .pf-orders-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .customers-search,
+  .customers-date-filter,
+  .customers-export-button {
+    width: 100%;
+  }
+
+  .pf-orders-toolbar {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .pf-order-details {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .pf-detail-section {
+    border-right: 0 !important;
+  }
+
+  .pf-order-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* 11. Coupons and forms */
+
+  .admin-coupon-add-form,
+  .admin-coupon-inline-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 14px;
+  }
+
+  .admin-form {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-form input,
+  .admin-form textarea,
+  .admin-form select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* 12. Tables: scroll inside the table, not the page */
+
+  .customers-table-scroll,
+  .pf-items-table-wrap,
+  .inventory-table-card {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+
+  /* 13. General responsive safety */
+
+  .admin-root *,
+  .admin-main *,
+  .admin-content * {
+    min-width: 0;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+}
+
+/* Extra small phones */
+
+@media (max-width: 380px) {
+
+  .admin-content {
+    padding: 14px 10px !important;
+  }
+
+  .admin-sidebar {
+    padding: 9px 10px !important;
+  }
+
+  .admin-brand-logo {
+    width: 100px !important;
+  }
+
+  .admin-sidebar nav a,
+  .admin-nav-link {
+    padding: 8px 9px !important;
+    font-size: 11px !important;
+  }
+
+  .pf-overview {
+    padding: 14px 9px 22px !important;
+  }
+
+  .pf-stats-grid,
+  .inventory-summary,
+  .customers-stats {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .admin-content h1 {
+    font-size: 23px;
+  }
 }

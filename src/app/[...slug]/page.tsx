@@ -947,43 +947,44 @@ export default async function Route({
         : {}),
     };
 
-    const categorySlug = product.category
-      .toLowerCase()
-      .trim()
-      .replace(/&/g, "and")
-      .replace(/\s+/g, "-");
+    const categories = await listCategories();
+    const category = categories.find((item) => item.name === product.category);
 
-    const categoryUrl = `${siteUrl}/categories/${categorySlug}`;
+    const breadcrumbItems = [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Shop",
+        item: `${siteUrl}/shop`,
+      },
+      ...(category
+        ? [
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: category.name,
+              item: `${siteUrl}/categories/${category.slug}`,
+            },
+          ]
+        : []),
+      {
+        "@type": "ListItem",
+        position: category ? 4 : 3,
+        name: product.name,
+        item: productUrl,
+      },
+    ];
 
     const breadcrumb = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: siteUrl,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Shop",
-          item: `${siteUrl}/shop`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: product.category,
-          item: categoryUrl,
-        },
-        {
-          "@type": "ListItem",
-          position: 4,
-          name: product.name,
-          item: productUrl,
-        },
-      ],
+      itemListElement: breadcrumbItems,
     };
     const allProducts = await listProducts();
 
@@ -1009,7 +1010,11 @@ export default async function Route({
             __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c"),
           }}
         />
-        <ProductDetail product={product} relatedProducts={relatedProducts} />
+        <ProductDetail
+          product={product}
+          relatedProducts={relatedProducts}
+          categorySlug={category?.slug}
+        />
       </>
     );
   }
