@@ -77,7 +77,6 @@ input {
   text-transform: uppercase;
 }
 
-
 h2 em {
   color: #e4c786;
   font-weight: 500;
@@ -498,7 +497,7 @@ html[data-theme="dark"] .crumb [aria-current="page"] {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  animation: hero-image-fade 250ms ease;
+  animation: hero-image-fade 1000ms ease;
 }
 
 @keyframes hero-image-fade {
@@ -901,7 +900,6 @@ html[data-theme="dark"] .crumb [aria-current="page"] {
   white-space: nowrap;
 }
 
-
 .searchbox {
   display: flex;
   align-items: center;
@@ -998,7 +996,6 @@ html[data-theme="dark"] .crumb [aria-current="page"] {
 .searchbox button:active {
   transform: scale(0.9);
 }
-
 
 /* Veg / Non-veg filter */
 .pf-food-filter {
@@ -1661,7 +1658,6 @@ html[data-theme="dark"] .crumb [aria-current="page"] {
   display: none !important;
 }
 
-
 /* =========================================
    PRODUCT INFORMATION CARD
 ========================================= */
@@ -2074,13 +2070,11 @@ html[data-theme="dark"] .product-info-item summary:focus-visible {
   outline-color: #a7d39c;
 }
 
-
 /* =========================================
    MOBILE RESPONSIVE
 ========================================= */
 
 @media (max-width: 600px) {
-
   /* Trust features */
 
   .trust {
@@ -2140,7 +2134,6 @@ html[data-theme="dark"] .product-info-item summary:focus-visible {
     line-height: 1.6;
   }
 }
-
 
 /* =========================================
    REDUCED MOTION
@@ -2207,7 +2200,6 @@ html[data-theme="dark"] .product-info-item summary:focus-visible {
   display: block;
   border-radius: inherit;
 }
-
 
 /* Restore original cart typography */
 
@@ -2338,7 +2330,10 @@ html[data-theme="dark"] .product-info-item summary:focus-visible {
   margin-top: 0;
   margin-bottom: 18px;
   color: #173f2e;
-  font: 600 22px "Playfair Display", Georgia, serif;
+  font:
+    600 22px "Playfair Display",
+    Georgia,
+    serif;
 }
 
 .summary > div {
@@ -2488,8 +2483,6 @@ html[data-theme="dark"] .product-info-item summary:focus-visible {
   }
 }
 
-
-
 /* ---- Checkout layout ---- */
 
 .checkout-layout {
@@ -2617,7 +2610,6 @@ html[data-theme="dark"] .product-info-item summary:focus-visible {
   background: #fbefed;
   color: #752c2b;
 }
-
 
 .checkout-estimate,
 .checkout-empty {
@@ -7141,7 +7133,6 @@ html[data-theme="dark"] .stock-status--out {
 
 /* ---- Cart & checkout ---- */
 
-
 /* =====================================================
    CART - DARK MODE
    ===================================================== */
@@ -7300,7 +7291,6 @@ html[data-theme="dark"] .sticky-buy {
   background: #0b1d14;
   color: #f1ecdf;
 }
-
 
 /* =========================================
    CHECKOUT - DARK MODE
@@ -7514,7 +7504,6 @@ html[data-theme="dark"] .checkout-page {
   color: #f0efdf;
   background: #0d1911;
 }
-
 
 /* ---- Footer ---- */
 
@@ -8027,144 +8016,143 @@ html[data-theme="dark"] .pf-write-review,
   }
 
   /* Header & navigation */
-@media (max-width: 640px) {
+  @media (max-width: 640px) {
+    /* Header */
+    .header {
+      height: 67px;
+      min-height: 67px;
+    }
 
-  /* Header */
-  .header {
-    height: 67px;
-    min-height: 67px;
-  }
+    /* Main header alignment */
+    .nav {
+      height: 67px;
+      min-height: 67px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
 
-  /* Main header alignment */
-  .nav {
-    height: 67px;
-    min-height: 67px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    position: relative;
-  }
+    /* Menu button */
+    .menu {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      margin: 0;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: var(--green);
+      font-size: 21px;
+    }
 
-  /* Menu button */
-  .menu {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    margin: 0;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: var(--green);
-    font-size: 21px;
-  }
+    /* Logo */
+    .wordmark {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      line-height: 1;
+    }
 
-  /* Logo */
-  .wordmark {
-    flex: 1;
-    min-width: 0;
-    text-align: center;
-    font-size: 16px;
-    letter-spacing: 1px;
-    white-space: nowrap;
-    line-height: 1;
-  }
+    .wordmark small {
+      font-size: 9px;
+      margin-top: 5px;
+    }
 
-  .wordmark small {
-    font-size: 9px;
-    margin-top: 5px;
-  }
+    /* Header action icons */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 0 0 auto;
+      gap: 12px;
+      margin-left: 0;
+    }
 
-  /* Header action icons */
-  .header-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex: 0 0 auto;
-    gap: 12px;
-    margin-left: 0;
-  }
+    .header-actions > * {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-  .header-actions > * {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+    /* Icon press feel */
+    .header-actions a:active,
+    .header-actions button:active,
+    .menu:active {
+      transform: scale(0.88);
+      opacity: 0.8;
+      background: transparent !important;
+    }
 
-  /* Icon press feel */
-  .header-actions a:active,
-  .header-actions button:active,
-  .menu:active {
-    transform: scale(0.88);
-    opacity: 0.8;
-    background: transparent !important;
-  }
+    /* Mobile navigation dropdown */
+    .nav nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px 24px;
+      background: #fffdf9;
+      box-shadow: 0 9px 12px #0001;
+      z-index: 100;
+    }
 
-  /* Mobile navigation dropdown */
-  .nav nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 20px 24px;
-    background: #fffdf9;
-    box-shadow: 0 9px 12px #0001;
-    z-index: 100;
-  }
+    .nav nav.open,
+    .nav-open .nav nav {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
 
-  .nav nav.open,
-  .nav-open .nav nav {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
+    .nav nav a {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 0;
+      border-bottom: 1px solid #eee7dc;
+      color: var(--green);
+      background: transparent !important;
+    }
 
-  .nav nav a {
-    width: 100%;
-    min-height: 48px;
-    padding: 13px 0;
-    border-bottom: 1px solid #eee7dc;
-    color: var(--green);
-    background: transparent !important;
-  }
+    .nav nav a:hover {
+      color: var(--red);
+    }
 
-  .nav nav a:hover {
-    color: var(--red);
-  }
+    .nav nav a:active {
+      transform: scale(0.98);
+      opacity: 0.8;
+      background: transparent !important;
+    }
 
-  .nav nav a:active {
-    transform: scale(0.98);
-    opacity: 0.8;
-    background: transparent !important;
-  }
+    /* Dark mode */
+    html[data-theme="dark"] .menu {
+      color: #fff;
+    }
 
-  /* Dark mode */
-  html[data-theme="dark"] .menu {
-    color: #fff;
-  }
+    html[data-theme="dark"] .nav nav {
+      background: var(--deep);
+    }
 
-  html[data-theme="dark"] .nav nav {
-    background: var(--deep);
-  }
+    html[data-theme="dark"] .nav nav a {
+      color: #fff;
+      border-bottom-color: #29392d;
+    }
 
-  html[data-theme="dark"] .nav nav a {
-    color: #fff;
-    border-bottom-color: #29392d;
+    html[data-theme="dark"] .nav nav a:hover {
+      color: var(--gold);
+    }
   }
-
-  html[data-theme="dark"] .nav nav a:hover {
-    color: var(--gold);
-  }
-}
 
   /* Hero */
   .hero {
@@ -8195,7 +8183,6 @@ html[data-theme="dark"] .pf-write-review,
     );
     pointer-events: none;
   }
-
 
   /* Home sections */
   .section {
@@ -9846,7 +9833,6 @@ html[data-theme="dark"] .pf-write-review,
   }
 }
 
-
 /* ---- Universal Back Navigation ---- */
 
 .store-back-wrap {
@@ -9990,7 +9976,6 @@ html[data-theme="dark"] .store-back-button:focus-visible {
   font-weight: 600;
 }
 
-
 /* =========================================
    FAQ SECTION – DARK MODE
 ========================================= */
@@ -10021,7 +10006,6 @@ html[data-theme="dark"] .faq-contact {
 html[data-theme="dark"] .faq-contact a {
   color: #a4c99b;
 }
-
 
 /* =========================================
    POLICY PAGES – NORMAL MODE
@@ -10095,7 +10079,6 @@ html[data-theme="dark"] .faq-contact a {
   letter-spacing: 2px;
 }
 
-
 /* =========================================
    POLICY PAGES – DARK MODE
 ========================================= */
@@ -10131,7 +10114,6 @@ html[data-theme="dark"] .page.prose .eyebrow {
   color: #a4c99b;
 }
 
-
 /* =========================================
    POLICY PAGES – MOBILE RESPONSIVE
 ========================================= */
@@ -10155,5 +10137,392 @@ html[data-theme="dark"] .page.prose .eyebrow {
   .page.prose li {
     font-size: 15px;
     line-height: 1.85;
+  }
+}
+
+/* =========================================
+   PICKLE FUSION - PREMIUM LOADING SCREEN
+========================================= */
+
+.pf-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
+}
+
+/* =========================================
+   LIGHT MODE
+========================================= */
+
+.pf-loading-screen.light {
+  background: #f7f0df;
+  color: #30251d;
+}
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+.pf-loading-screen.dark {
+  background: #092419;
+  color: #f1ebd8;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.pf-loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+  text-align: center;
+}
+
+/* =========================================
+   ORIGINAL PICKLE FUSION WORDMARK
+========================================= */
+
+.pf-loading-wordmark {
+  display: block;
+  color: var(--green);
+  font:
+    700 23px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 1.5px;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.pf-loading-wordmark:hover {
+  opacity: 0.78;
+}
+
+.pf-loading-wordmark i {
+  color: var(--red);
+  font-style: normal;
+}
+
+.pf-loading-wordmark small {
+  display: block;
+  margin-top: 8px;
+  font:
+    italic 11px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 0.4px;
+}
+
+/* LIGHT MODE LOGO */
+
+.pf-loading-screen.light .pf-loading-wordmark {
+  color: var(--green);
+}
+
+.pf-loading-screen.light .pf-loading-wordmark i {
+  color: var(--red);
+}
+
+.pf-loading-screen.light .pf-loading-wordmark small {
+  color: var(--green);
+}
+
+/* DARK MODE LOGO */
+
+.pf-loading-screen.dark .pf-loading-wordmark {
+  color: #f1ebd8;
+}
+
+.pf-loading-screen.dark .pf-loading-wordmark i {
+  color: #d9c16c;
+}
+
+.pf-loading-screen.dark .pf-loading-wordmark small {
+  color: #c9c7a9;
+}
+
+/* =========================================
+   PREMIUM GOLD DIVIDER
+========================================= */
+
+.pf-loading-divider {
+  width: 58px;
+  height: 2px;
+  flex-shrink: 0;
+  background: #b99a52;
+  margin: 30px 0 28px;
+  border-radius: 10px;
+}
+
+/* =========================================
+   MAIN LOADING HEADING
+========================================= */
+
+.pf-loading-heading {
+  width: 100%;
+  margin: 0 0 32px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+
+/* NORMAL MODE - GREEN */
+
+.pf-loading-screen.light .pf-loading-heading {
+  color: var(--green);
+}
+
+/* DARK MODE - WHITE */
+
+.pf-loading-screen.dark .pf-loading-heading {
+  color: #ffffff;
+}
+
+/* =========================================
+   PROGRESS TRACK
+========================================= */
+
+.pf-progress-track {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 50px;
+}
+
+/* LIGHT TRACK */
+
+.pf-loading-screen.light .pf-progress-track {
+  background: #ded3b9;
+}
+
+/* DARK TRACK */
+
+.pf-loading-screen.dark .pf-progress-track {
+  background: #344b3b;
+}
+
+/* =========================================
+   ANIMATED PROGRESS BAR
+========================================= */
+
+.pf-progress-bar {
+  position: absolute;
+  top: 0;
+  left: -35%;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  will-change: left;
+  animation: pf-smooth-loading 2s ease-in-out infinite;
+}
+
+/* LIGHT MODE - GREEN GRADIENT */
+
+.pf-loading-screen.light .pf-progress-bar {
+  background: linear-gradient(90deg, #286b27, #63a83b, #b6d65c);
+  box-shadow:
+    0 0 10px rgba(73, 151, 43, 0.35),
+    0 0 16px rgba(73, 151, 43, 0.2);
+}
+
+/* DARK MODE - LIME GRADIENT */
+
+.pf-loading-screen.dark .pf-progress-bar {
+  background: linear-gradient(90deg, #76b82a, #b6d943, #d8ec73);
+  box-shadow:
+    0 0 12px rgba(181, 217, 67, 0.4),
+    0 0 18px rgba(181, 217, 67, 0.2);
+}
+
+/* =========================================
+   SUBTITLE - BELOW PROGRESS BAR
+========================================= */
+
+.pf-loading-subtitle {
+  margin: 24px 0 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.3px;
+
+  line-height: 1.5;
+}
+
+/* NORMAL MODE - RED */
+
+.pf-loading-screen.light .pf-loading-subtitle {
+  color: var(--red);
+}
+
+/* DARK MODE - GOLD */
+
+.pf-loading-screen.dark .pf-loading-subtitle {
+  color: #d9c16c;
+}
+
+/* =========================================
+   PROGRESS ANIMATION
+========================================= */
+
+@keyframes pf-smooth-loading {
+  0% {
+    left: -35%;
+  }
+
+  100% {
+    left: 100%;
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .pf-loading-screen {
+    padding: 24px;
+  }
+
+  .pf-loading-content {
+    max-width: 90%;
+  }
+
+  .pf-loading-wordmark {
+    font-size: 21px;
+  }
+
+  .pf-loading-divider {
+    margin: 27px 0 25px;
+  }
+
+  .pf-loading-heading {
+    font-size: clamp(21px, 4vw, 32px);
+    margin-bottom: 28px;
+  }
+
+  .pf-loading-subtitle {
+    font-size: 16px;
+    margin-top: 21px;
+  }
+
+  .pf-progress-track {
+    max-width: 440px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+  .pf-loading-screen {
+    padding: 20px;
+  }
+
+  .pf-loading-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .pf-loading-wordmark {
+    font-size: 19px;
+    letter-spacing: 1.2px;
+  }
+
+  .pf-loading-wordmark small {
+    font-size: 10px;
+  }
+
+  .pf-loading-divider {
+    width: 48px;
+    margin: 24px 0;
+  }
+
+  .pf-loading-heading {
+    font-size: clamp(14px, 4.2vw, 19px);
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+    margin-bottom: 24px;
+  }
+
+  .pf-progress-track {
+    width: 100%;
+    max-width: 100%;
+    height: 5px;
+  }
+
+  .pf-loading-subtitle {
+    font-size: 14px;
+    margin-top: 18px;
+    letter-spacing: 0.1px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .pf-loading-screen {
+    padding: 15px;
+  }
+
+  .pf-loading-wordmark {
+    font-size: 18px;
+  }
+
+  .pf-loading-heading {
+    font-size: 13px;
+    letter-spacing: -0.4px;
+  }
+
+  .pf-loading-subtitle {
+    font-size: 12px;
+  }
+
+  .pf-progress-track {
+    height: 4px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY - REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-progress-bar {
+    animation: none;
+    left: 0;
+    width: 65%;
+  }
+
+  .pf-loading-screen {
+    transition: none;
   }
 }

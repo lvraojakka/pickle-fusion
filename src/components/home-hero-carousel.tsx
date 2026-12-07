@@ -16,7 +16,7 @@ export default function HomeHeroCarousel({ images }: HomeHeroCarouselProps) {
 
     const interval = setInterval(() => {
       setActiveIndex((current) => (current + 1) % validImages.length);
-    }, 4000);
+    }, 7000);
 
     return () => clearInterval(interval);
   }, [validImages.length]);

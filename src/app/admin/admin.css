@@ -10482,34 +10482,6 @@ summary {
   background: var(--dm-surface-3);
 }
 
-/* ---------- Admin route loading ---------- */
-
-.admin-route-loading {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  background: #f5f3ee;
-}
-
-.admin-route-loading span {
-  width: 34px;
-  height: 34px;
-  border: 3px solid #dcd9cf;
-  border-top-color: #176b47;
-  border-radius: 50%;
-  animation: admin-spin 0.8s linear infinite;
-}
-
-:root[data-theme="dark"] .admin-route-loading {
-  background: var(--dm-page);
-}
-
-:root[data-theme="dark"] .admin-route-loading span {
-  border-color: var(--dm-border-strong);
-  border-top-color: var(--dm-brand);
-}
-
 /* ---------- Pending submit buttons ---------- */
 
 button[data-pending]::before {
@@ -11004,5 +10976,575 @@ button[data-pending]::before {
 
   .admin-content h1 {
     font-size: 23px;
+  }
+}
+
+
+/* =========================================
+   PICKLE FUSION - PREMIUM ADMIN LOADER
+========================================= */
+
+.pf-admin-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
+}
+
+/* =========================================
+   NORMAL MODE - PREMIUM IVORY
+========================================= */
+
+.pf-admin-loader.light {
+  background: #FBF7EC;
+  color: #30251D;
+}
+
+/* =========================================
+   DARK MODE - FOREST GREEN
+========================================= */
+
+.pf-admin-loader.dark {
+  background: #092419;
+  color: #F1EBD8;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.pf-admin-loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 540px;
+
+  text-align: center;
+
+  animation: pf-admin-entrance 0.7s ease both;
+}
+
+/* =========================================
+   ORIGINAL PICKLE FUSION WORDMARK
+========================================= */
+
+.pf-admin-wordmark {
+  display: block;
+
+  font:
+    700 26px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 1.7px;
+  line-height: 1;
+
+  text-align: center;
+}
+
+/* =========================================
+   WORDMARK - NORMAL MODE
+========================================= */
+
+.pf-admin-loader.light .pf-admin-wordmark {
+  color: #16452F;
+}
+
+.pf-admin-loader.light .pf-admin-wordmark i {
+  color: #963D49;
+  font-style: normal;
+}
+
+.pf-admin-loader.light .pf-admin-wordmark small {
+  display: block;
+
+  margin-top: 9px;
+
+  color: #426448;
+
+  font:
+    italic 12px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 0.4px;
+}
+
+/* =========================================
+   WORDMARK - DARK MODE
+========================================= */
+
+.pf-admin-loader.dark .pf-admin-wordmark {
+  color: #F1EBD8;
+}
+
+.pf-admin-loader.dark .pf-admin-wordmark i {
+  color: #D9C16C;
+  font-style: normal;
+}
+
+.pf-admin-loader.dark .pf-admin-wordmark small {
+  display: block;
+
+  margin-top: 9px;
+
+  color: #C9C7A9;
+
+  font:
+    italic 12px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 0.4px;
+}
+
+/* =========================================
+   GOLD DIVIDER
+========================================= */
+
+.pf-admin-divider {
+  width: 55px;
+  height: 2px;
+
+  margin: 32px 0 28px;
+
+  border-radius: 10px;
+  background: #B58B3B;
+}
+
+/* =========================================
+   ADMIN LABEL
+========================================= */
+
+.pf-admin-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 9px 19px;
+
+  border: 1px solid;
+  border-radius: 30px;
+
+  font:
+    600 10px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 2.2px;
+}
+
+/* NORMAL MODE BADGE */
+
+.pf-admin-loader.light .pf-admin-label {
+  color: #245C3B;
+  background: #E8EEDC;
+  border-color: #C5D3B6;
+}
+
+/* DARK MODE BADGE */
+
+.pf-admin-loader.dark .pf-admin-label {
+  color: #D9C16C;
+  background: rgba(217, 193, 108, 0.07);
+  border-color: rgba(185, 154, 82, 0.45);
+}
+
+/* =========================================
+   MAIN HEADING
+========================================= */
+
+.pf-admin-heading {
+  margin: 30px 0 0;
+
+  font:
+    600 clamp(36px, 4vw, 46px)
+    "Playfair Display",
+    Georgia,
+    serif;
+
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+}
+
+/* NORMAL MODE - DEEP GREEN */
+
+.pf-admin-loader.light .pf-admin-heading {
+  color: #16452F;
+}
+
+/* DARK MODE - WHITE */
+
+.pf-admin-loader.dark .pf-admin-heading {
+  color: #FFFFFF;
+}
+
+/* =========================================
+   SUBTITLE
+========================================= */
+
+.pf-admin-subtitle {
+  margin: 14px 0 40px;
+
+  font:
+    italic 17px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 0.2px;
+  line-height: 1.5;
+}
+
+/* NORMAL MODE - WARM BROWN */
+
+.pf-admin-loader.light .pf-admin-subtitle {
+  color: #76543E;
+}
+
+/* DARK MODE - GOLD */
+
+.pf-admin-loader.dark .pf-admin-subtitle {
+  color: #D9C16C;
+}
+
+/* =========================================
+   PROGRESS SECTION
+========================================= */
+
+.pf-admin-progress-section {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* PROGRESS LABELS */
+
+.pf-admin-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 12px;
+  margin-bottom: 14px;
+
+  font:
+    600 10px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 1.1px;
+}
+
+/* NORMAL MODE LABELS */
+
+.pf-admin-loader.light .pf-admin-progress-info {
+  color: #76543E;
+}
+
+/* DARK MODE LABELS */
+
+.pf-admin-loader.dark .pf-admin-progress-info {
+  color: #C9C7A9;
+}
+
+/* STATUS */
+
+.pf-admin-status {
+  font-weight: 700;
+}
+
+.pf-admin-loader.light .pf-admin-status {
+  color: #24633C;
+}
+
+.pf-admin-loader.dark .pf-admin-status {
+  color: #D9C16C;
+}
+
+/* =========================================
+   PROGRESS TRACK
+========================================= */
+
+.pf-admin-progress-track {
+  position: relative;
+
+  width: 100%;
+  height: 6px;
+
+  overflow: hidden;
+  border-radius: 50px;
+}
+
+/* NORMAL MODE */
+
+.pf-admin-loader.light .pf-admin-progress-track {
+  background: #E5DDC9;
+}
+
+/* DARK MODE */
+
+.pf-admin-loader.dark .pf-admin-progress-track {
+  background: #344B3B;
+}
+
+/* =========================================
+   ANIMATED PROGRESS BAR
+========================================= */
+
+.pf-admin-progress-bar {
+  position: absolute;
+  top: 0;
+  left: -35%;
+
+  width: 35%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  animation: pf-admin-progress 2s ease-in-out infinite;
+  will-change: left;
+}
+
+/* NORMAL MODE - RICH GREEN */
+
+.pf-admin-loader.light .pf-admin-progress-bar {
+  background: linear-gradient(
+    90deg,
+    #286B3C,
+    #34834A,
+    #83B94F
+  );
+
+  box-shadow:
+    0 0 10px rgba(52, 131, 74, 0.35),
+    0 0 18px rgba(52, 131, 74, 0.15);
+}
+
+/* DARK MODE - LIME GREEN */
+
+.pf-admin-loader.dark .pf-admin-progress-bar {
+  background: linear-gradient(
+    90deg,
+    #76B82A,
+    #B6D943,
+    #D8EC73
+  );
+
+  box-shadow:
+    0 0 14px rgba(181, 217, 67, 0.4),
+    0 0 20px rgba(181, 217, 67, 0.2);
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.pf-admin-footer {
+  margin-top: 42px;
+
+  font:
+    600 10px "Playfair Display",
+    Georgia,
+    serif;
+
+  letter-spacing: 2px;
+}
+
+.pf-admin-footer span {
+  padding: 0 5px;
+  color: #B58B3B;
+}
+
+/* NORMAL MODE */
+
+.pf-admin-loader.light .pf-admin-footer {
+  color: #765F45;
+}
+
+/* DARK MODE */
+
+.pf-admin-loader.dark .pf-admin-footer {
+  color: #C9C7A9;
+}
+
+/* =========================================
+   PROGRESS ANIMATION
+========================================= */
+
+@keyframes pf-admin-progress {
+  0% {
+    left: -35%;
+  }
+
+  100% {
+    left: 100%;
+  }
+}
+
+/* =========================================
+   ENTRANCE ANIMATION
+========================================= */
+
+@keyframes pf-admin-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .pf-admin-loader-content {
+    max-width: 90%;
+  }
+
+  .pf-admin-wordmark {
+    font-size: 23px;
+  }
+
+  .pf-admin-heading {
+    font-size: 36px;
+  }
+
+  .pf-admin-progress-section {
+    max-width: 380px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+  .pf-admin-loader {
+    padding: 20px;
+  }
+
+  .pf-admin-loader-content {
+    max-width: 100%;
+  }
+
+  .pf-admin-wordmark {
+    font-size: 21px;
+    letter-spacing: 1.4px;
+  }
+
+  .pf-admin-wordmark small {
+    font-size: 10px;
+  }
+
+  .pf-admin-divider {
+    width: 48px;
+    margin: 25px 0 22px;
+  }
+
+  .pf-admin-label {
+    padding: 8px 15px;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+  }
+
+  .pf-admin-heading {
+    font-size: 31px;
+    margin-top: 25px;
+  }
+
+  .pf-admin-subtitle {
+    font-size: 14px;
+    margin: 12px 0 32px;
+  }
+
+  .pf-admin-progress-section {
+    max-width: 100%;
+  }
+
+  .pf-admin-progress-info {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+
+  .pf-admin-progress-track {
+    height: 5px;
+  }
+
+  .pf-admin-footer {
+    margin-top: 34px;
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .pf-admin-loader {
+    padding: 15px;
+  }
+
+  .pf-admin-wordmark {
+    font-size: 19px;
+  }
+
+  .pf-admin-heading {
+    font-size: 27px;
+  }
+
+  .pf-admin-subtitle {
+    font-size: 13px;
+  }
+
+  .pf-admin-progress-info {
+    font-size: 7px;
+  }
+
+  .pf-admin-footer {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY - REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-admin-progress-bar {
+    animation: none;
+    left: 0;
+    width: 65%;
+  }
+
+  .pf-admin-loader-content {
+    animation: none;
+  }
+
+  .pf-admin-loader {
+    transition: none;
   }
 }

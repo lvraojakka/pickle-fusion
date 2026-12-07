@@ -17,8 +17,10 @@ export default async function Home() {
       <section className="hero">
         <HomeHeroCarousel
           images={[
-            "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/gongura-chicken-pickle-hero.png",
-            "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/mutton-pickle-hero.png",
+            "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/pickle-fusion-mango-hero.gif",
+            "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/pickle-fusion-brinjal-hero.gif",
+            "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/pickle-fusion-gongura-chicken-hero.gif",
+            "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/pickle-fusion-prawns-hero.gif",
             "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/prawns-pickle-hero.png",
           ]}
         />
