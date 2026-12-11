@@ -1,3 +1,4 @@
+
 import {
   createHmac,
   randomUUID,
@@ -23,6 +24,7 @@ type ShippingQuote = {
   pincode: string;
   fingerprint: string;
   charge: number;
+  estimatedDays: number | null;
   expiresAt: number;
 };
 
@@ -75,6 +77,35 @@ function shippingFingerprint(
   return createHash("sha256").update(JSON.stringify(normalized)).digest("hex");
 }
 
+/**
+ * Calculates a calendar date using India local time.
+ * Returns YYYY-MM-DD for the Supabase date column.
+ */
+function calculateEstimatedDeliveryDate(days: number): string {
+  const now = new Date();
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const day = Number(parts.find((part) => part.type === "day")?.value);
+
+  const indiaDate = new Date(
+    Date.UTC(year, month - 1, day + days),
+  );
+
+  return [
+    indiaDate.getUTCFullYear(),
+    String(indiaDate.getUTCMonth() + 1).padStart(2, "0"),
+    String(indiaDate.getUTCDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function verifyShippingQuote(
   quoteToken: unknown,
   pincode: string,
@@ -109,6 +140,8 @@ function verifyShippingQuote(
     const decoded = Buffer.from(payload, "base64url").toString("utf8");
     const quote = JSON.parse(decoded) as Partial<ShippingQuote>;
 
+    const estimatedDays = quote.estimatedDays;
+
     if (
       quote.pincode !== pincode ||
       quote.fingerprint !== shippingFingerprint(pincode, items) ||
@@ -117,39 +150,32 @@ function verifyShippingQuote(
       (quote.charge as number) > 1_000_000 ||
       !Number.isSafeInteger(quote.expiresAt) ||
       (quote.expiresAt as number) <= Date.now() ||
-      (quote.expiresAt as number) > Date.now() + 5 * 60 * 1000 + 30_000
+      (quote.expiresAt as number) > Date.now() + 5 * 60 * 1000 + 30_000 ||
+      (
+        estimatedDays !== undefined &&
+        estimatedDays !== null &&
+        (
+          !Number.isSafeInteger(estimatedDays) ||
+          estimatedDays < 0 ||
+          estimatedDays > 90
+        )
+      )
     ) {
       return null;
     }
 
-    return quote as ShippingQuote;
+  
+    return {
+      pincode: quote.pincode,
+      fingerprint: quote.fingerprint,
+      charge: quote.charge as number,
+      estimatedDays: estimatedDays ?? null,
+      expiresAt: quote.expiresAt as number,
+    };
   } catch {
     return null;
   }
 }
-
-export async function POST(request: NextRequest) {
-  const keyId =
-    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  const accessSecret = process.env.ORDER_ACCESS_SECRET || keySecret;
-
-  if (!keyId || !keySecret || !accessSecret) {
-    return NextResponse.json(
-      { error: "Online checkout is not configured." },
-      { status: 503 },
-    );
-  }
-
-  const db = adminDb();
-
-  if (!db) {
-    return NextResponse.json(
-      { error: "Order service is not configured." },
-      { status: 503 },
-    );
-  }
-
 
 async function getCheckoutUser(request: NextRequest) {
   const token = request.headers
@@ -193,6 +219,27 @@ async function getCheckoutUser(request: NextRequest) {
   return { user, error: null };
 }
 
+export async function POST(request: NextRequest) {
+  const keyId =
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const accessSecret = process.env.ORDER_ACCESS_SECRET || keySecret;
+
+  if (!keyId || !keySecret || !accessSecret) {
+    return NextResponse.json(
+      { error: "Online checkout is not configured." },
+      { status: 503 },
+    );
+  }
+
+  const db = adminDb();
+
+  if (!db) {
+    return NextResponse.json(
+      { error: "Order service is not configured." },
+      { status: 503 },
+    );
+  }
 
   let body: unknown;
 
@@ -295,7 +342,6 @@ async function getCheckoutUser(request: NextRequest) {
     );
   }
 
-
   // Validate an optional signed-in session.
   const {
     user: checkoutUser,
@@ -375,7 +421,6 @@ async function getCheckoutUser(request: NextRequest) {
     rpcCustomer._authUserId = checkoutUser.id;
     rpcCustomer._customerId = customerId;
   }
-
 
   const fingerprint = checkoutFingerprint(input);
 
@@ -492,6 +537,31 @@ async function getCheckoutUser(request: NextRequest) {
         headers: { "Cache-Control": "no-store" },
       },
     );
+  }
+
+  // Save the signed Shiprocket estimate.
+  // Only fill a missing date; never overwrite an existing order date.
+  if (quote.estimatedDays !== null) {
+    const estimatedDeliveryDate = calculateEstimatedDeliveryDate(
+      quote.estimatedDays,
+    );
+
+    const { error: deliveryDateError } = await db
+      .from("orders")
+      .update({
+        estimated_delivery_date: estimatedDeliveryDate,
+      })
+      .eq("id", checkout.id)
+      .is("estimated_delivery_date", null);
+
+    if (deliveryDateError) {
+      // Do not block payment because of this optional metadata update.
+      console.error("[Checkout] Estimated delivery date save failed:", {
+        orderId: checkout.id,
+        message: deliveryDateError.message,
+        code: deliveryDateError.code,
+      });
+    }
   }
 
   let razorpayOrderId =

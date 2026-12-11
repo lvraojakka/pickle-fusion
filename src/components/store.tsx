@@ -1345,7 +1345,9 @@ function idempotencyKeyForCart(lines: Item[]) {
   );
   return key;
 }
-
+function resetCheckoutIdempotencyKey() {
+  sessionStorage.removeItem(checkoutKeyStorage);
+}
 type SavedProfile = {
   fullName?: string | null;
   phone?: string | null;
@@ -1752,6 +1754,22 @@ export function Checkout({ products }: { products: Product[] }) {
         }),
       });
       const data = await response.json().catch(() => ({}));
+
+      if (
+        response.status === 409 &&
+        typeof data.error === "string" &&
+        data.error.toLowerCase().includes("checkout has expired")
+      ) {
+        sessionStorage.removeItem(checkoutKeyStorage);
+        setShippingQuote(null);
+
+        setError(
+          "Your previous checkout expired. Please refresh the shipping estimate and try again.",
+        );
+
+        return;
+      }
+
       if (!response.ok) {
         setError(
           typeof data.error === "string"

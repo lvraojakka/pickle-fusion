@@ -1,7 +1,10 @@
+
 "use client";
 
+import Script from "next/script";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
 type OrderItem = {
   id: string;
   product_name: string;
@@ -11,32 +14,57 @@ type OrderItem = {
   line_total?: number;
 };
 
+type OrderData = {
+  order_number?: string;
+  status?: string;
+  payment_status?: string;
+  shipping_status?: string;
+  subtotal?: number;
+  shipping?: number;
+  total?: number;
+  total_amount?: number;
+  total_paid?: number;
+  customer_name?: string;
+  address_line1?: string;
+  address_line2?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
+  estimated_delivery_date?: string | null;
+};
+
 type OrderSuccessProps = {
   orderNumber: string;
   initialOrderId?: string;
   initialToken?: string;
-
-  order?: {
-    order_number?: string;
-    status?: string;
-    payment_status?: string;
-    shipping_status?: string;
-    subtotal?: number;
-    shipping?: number;
-    total?: number;
-    total_amount?: number;
-    total_paid?: number;
-    customer_name?: string;
-    address_line1?: string;
-    address_line2?: string;
-    city?: string;
-    state?: string;
-    postal_code?: string;
-    country?: string;
-  };
-
+  customerEmail?: string;
+  estimatedDeliveryDate?: string;
+  order?: OrderData;
   items?: OrderItem[];
 };
+
+type GoogleSurveyOptInConfig = {
+  merchant_id: number;
+  order_id: string;
+  email: string;
+  delivery_country: string;
+  estimated_delivery_date: string;
+};
+
+declare global {
+  interface Window {
+    gapi?: {
+      load: (
+        name: string,
+        callback: () => void,
+      ) => void;
+      surveyoptin?: {
+        render: (config: GoogleSurveyOptInConfig) => void;
+      };
+    };
+  }
+}
 
 const money = (amount: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -45,23 +73,117 @@ const money = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
+function isValidDeliveryDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/**
+ * Google Customer Reviews opt-in.
+ * This component is mounted only after the order API confirms
+ * successful payment and provides a valid email and delivery date.
+ */
+function GoogleCustomerReviewsOptIn({
+  orderNumber,
+  email,
+  estimatedDeliveryDate,
+}: {
+  orderNumber: string;
+  email: string;
+  estimatedDeliveryDate: string;
+}) {
+  const rendered = useRef(false);
+
+  const merchantId = Number(
+    process.env.NEXT_PUBLIC_GOOGLE_MERCHANT_ID,
+  );
+
+  if (
+    !Number.isSafeInteger(merchantId) ||
+    merchantId <= 0 ||
+    !orderNumber.trim() ||
+    !email.trim() ||
+    !isValidDeliveryDate(estimatedDeliveryDate)
+  ) {
+    return null;
+  }
+
+  const handleScriptLoad = () => {
+    if (rendered.current || !window.gapi) {
+      return;
+    }
+
+    window.gapi.load("surveyoptin", () => {
+      const surveyOptIn = window.gapi?.surveyoptin;
+
+      if (!surveyOptIn || rendered.current) {
+        return;
+      }
+
+      try {
+        surveyOptIn.render({
+          merchant_id: merchantId,
+          order_id: orderNumber,
+          email,
+          delivery_country: "IN",
+          estimated_delivery_date: estimatedDeliveryDate,
+        });
+
+        rendered.current = true;
+      } catch (error) {
+        console.error(
+          "[Google Customer Reviews] Opt-in render failed:",
+          error,
+        );
+      }
+    });
+  };
+
+  return (
+    <Script
+      src="https://apis.google.com/js/platform.js"
+      strategy="afterInteractive"
+      onLoad={handleScriptLoad}
+      onError={() => {
+        console.error(
+          "[Google Customer Reviews] Could not load Google script.",
+        );
+      }}
+    />
+  );
+}
+
 export function OrderStatus({
   orderNumber,
   initialOrderId,
   initialToken,
+  customerEmail,
+  estimatedDeliveryDate,
   order,
   items = [],
 }: OrderSuccessProps) {
-  const [loadedOrder, setLoadedOrder] = useState<OrderSuccessProps["order"]>();
-
+  const [loadedOrder, setLoadedOrder] = useState<OrderData>();
+  const [loadedCustomerEmail, setLoadedCustomerEmail] = useState("");
   const [loadedItems, setLoadedItems] = useState<OrderItem[]>([]);
   const [loadedAddress, setLoadedAddress] = useState<Record<
     string,
     unknown
   > | null>(null);
+
   const [orderLoading, setOrderLoading] = useState(true);
   const [, setOrderError] = useState("");
   const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     let active = true;
 
@@ -70,11 +192,6 @@ export function OrderStatus({
       setOrderError("");
 
       if (!initialOrderId || !initialToken) {
-        console.log("[OrderStatus] Missing credentials", {
-          hasOrderId: Boolean(initialOrderId),
-          hasToken: Boolean(initialToken),
-        });
-
         if (active) {
           setOrderError("Missing order ID or access token in the URL.");
           setOrderLoading(false);
@@ -99,23 +216,17 @@ export function OrderStatus({
 
         const result = await response.json();
 
-        console.log("[OrderStatus] API result:", result);
-
         if (!response.ok) {
           throw new Error(
-            result?.error || result?.message || "Failed to load order details.",
+            result?.error ||
+              result?.message ||
+              "Failed to load order details.",
           );
         }
 
-        // API returns the order object directly.
         const orderData = result?.order ?? result;
 
         if (!orderData?.order_number) {
-          console.error(
-            "[OrderStatus] Unexpected API response structure:",
-            result,
-          );
-
           throw new Error(
             "Valid order details were missing from the API response.",
           );
@@ -123,12 +234,23 @@ export function OrderStatus({
 
         if (active) {
           setLoadedOrder(orderData);
-          setLoadedItems(Array.isArray(result?.items) ? result.items : []);
-          setLoadedAddress(result.address ?? null);
+
+          setLoadedItems(
+            Array.isArray(result?.items) ? result.items : [],
+          );
+
+          setLoadedAddress(result?.address ?? null);
+
+          setLoadedCustomerEmail(
+            typeof result?.customerEmail === "string"
+              ? result.customerEmail.trim().toLowerCase()
+              : "",
+          );
+
           setOrderError("");
         }
       } catch (error) {
-        console.log("[OrderStatus] Fetch failed:", error);
+        console.error("[OrderStatus] Fetch failed:", error);
 
         if (active) {
           setOrderError(
@@ -158,9 +280,21 @@ export function OrderStatus({
     ? params.orderId[0]
     : params.orderId;
 
-  const displayOrderNumber = order?.order_number || orderNumber;
   const displayOrder = loadedOrder ?? order;
-  const displayItems = loadedItems.length > 0 ? loadedItems : items;
+
+  const displayOrderNumber =
+    displayOrder?.order_number || orderNumber;
+
+  const displayItems =
+    loadedItems.length > 0 ? loadedItems : items;
+
+  const displayCustomerEmail =
+    loadedCustomerEmail || customerEmail || "";
+
+  const displayEstimatedDeliveryDate =
+    displayOrder?.estimated_delivery_date ||
+    estimatedDeliveryDate ||
+    "";
 
   const subtotal = useMemo(
     () =>
@@ -170,7 +304,8 @@ export function OrderStatus({
             (sum, item) =>
               sum +
               Number(
-                item.line_total ?? Number(item.unit_price) * item.quantity,
+                item.line_total ??
+                  Number(item.unit_price) * item.quantity,
               ),
             0,
           ),
@@ -179,7 +314,6 @@ export function OrderStatus({
   );
 
   const shipping = Number(displayOrder?.shipping ?? 0);
-  console.log("disply order==", displayOrder);
 
   const total = Number(
     displayOrder?.total ??
@@ -189,7 +323,8 @@ export function OrderStatus({
   );
 
   const confirmed =
-    (order?.status || "confirmed").toLowerCase() !== "cancelled";
+    (displayOrder?.status || "confirmed").toLowerCase() !==
+    "cancelled";
 
   const displayAddress = loadedAddress;
 
@@ -207,6 +342,18 @@ export function OrderStatus({
       )
     : [];
 
+  // Only use API-loaded data to qualify for Google's survey opt-in.
+  const googleOptInEligible =
+    Boolean(loadedOrder) &&
+    loadedOrder?.payment_status?.toUpperCase() === "PAID" &&
+    Boolean(loadedOrder?.order_number) &&
+    Boolean(loadedCustomerEmail) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loadedCustomerEmail) &&
+    Boolean(loadedOrder?.estimated_delivery_date) &&
+    isValidDeliveryDate(
+      loadedOrder?.estimated_delivery_date || "",
+    );
+
   const copyOrderNumber = async () => {
     try {
       await navigator.clipboard.writeText(displayOrderNumber);
@@ -222,22 +369,36 @@ export function OrderStatus({
 
   return (
     <main className="pf-success">
+      {googleOptInEligible && loadedOrder?.order_number && (
+        <GoogleCustomerReviewsOptIn
+          orderNumber={loadedOrder.order_number}
+          email={loadedCustomerEmail}
+          estimatedDeliveryDate={
+            loadedOrder.estimated_delivery_date!
+          }
+        />
+      )}
+
       <section className="pf-content">
         <div className="pf-hero">
           <p className="pf-eyebrow">ORDER CONFIRMATION</p>
 
           <h1>
-            {confirmed ? "Your order is confirmed!" : "Order status update"}
+            {confirmed
+              ? "Your order is confirmed!"
+              : "Order status update"}
           </h1>
 
           <p className="pf-subtitle">
-            Thank you for choosing Pickle Fusion. We’ve received your order and
-            will prepare it soon.
+            Thank you for choosing Pickle Fusion. We’ve received your
+            order and will prepare it soon.
           </p>
 
           <button
             type="button"
-            className={`pf-order-number ${copied ? "is-copied" : ""}`}
+            className={`pf-order-number ${
+              copied ? "is-copied" : ""
+            }`}
             onClick={copyOrderNumber}
             title={copied ? "Copied!" : "Copy order number"}
           >
@@ -274,10 +435,11 @@ export function OrderStatus({
           <section className="pf-card pf-order-card">
             <div className="pf-card-heading">
               <h2>Order details</h2>
+
               <span className="pf-status">
                 <span className="pf-status-dot" />
                 {confirmed
-                  ? (order?.status || "CONFIRMED").toUpperCase()
+                  ? (displayOrder?.status || "CONFIRMED").toUpperCase()
                   : "CANCELLED"}
               </span>
             </div>
@@ -286,7 +448,10 @@ export function OrderStatus({
               {displayItems.length > 0 ? (
                 displayItems.map((item) => (
                   <div className="pf-item" key={item.id}>
-                    <div className="pf-product-placeholder" aria-hidden="true">
+                    <div
+                      className="pf-product-placeholder"
+                      aria-hidden="true"
+                    >
                       <span>PF</span>
                     </div>
 
@@ -295,7 +460,9 @@ export function OrderStatus({
                       <span>{item.weight || ""}</span>
                     </div>
 
-                    <span className="pf-quantity">Qty: {item.quantity}</span>
+                    <span className="pf-quantity">
+                      Qty: {item.quantity}
+                    </span>
 
                     <strong className="pf-item-price">
                       {money(
@@ -321,12 +488,14 @@ export function OrderStatus({
                 <span>Subtotal</span>
                 <span>{money(subtotal)}</span>
               </div>
+
               <div>
                 <span>Shipping</span>
                 <span className={shipping === 0 ? "pf-free" : ""}>
                   {shipping === 0 ? "FREE" : money(shipping)}
                 </span>
               </div>
+
               <div className="pf-total">
                 <strong>Total Paid</strong>
                 <strong>{money(total)}</strong>
@@ -335,7 +504,9 @@ export function OrderStatus({
 
             <div className="pf-payment-row">
               <span>Payment</span>
-              <strong>{(order?.payment_status || "PAID").toUpperCase()}</strong>
+              <strong>
+                {(displayOrder?.payment_status || "PAID").toUpperCase()}
+              </strong>
             </div>
           </section>
 
@@ -346,9 +517,14 @@ export function OrderStatus({
               <span className="pf-address-icon" aria-hidden="true">
                 ⌖
               </span>
+
               <div>
                 <strong>Shipping address</strong>
-                {order?.customer_name && <span>{order.customer_name}</span>}
+
+                {displayOrder?.customer_name && (
+                  <span>{displayOrder.customer_name}</span>
+                )}
+
                 {address.length ? (
                   address.map((line, index) => (
                     <span key={`${line}-${index}`}>{line}</span>
@@ -361,7 +537,9 @@ export function OrderStatus({
 
             <button
               className="pf-track-button"
-              onClick={() => router.push(`/track-order/${routeOrderId}`)}
+              onClick={() =>
+                router.push(`/track-order/${routeOrderId}`)
+              }
               disabled={!routeOrderId}
             >
               <span aria-hidden="true">↗</span>
@@ -370,10 +548,16 @@ export function OrderStatus({
             </button>
 
             <p className="pf-tracking-note">
-              {order?.shipping_status
-                ? `Shipping status: ${order.shipping_status}`
+              {displayOrder?.shipping_status
+                ? `Shipping status: ${displayOrder.shipping_status}`
                 : "Tracking details will be available once your order is shipped."}
             </p>
+
+            {displayEstimatedDeliveryDate && (
+              <p className="pf-tracking-note">
+                Estimated delivery: {displayEstimatedDeliveryDate}
+              </p>
+            )}
 
             <div className="pf-trust">
               <div>

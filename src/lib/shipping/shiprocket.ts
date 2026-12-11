@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 
-const DEFAULT_BASE_URL =
-  "https://apiv2.shiprocket.in/v1/external";
+const DEFAULT_BASE_URL = "https://apiv2.shiprocket.in/v1/external";
 
 const baseUrl = () =>
   (process.env.SHIPROCKET_API_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
@@ -76,7 +75,7 @@ export type ShiprocketRateQuote = {
   shippingCharge: number;
   courierName: string;
   courierCompanyId: number;
-  estimatedDeliveryDays: string | number | null;
+  estimatedDeliveryDays: number | null;
 };
 
 type CachedToken = { token: string; expiresAt: number; identity: string };
@@ -140,9 +139,7 @@ async function token(forceRefresh = false): Promise<string> {
   }
 
   if (typeof payload.token !== "string" || !payload.token) {
-    throw new Error(
-      "Shiprocket authentication returned no token.",
-    );
+    throw new Error("Shiprocket authentication returned no token.");
   }
 
   tokenCache = {
@@ -172,6 +169,31 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok)
     throw new Error(`Shiprocket request failed (${response.status}).`);
   return payload as T;
+}
+
+function normalizeEstimatedDeliveryDays(
+  value: string | number | undefined,
+): number | null {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value >= 0 && value <= 90
+      ? value
+      : null;
+  }
+
+  if (typeof value === "string") {
+    const normalized = value.trim();
+
+    // Accept a single numeric estimate, not a range.
+    if (!/^\d{1,2}$/.test(normalized)) {
+      return null;
+    }
+
+    const days = Number(normalized);
+
+    return days >= 0 && days <= 90 ? days : null;
+  }
+
+  return null;
 }
 
 export const shiprocket = {
@@ -217,80 +239,76 @@ export const shiprocket = {
       body: JSON.stringify({ ids: shiprocketOrderIds }),
     });
   },
-  
 
   quoteRate: async (input: {
-  pickupPincode: string;
-  deliveryPincode: string;
-  weightKg: number;
-}): Promise<ShiprocketRateQuote> => {
-  if (!/^\d{6}$/.test(input.deliveryPincode)) {
-    throw new Error("Enter a valid delivery PIN code.");
-  }
+    pickupPincode: string;
+    deliveryPincode: string;
+    weightKg: number;
+  }): Promise<ShiprocketRateQuote> => {
+    if (!/^\d{6}$/.test(input.deliveryPincode)) {
+      throw new Error("Enter a valid delivery PIN code.");
+    }
 
-  const pickupPincode =
-    input.pickupPincode ||
-    process.env.SHIPROCKET_PICKUP_PIN ||
-    "520009";
+    const pickupPincode =
+      input.pickupPincode || process.env.SHIPROCKET_PICKUP_PIN || "520009";
 
-  if (!/^\d{6}$/.test(pickupPincode)) {
-    throw new Error("Invalid pickup PIN code.");
-  }
+    if (!/^\d{6}$/.test(pickupPincode)) {
+      throw new Error("Invalid pickup PIN code.");
+    }
 
-  if (
-    !Number.isFinite(input.weightKg) ||
-    input.weightKg <= 0 ||
-    input.weightKg > 100
-  ) {
-    throw new Error("Invalid shipment weight.");
-  }
+    if (
+      !Number.isFinite(input.weightKg) ||
+      input.weightKg <= 0 ||
+      input.weightKg > 100
+    ) {
+      throw new Error("Invalid shipment weight.");
+    }
 
-  const query = new URLSearchParams({
-    pickup_postcode: pickupPincode,
-    delivery_postcode: input.deliveryPincode,
-    weight: input.weightKg.toFixed(3),
-    cod: "0",
-  });
+    const query = new URLSearchParams({
+      pickup_postcode: pickupPincode,
+      delivery_postcode: input.deliveryPincode,
+      weight: input.weightKg.toFixed(3),
+      cod: "0",
+    });
 
-  const result = await request<ShiprocketServiceabilityResponse>(
-    `/courier/serviceability/?${query.toString()}`,
-    { method: "GET" },
-  );
-
-  const couriers = result.data?.available_courier_companies ?? [];
-
-  const available = couriers
-    .map((courier) => ({
-      id: Number(courier.courier_company_id),
-      name: courier.courier_name || "",
-      rate: Number(courier.rate ?? courier.freight_charge),
-      days: courier.estimated_delivery_days ?? null,
-    }))
-    .filter(
-      (courier) =>
-        Number.isSafeInteger(courier.id) &&
-        courier.id > 0 &&
-        courier.name.length > 0 &&
-        Number.isFinite(courier.rate) &&
-        courier.rate >= 0,
-    )
-    .sort((a, b) => a.rate - b.rate);
-
-  if (!available.length) {
-    throw new Error(
-      "No prepaid courier service is available for this PIN code.",
+    const result = await request<ShiprocketServiceabilityResponse>(
+      `/courier/serviceability/?${query.toString()}`,
+      { method: "GET" },
     );
-  }
 
-  const selected = available[0];
+    const couriers = result.data?.available_courier_companies ?? [];
 
-  return {
-    // Round up to the next whole rupee to avoid undercharging.
-    shippingCharge: Math.ceil(selected.rate),
-    courierName: selected.name,
-    courierCompanyId: selected.id,
-    estimatedDeliveryDays: selected.days,
-  };
-},
+    const available = couriers
+      .map((courier) => ({
+        id: Number(courier.courier_company_id),
+        name: courier.courier_name || "",
+        rate: Number(courier.rate ?? courier.freight_charge),
+        days: normalizeEstimatedDeliveryDays(courier.estimated_delivery_days),
+      }))
+      .filter(
+        (courier) =>
+          Number.isSafeInteger(courier.id) &&
+          courier.id > 0 &&
+          courier.name.length > 0 &&
+          Number.isFinite(courier.rate) &&
+          courier.rate >= 0,
+      )
+      .sort((a, b) => a.rate - b.rate);
+
+    if (!available.length) {
+      throw new Error(
+        "No prepaid courier service is available for this PIN code.",
+      );
+    }
+
+    const selected = available[0];
+
+    return {
+      // Round up to the next whole rupee to avoid undercharging.
+      shippingCharge: Math.ceil(selected.rate),
+      courierName: selected.name,
+      courierCompanyId: selected.id,
+      estimatedDeliveryDays: selected.days,
+    };
+  },
 };
-

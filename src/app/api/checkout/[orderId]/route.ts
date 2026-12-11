@@ -44,7 +44,7 @@ export async function POST(
     );
   }
 
-  // Preserve secure order access verification.
+  // Verify secure order access before fetching private customer data.
   if (
     !/^[0-9a-f-]{36}$/i.test(orderId) ||
     !verifyOrderAccess(token, orderId, secret)
@@ -62,11 +62,10 @@ export async function POST(
     },
   });
 
-  // Fetch the full order record needed by the order-success page.
   const { data: order, error: orderError } = await db
     .from("orders")
     .select(
-      "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at",
+      "id,order_number,customer_id,address_id,status,payment_status,shipping_status,subtotal,discount,shipping,total,created_at,estimated_delivery_date",
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -87,7 +86,34 @@ export async function POST(
     );
   }
 
-  // Fetch the products belonging to this order.
+  // Fetch the customer's email using the verified order's customer ID.
+  let customerEmail = "";
+
+  if (order.customer_id) {
+    const { data: customer, error: customerError } = await db
+      .from("customers")
+      .select("email")
+      .eq("id", order.customer_id)
+      .maybeSingle();
+
+    if (customerError) {
+      console.error(
+        "[Checkout API] Customer query failed:",
+        customerError,
+      );
+
+      return NextResponse.json(
+        { error: "Could not load customer details." },
+        { status: 503 },
+      );
+    }
+
+    customerEmail =
+      typeof customer?.email === "string"
+        ? customer.email.trim().toLowerCase()
+        : "";
+  }
+
   const { data: items, error: itemsError } = await db
     .from("order_items")
     .select(
@@ -104,7 +130,6 @@ export async function POST(
     );
   }
 
-  // Fetch the shipping address belonging to this customer.
   let address = null;
 
   if (order.address_id && order.customer_id) {
@@ -129,7 +154,7 @@ export async function POST(
 
     address = addressData;
   }
-  // Return one consistent response structure for OrderStatus.
+
   return NextResponse.json(
     {
       order: {
@@ -138,7 +163,10 @@ export async function POST(
         subtotal: Number(order.subtotal ?? 0),
         discount: Number(order.discount ?? 0),
         total: Number(order.total ?? 0),
+        estimated_delivery_date:
+          order.estimated_delivery_date ?? null,
       },
+      customerEmail,
       items: items ?? [],
       address,
     },

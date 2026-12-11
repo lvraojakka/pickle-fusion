@@ -18,7 +18,6 @@ function parseItems(value: unknown): QuoteItem[] | null {
   }
 
   const validWeights = new Set(["250g", "500g", "1kg"]);
-
   const items: QuoteItem[] = [];
 
   for (const item of value) {
@@ -52,7 +51,7 @@ function itemWeightKg(items: QuoteItem[]) {
     "1kg": 1000,
   };
 
-  // Product weight plus 100g packaging for the shipment.
+  // Product weight plus 100g packaging.
   const totalGrams =
     items.reduce(
       (sum, item) => sum + grams[item.weight] * item.quantity,
@@ -75,6 +74,19 @@ function shippingFingerprint(pincode: string, items: QuoteItem[]) {
   return createHash("sha256")
     .update(JSON.stringify({ pincode, items: normalizedItems }))
     .digest("hex");
+}
+
+function normalizeEstimatedDays(value: unknown): number | null {
+  const days =
+    typeof value === "number" || typeof value === "string"
+      ? Number(value)
+      : NaN;
+
+  if (!Number.isSafeInteger(days) || days < 0 || days > 90) {
+    return null;
+  }
+
+  return days;
 }
 
 export async function POST(request: NextRequest) {
@@ -128,8 +140,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Requires quoteRate() to be implemented in the existing
-    // src/lib/shipping/shiprocket.ts file.
     const quote = await shiprocket.quoteRate({
       pickupPincode: "520009",
       deliveryPincode: pincode,
@@ -144,14 +154,20 @@ export async function POST(request: NextRequest) {
       throw new Error("Invalid shipping rate returned by courier.");
     }
 
+    const estimatedDays = normalizeEstimatedDays(
+      quote.estimatedDeliveryDays,
+    );
+
     const fingerprint = shippingFingerprint(pincode, items);
     const expiresAt = Date.now() + 5 * 60 * 1000;
 
+    // Include the delivery estimate in the signed payload.
     const payload = Buffer.from(
       JSON.stringify({
         pincode,
         fingerprint,
         charge: quote.shippingCharge,
+        estimatedDays,
         expiresAt,
       }),
     ).toString("base64url");
@@ -164,7 +180,7 @@ export async function POST(request: NextRequest) {
       {
         shippingCharge: quote.shippingCharge,
         courier: quote.courierName,
-        estimatedDays: quote.estimatedDeliveryDays,
+        estimatedDays,
         expiresAt,
         quoteToken: `${payload}.${signature}`,
       },
