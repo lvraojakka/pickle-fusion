@@ -1345,9 +1345,6 @@ function idempotencyKeyForCart(lines: Item[]) {
   );
   return key;
 }
-function resetCheckoutIdempotencyKey() {
-  sessionStorage.removeItem(checkoutKeyStorage);
-}
 type SavedProfile = {
   fullName?: string | null;
   phone?: string | null;

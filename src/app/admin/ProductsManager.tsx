@@ -156,6 +156,15 @@ export default function ProductsManager({
     (safeCurrentPage - 1) * PRODUCTS_PER_PAGE,
     safeCurrentPage * PRODUCTS_PER_PAGE,
   );
+
+  const generateSlug = (value: string) => {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  };
+
   return (
     <div className="pf-products-page">
       <div className="pf-products-toolbar">
@@ -416,6 +425,16 @@ export default function ProductsManager({
                       minLength={2}
                       placeholder="e.g. Chicken Boneless"
                       form="create-product-form"
+                      onChange={(e) => {
+                        const slugInput =
+                          document.querySelector<HTMLInputElement>(
+                            'input[name="slug"]',
+                          );
+
+                        if (slugInput) {
+                          slugInput.value = generateSlug(e.target.value);
+                        }
+                      }}
                     />
                   </label>
 

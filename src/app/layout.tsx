@@ -3,6 +3,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import "./styles.css";
 import { StoreHeader, StoreFooter } from "@/components/store";
 import StoreChrome from "@/components/store-chrome";
+import GoogleAnalytics from "@/components/google-analytics";
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -110,7 +111,10 @@ export default function RootLayout({
           }}
         />
       </head>
+
       <body className={cormorant.variable}>
+        <GoogleAnalytics />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -167,7 +167,6 @@ export function OrderStatus({
   orderNumber,
   initialOrderId,
   initialToken,
-  customerEmail,
   estimatedDeliveryDate,
   order,
   items = [],
@@ -287,9 +286,6 @@ export function OrderStatus({
 
   const displayItems =
     loadedItems.length > 0 ? loadedItems : items;
-
-  const displayCustomerEmail =
-    loadedCustomerEmail || customerEmail || "";
 
   const displayEstimatedDeliveryDate =
     displayOrder?.estimated_delivery_date ||
