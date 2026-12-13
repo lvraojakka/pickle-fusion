@@ -456,6 +456,8 @@ export default function OrdersPage() {
                                   width={42}
                                   height={42}
                                   sizes="42px"
+                                  quality={75}
+                                  loading="lazy"
                                   className="order-detail-item-image"
                                 />
                               ) : (
@@ -666,6 +668,8 @@ export default function OrdersPage() {
                                       width={42}
                                       height={42}
                                       sizes="42px"
+                                      quality={75}
+                                      loading="lazy"
                                       className="order-detail-item-image"
                                     />
                                   ) : (

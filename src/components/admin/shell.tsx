@@ -47,6 +47,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             width={180}
             height={60}
             sizes="180px"
+            quality={75}
             className="admin-brand-logo admin-light-image"
           />
 
@@ -57,6 +58,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             width={180}
             height={60}
             sizes="180px"
+            quality={75}
             className="admin-brand-logo admin-dark-image"
           />
         </Link>
@@ -77,6 +79,8 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             width={300}
             height={300}
             sizes="300px"
+            quality={75}
+            loading="lazy"
             className="admin-sidebar-photo admin-light-image"
           />
 
@@ -87,6 +91,8 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             width={300}
             height={300}
             sizes="300px"
+            quality={75}
+            loading="lazy"
             className="admin-sidebar-photo admin-dark-image"
           />
         </div>

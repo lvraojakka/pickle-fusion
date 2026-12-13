@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -7,7 +8,9 @@ type HomeHeroCarouselProps = {
   images: string[];
 };
 
-export default function HomeHeroCarousel({ images }: HomeHeroCarouselProps) {
+export default function HomeHeroCarousel({
+  images,
+}: HomeHeroCarouselProps) {
   const validImages = images.filter(Boolean);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -25,17 +28,22 @@ export default function HomeHeroCarousel({ images }: HomeHeroCarouselProps) {
     return <div className="hero-photo" aria-hidden="true" />;
   }
 
+  const activeImage = validImages[activeIndex];
+  const isGif = /\.gif(?:[?#]|$)/i.test(activeImage);
+
   return (
     <div className="hero-photo hero-photo-carousel">
       <Image
-        key={validImages[activeIndex]}
+        key={activeImage}
         className="hero-carousel-image"
-        src={validImages[activeIndex]}
+        src={activeImage}
         alt="Pickle Fusion product"
         width={1200}
         height={800}
         sizes="100vw"
-        priority
+        quality={75}
+        unoptimized={isGif}
+        priority={activeIndex === 0}
       />
 
       {validImages.length > 1 && (

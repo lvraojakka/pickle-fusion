@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { supabaseAuth } from "@/lib/supabase/supabase-client";
 import OrderProcessing from "@/components/order-processing";
+import { trackGAEvent } from "@/components/google-analytics";
 type Item = CartLine;
 
 export function StoreHeader() {
@@ -483,7 +484,23 @@ export function StoreFooter() {
 }
 export function ProductCard({ product: p }: { product: Product }) {
   return (
-    <Link className="product-card" href={"/products/" + p.slug}>
+    <Link
+      className="product-card"
+      href={"/products/" + p.slug}
+      onClick={() => {
+        trackGAEvent("select_item", {
+          item_list_name: "Shop",
+          items: [
+            {
+              item_id: p.slug,
+              item_name: p.name,
+              item_category: p.category,
+              price: p.variants[0]?.price,
+            },
+          ],
+        });
+      }}
+    >
       <div className={`jar ${p.imageUrl ? "has-photo" : ""}`}>
         {p.imageUrl ? (
           <Image
@@ -491,7 +508,8 @@ export function ProductCard({ product: p }: { product: Product }) {
             alt={`${p.name} ${p.category} - Pickle Fusion`}
             width={300}
             height={300}
-            sizes="(max-width: 768px) 100vw, 300px"
+            sizes="(max-width: 480px) 44vw, (max-width: 768px) 30vw, 280px"
+            quality={75}
             loading="lazy"
             style={{
               width: "100%",
@@ -705,6 +723,23 @@ export function ProductDetail({
 
   const currentVariant = p.variants[variant];
 
+  useEffect(() => {
+    trackGAEvent("view_item", {
+      currency: "INR",
+      value: currentVariant.price,
+      items: [
+        {
+          item_id: p.slug,
+          item_name: p.name,
+          item_category: p.category,
+          item_variant: currentVariant.weight,
+          price: currentVariant.price,
+          quantity: 1,
+        },
+      ],
+    });
+  }, [p.slug, p.name, p.category, currentVariant.weight, currentVariant.price]);
+
   const rawStock = currentVariant.stock_quantity;
 
   const stock =
@@ -734,6 +769,21 @@ export function ProductDetail({
 
     localStorage.setItem(key, JSON.stringify(next));
     window.dispatchEvent(new Event("cartchange"));
+
+    trackGAEvent("add_to_cart", {
+      currency: "INR",
+      value: currentVariant.price * qty,
+      items: [
+        {
+          item_id: p.slug,
+          item_name: p.name,
+          item_category: p.category,
+          item_variant: currentVariant.weight,
+          price: currentVariant.price,
+          quantity: qty,
+        },
+      ],
+    });
 
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2200);
@@ -777,6 +827,7 @@ export function ProductDetail({
               width={600}
               height={600}
               sizes="(max-width: 768px) 100vw, 600px"
+              quality={75}
               priority
               style={{
                 width: "100%",
@@ -811,7 +862,9 @@ export function ProductDetail({
                       alt={`${item.name} ${item.category} - Pickle Fusion`}
                       width={200}
                       height={200}
-                      sizes="(max-width: 600px) 25vw, 140px"
+                      sizes="(max-width: 600px) 42vw, 140px"
+                      quality={75}
+                      loading="lazy"
                     />
                   ) : (
                     <div className="related-product-placeholder">P F</div>
@@ -1110,7 +1163,9 @@ export function ProductDetail({
 
 export function Cart({ products }: { products: Product[] }) {
   const [items, setItems] = useState<Item[]>([]);
+
   useEffect(() => {
+    // Keep the existing tracking code below this line.
     const timer = window.setTimeout(() => {
       try {
         setItems(JSON.parse(localStorage.getItem("pf-cart") || "[]"));
@@ -1118,6 +1173,46 @@ export function Cart({ products }: { products: Product[] }) {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!items.length) return;
+
+    const cartItems = items.flatMap((item) => {
+      const product = products.find((p) => p.slug === item.slug);
+      const variant = product?.variants.find((v) => v.weight === item.weight);
+
+      if (!product || !variant || item.qty <= 0) return [];
+
+      return [
+        {
+          item_id: product.slug,
+          item_name: product.name,
+          item_category: product.category,
+          item_variant: variant.weight,
+          price: variant.price,
+          quantity: item.qty,
+        },
+      ];
+    });
+
+    if (!cartItems.length) return;
+
+    const value = cartItems.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0,
+    );
+
+    trackGAEvent("view_cart", {
+      currency: "INR",
+      value,
+      items: cartItems,
+    });
+    console.log("VIEW_CART EVENT:", {
+      currency: "INR",
+      value,
+      items: cartItems,
+    });
+  }, [items, products]);
   const update = (next: Item[]) => {
     setItems(next);
     localStorage.setItem("pf-cart", JSON.stringify(next));
@@ -1172,6 +1267,7 @@ export function Cart({ products }: { products: Product[] }) {
                         width={120}
                         height={120}
                         sizes="120px"
+                        quality={75}
                         loading="lazy"
                         style={{
                           width: "100%",
@@ -1210,7 +1306,24 @@ export function Cart({ products }: { products: Product[] }) {
                       className="remove"
                       aria-label={`Remove ${p.name} from cart`}
                       title={`Remove ${p.name}`}
-                      onClick={() => update(items.filter((_, j) => j !== idx))}
+                      onClick={() => {
+                        trackGAEvent("remove_from_cart", {
+                          currency: "INR",
+                          value: v.price * item.qty,
+                          items: [
+                            {
+                              item_id: p.slug,
+                              item_name: p.name,
+                              item_category: p.category,
+                              item_variant: v.weight,
+                              price: v.price,
+                              quantity: item.qty,
+                            },
+                          ],
+                        });
+
+                        update(items.filter((_, j) => j !== idx));
+                      }}
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -1278,7 +1391,44 @@ export function Cart({ products }: { products: Product[] }) {
             <small>
               Delivery charges, if applicable, will be confirmed before payment.
             </small>
-            <Link href="/checkout" className="button primary full">
+            <Link
+              href="/checkout"
+              className="button primary full"
+              onClick={() => {
+                const cartItems = items.flatMap((item) => {
+                  const product = products.find((p) => p.slug === item.slug);
+                  const variant = product?.variants.find(
+                    (v) => v.weight === item.weight,
+                  );
+
+                  if (!product || !variant || item.qty <= 0) return [];
+
+                  return [
+                    {
+                      item_id: product.slug,
+                      item_name: product.name,
+                      item_category: product.category,
+                      item_variant: variant.weight,
+                      price: variant.price,
+                      quantity: item.qty,
+                    },
+                  ];
+                });
+
+                if (!cartItems.length) return;
+
+                const value = cartItems.reduce(
+                  (total, item) => total + item.price * item.quantity,
+                  0,
+                );
+
+                trackGAEvent("begin_checkout", {
+                  currency: "INR",
+                  value,
+                  items: cartItems,
+                });
+              }}
+            >
               Continue to checkout
             </Link>
             <a
@@ -1880,6 +2030,14 @@ export function Checkout({ products }: { products: Product[] }) {
           }
         },
       };
+      trackGAEvent("add_payment_info", {
+        currency,
+        value: Number(amount) / 100,
+        payment_type: "Razorpay",
+      });
+
+      new window.Razorpay(options).open();
+      razorpayOpened = true;
       new window.Razorpay(options).open();
       razorpayOpened = true;
     } catch {

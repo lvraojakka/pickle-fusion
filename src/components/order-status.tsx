@@ -1,10 +1,9 @@
-
 "use client";
 
 import Script from "next/script";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-
+import { trackGAEvent } from "@/components/google-analytics";
 type OrderItem = {
   id: string;
   product_name: string;
@@ -55,10 +54,7 @@ type GoogleSurveyOptInConfig = {
 declare global {
   interface Window {
     gapi?: {
-      load: (
-        name: string,
-        callback: () => void,
-      ) => void;
+      load: (name: string, callback: () => void) => void;
       surveyoptin?: {
         render: (config: GoogleSurveyOptInConfig) => void;
       };
@@ -104,9 +100,7 @@ function GoogleCustomerReviewsOptIn({
 }) {
   const rendered = useRef(false);
 
-  const merchantId = Number(
-    process.env.NEXT_PUBLIC_GOOGLE_MERCHANT_ID,
-  );
+  const merchantId = Number(process.env.NEXT_PUBLIC_GOOGLE_MERCHANT_ID);
 
   if (
     !Number.isSafeInteger(merchantId) ||
@@ -141,10 +135,7 @@ function GoogleCustomerReviewsOptIn({
 
         rendered.current = true;
       } catch (error) {
-        console.error(
-          "[Google Customer Reviews] Opt-in render failed:",
-          error,
-        );
+        console.error("[Google Customer Reviews] Opt-in render failed:", error);
       }
     });
   };
@@ -217,9 +208,7 @@ export function OrderStatus({
 
         if (!response.ok) {
           throw new Error(
-            result?.error ||
-              result?.message ||
-              "Failed to load order details.",
+            result?.error || result?.message || "Failed to load order details.",
           );
         }
 
@@ -234,9 +223,7 @@ export function OrderStatus({
         if (active) {
           setLoadedOrder(orderData);
 
-          setLoadedItems(
-            Array.isArray(result?.items) ? result.items : [],
-          );
+          setLoadedItems(Array.isArray(result?.items) ? result.items : []);
 
           setLoadedAddress(result?.address ?? null);
 
@@ -281,16 +268,12 @@ export function OrderStatus({
 
   const displayOrder = loadedOrder ?? order;
 
-  const displayOrderNumber =
-    displayOrder?.order_number || orderNumber;
+  const displayOrderNumber = displayOrder?.order_number || orderNumber;
 
-  const displayItems =
-    loadedItems.length > 0 ? loadedItems : items;
+  const displayItems = loadedItems.length > 0 ? loadedItems : items;
 
   const displayEstimatedDeliveryDate =
-    displayOrder?.estimated_delivery_date ||
-    estimatedDeliveryDate ||
-    "";
+    displayOrder?.estimated_delivery_date || estimatedDeliveryDate || "";
 
   const subtotal = useMemo(
     () =>
@@ -300,8 +283,7 @@ export function OrderStatus({
             (sum, item) =>
               sum +
               Number(
-                item.line_total ??
-                  Number(item.unit_price) * item.quantity,
+                item.line_total ?? Number(item.unit_price) * item.quantity,
               ),
             0,
           ),
@@ -318,9 +300,68 @@ export function OrderStatus({
       subtotal + shipping,
   );
 
+  useEffect(() => {
+    // Only track orders confirmed as PAID by the API.
+    if (
+      !loadedOrder ||
+      loadedOrder.payment_status?.toUpperCase() !== "PAID" ||
+      !loadedOrder.order_number ||
+      loadedItems.length === 0
+    ) {
+      return;
+    }
+
+    const transactionId = loadedOrder.order_number;
+    const storageKey = `pf-ga4-purchase-${transactionId}`;
+
+    // Prevent duplicate purchase events on refresh or remount.
+    if (localStorage.getItem(storageKey)) {
+      return;
+    }
+
+    const purchaseItems = loadedItems.map((item) => ({
+      item_id: item.id,
+      item_name: item.product_name,
+      item_variant: item.weight || undefined,
+      price: Number(item.unit_price),
+      quantity: Number(item.quantity),
+    }));
+
+    const purchaseValue = Number(
+      loadedOrder.total ??
+        loadedOrder.total_paid ??
+        loadedOrder.total_amount ??
+        subtotal + shipping,
+    );
+
+    if (
+      !Number.isFinite(purchaseValue) ||
+      purchaseValue <= 0 ||
+      !purchaseItems.length
+    ) {
+      return;
+    }
+
+    // Mark before sending to avoid duplicate events.
+    localStorage.setItem(storageKey, "sent");
+
+    trackGAEvent("purchase", {
+      transaction_id: transactionId,
+      currency: "INR",
+      value: purchaseValue,
+      shipping,
+      items: purchaseItems,
+    });
+
+    console.log("[GA4] PURCHASE EVENT:", {
+      transaction_id: transactionId,
+      value: purchaseValue,
+      items: purchaseItems,
+    });
+  }, [loadedOrder, loadedItems, subtotal, shipping]);
+
   const confirmed =
-    (displayOrder?.status || "confirmed").toLowerCase() !==
-    "cancelled";
+    (displayOrder?.status || "confirmed").toLowerCase() !== "cancelled";
 
   const displayAddress = loadedAddress;
 
@@ -346,9 +387,7 @@ export function OrderStatus({
     Boolean(loadedCustomerEmail) &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loadedCustomerEmail) &&
     Boolean(loadedOrder?.estimated_delivery_date) &&
-    isValidDeliveryDate(
-      loadedOrder?.estimated_delivery_date || "",
-    );
+    isValidDeliveryDate(loadedOrder?.estimated_delivery_date || "");
 
   const copyOrderNumber = async () => {
     try {
@@ -369,9 +408,7 @@ export function OrderStatus({
         <GoogleCustomerReviewsOptIn
           orderNumber={loadedOrder.order_number}
           email={loadedCustomerEmail}
-          estimatedDeliveryDate={
-            loadedOrder.estimated_delivery_date!
-          }
+          estimatedDeliveryDate={loadedOrder.estimated_delivery_date!}
         />
       )}
 
@@ -380,21 +417,17 @@ export function OrderStatus({
           <p className="pf-eyebrow">ORDER CONFIRMATION</p>
 
           <h1>
-            {confirmed
-              ? "Your order is confirmed!"
-              : "Order status update"}
+            {confirmed ? "Your order is confirmed!" : "Order status update"}
           </h1>
 
           <p className="pf-subtitle">
-            Thank you for choosing Pickle Fusion. We’ve received your
-            order and will prepare it soon.
+            Thank you for choosing Pickle Fusion. We’ve received your order and
+            will prepare it soon.
           </p>
 
           <button
             type="button"
-            className={`pf-order-number ${
-              copied ? "is-copied" : ""
-            }`}
+            className={`pf-order-number ${copied ? "is-copied" : ""}`}
             onClick={copyOrderNumber}
             title={copied ? "Copied!" : "Copy order number"}
           >
@@ -444,10 +477,7 @@ export function OrderStatus({
               {displayItems.length > 0 ? (
                 displayItems.map((item) => (
                   <div className="pf-item" key={item.id}>
-                    <div
-                      className="pf-product-placeholder"
-                      aria-hidden="true"
-                    >
+                    <div className="pf-product-placeholder" aria-hidden="true">
                       <span>PF</span>
                     </div>
 
@@ -456,9 +486,7 @@ export function OrderStatus({
                       <span>{item.weight || ""}</span>
                     </div>
 
-                    <span className="pf-quantity">
-                      Qty: {item.quantity}
-                    </span>
+                    <span className="pf-quantity">Qty: {item.quantity}</span>
 
                     <strong className="pf-item-price">
                       {money(
@@ -533,9 +561,7 @@ export function OrderStatus({
 
             <button
               className="pf-track-button"
-              onClick={() =>
-                router.push(`/track-order/${routeOrderId}`)
-              }
+              onClick={() => router.push(`/track-order/${routeOrderId}`)}
               disabled={!routeOrderId}
             >
               <span aria-hidden="true">↗</span>

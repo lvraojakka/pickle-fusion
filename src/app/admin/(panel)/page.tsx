@@ -216,38 +216,38 @@ export default async function AdminDashboard() {
     ).length,
   }));
 
-const categoryColors = [
-  "#00ad3b",
-  "#8bea35",
-  "#7588e8",
-  "#f2c94c",
-  "#20b8a5",
-  "#ed8b55",
-  "#a879d8",
-];
+  const categoryColors = [
+    "#00ad3b",
+    "#8bea35",
+    "#7588e8",
+    "#f2c94c",
+    "#20b8a5",
+    "#ed8b55",
+    "#a879d8",
+  ];
 
-const categoriesWithProducts = categoryData.filter(
-  (category) => category.count > 0,
-);
+  const categoriesWithProducts = categoryData.filter(
+    (category) => category.count > 0,
+  );
 
-const categoryTotal = categoriesWithProducts.reduce(
-  (sum, category) => sum + category.count,
-  0,
-);
+  const categoryTotal = categoriesWithProducts.reduce(
+    (sum, category) => sum + category.count,
+    0,
+  );
 
-let currentAngle = 0;
+  let currentAngle = 0;
 
-const categoryGradient =
-  categoryTotal > 0
-    ? categoriesWithProducts
-        .map((category, index) => {
-          const start = currentAngle;
-          currentAngle += (category.count / categoryTotal) * 360;
+  const categoryGradient =
+    categoryTotal > 0
+      ? categoriesWithProducts
+          .map((category, index) => {
+            const start = currentAngle;
+            currentAngle += (category.count / categoryTotal) * 360;
 
-          return `${categoryColors[index % categoryColors.length]} ${start}deg ${currentAngle}deg`;
-        })
-        .join(", ")
-    : "#e5eee5";
+            return `${categoryColors[index % categoryColors.length]} ${start}deg ${currentAngle}deg`;
+          })
+          .join(", ")
+      : "#e5eee5";
 
   // Recent orders
   const recentOrders = (recentOrdersResult.data ||
@@ -360,334 +360,337 @@ const categoryGradient =
   ];
 
   return (
-      <main className="admin-content pf-overview">
-        {/* HEADER */}
+    <main className="admin-content pf-overview">
+      {/* HEADER */}
 
-        <header className="pf-header">
-          <div className="pf-header-copy">
-            <p className="pf-kicker">STORE OVERVIEW</p>
-            <h1>Good day, Pickle Fusion! 👋</h1>
-            <p className="pf-subtitle">
-              Here&apos;s what&apos;s happening with your store today.
-            </p>
+      <header className="pf-header">
+        <div className="pf-header-copy">
+          <p className="pf-kicker">STORE OVERVIEW</p>
+          <h1>Good day, Pickle Fusion! 👋</h1>
+          <p className="pf-subtitle">
+            Here&apos;s what&apos;s happening with your store today.
+          </p>
+        </div>
+
+        <div className="pf-header-actions">
+          <AdminThemeToggle />
+
+          <Link
+            href="/admin/orders"
+            className="pf-notification-button"
+            aria-label="View orders and notifications"
+            title="View orders"
+          >
+            <Bell size={21} />
+          </Link>
+
+          <div className="pf-profile-avatar" title="Pickle Fusion Admin">
+            PF
+          </div>
+        </div>
+      </header>
+
+      {/* STATISTICS */}
+      <section className="pf-stats-grid">
+        {metrics.map(({ label, value, note, icon: Icon, tone, href }) => (
+          <Link
+            href={href}
+            className={`pf-stat-card pf-stat-${tone}`}
+            key={label}
+          >
+            <div className="pf-stat-icon">
+              <Icon size={25} />
+            </div>
+
+            <div className="pf-stat-body">
+              <span className="pf-stat-label">{label}</span>
+              <strong className="pf-stat-value">{value}</strong>
+              <span className="pf-stat-note">{note}</span>
+            </div>
+
+            <ArrowRight className="pf-stat-arrow" size={17} />
+          </Link>
+        ))}
+      </section>
+
+      {unavailable && (
+        <div className="pf-database-note" role="status">
+          <AlertTriangle size={19} />
+          <p>
+            Some dashboard totals are unavailable. Check Supabase permissions
+            and your database connection.
+          </p>
+        </div>
+      )}
+
+      {/* SALES AND CATEGORIES */}
+      <section className="pf-charts-grid">
+        {/* SALES CHART */}
+        <SalesOverview rows={salesRows} error={!!salesResult.error} />
+
+        {/* CATEGORY OVERVIEW */}
+        <article className="pf-panel pf-category-panel">
+          <div className="pf-panel-heading">
+            <div className="pf-panel-icon pf-green">
+              <LayoutGrid size={22} />
+            </div>
+
+            <div className="pf-panel-title">
+              <h2>Product Categories</h2>
+              <p>Your product catalogue distribution.</p>
+            </div>
           </div>
 
-          <div className="pf-header-actions">
-            <AdminThemeToggle />
-
-            <Link
-              href="/admin/orders"
-              className="pf-notification-button"
-              aria-label="View orders and notifications"
-              title="View orders"
+          <div className="pf-category-content">
+            <div
+              className="pf-donut"
+              style={{
+                backgroundImage: `conic-gradient(${categoryGradient})`,
+              }}
             >
-              <Bell size={21} />
-            </Link>
-
-            <div className="pf-profile-avatar" title="Pickle Fusion Admin">
-              PF
-            </div>
-          </div>
-        </header>
-
-        {/* STATISTICS */}
-        <section className="pf-stats-grid">
-          {metrics.map(({ label, value, note, icon: Icon, tone, href }) => (
-            <Link
-              href={href}
-              className={`pf-stat-card pf-stat-${tone}`}
-              key={label}
-            >
-              <div className="pf-stat-icon">
-                <Icon size={25} />
-              </div>
-
-              <div className="pf-stat-body">
-                <span className="pf-stat-label">{label}</span>
-                <strong className="pf-stat-value">{value}</strong>
-                <span className="pf-stat-note">{note}</span>
-              </div>
-
-              <ArrowRight className="pf-stat-arrow" size={17} />
-            </Link>
-          ))}
-        </section>
-
-        {unavailable && (
-          <div className="pf-database-note" role="status">
-            <AlertTriangle size={19} />
-            <p>
-              Some dashboard totals are unavailable. Check Supabase permissions
-              and your database connection.
-            </p>
-          </div>
-        )}
-
-        {/* SALES AND CATEGORIES */}
-        <section className="pf-charts-grid">
-          {/* SALES CHART */}
-          <SalesOverview rows={salesRows} error={!!salesResult.error} />
-
-          {/* CATEGORY OVERVIEW */}
-          <article className="pf-panel pf-category-panel">
-            <div className="pf-panel-heading">
-              <div className="pf-panel-icon pf-green">
-                <LayoutGrid size={22} />
-              </div>
-
-              <div className="pf-panel-title">
-                <h2>Product Categories</h2>
-                <p>Your product catalogue distribution.</p>
+              <div className="pf-donut-center">
+                <strong>{categoriesCount}</strong>
+                <span>Categories</span>
               </div>
             </div>
 
-            <div className="pf-category-content">
-              <div
-  className="pf-donut"
-  style={{
-    backgroundImage: `conic-gradient(${categoryGradient})`,
-  }}
->
-  <div className="pf-donut-center">
-    <strong>{categoriesCount}</strong>
-    <span>Categories</span>
-  </div>
-</div>
+            <div className="pf-category-info">
+              {categoriesWithProducts.length ? (
+                categoriesWithProducts.slice(0, 6).map((category, index) => (
+                  <div className="pf-category-row" key={category.id}>
+                    <span
+                      className="pf-category-dot"
+                      style={{
+                        background:
+                          categoryColors[index % categoryColors.length],
+                      }}
+                    />
 
-              <div className="pf-category-info">
-                {categoriesWithProducts.length ? (
-                  categoriesWithProducts.slice(0, 6).map((category, index) => (
-                    <div className="pf-category-row" key={category.id}>
-                      <span
-                        className="pf-category-dot"
-                        style={{
-                          background:
-                            categoryColors[index % categoryColors.length],
-                        }}
-                      />
+                    <span>{category.name}</span>
+                    <strong>{category.count}</strong>
+                  </div>
+                ))
+              ) : (
+                <p>No products assigned to categories.</p>
+              )}
 
-                      <span>{category.name}</span>
-                      <strong>{category.count}</strong>
-                    </div>
-                  ))
-                ) : (
-                  <p>No products assigned to categories.</p>
-                )}
-
-                <Link href="/admin/categories" className="pf-text-link">
-                  View categories <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        {/* RECENT ORDERS, STOCK AND BEST SELLERS */}
-        <section className="pf-tables-grid">
-          {/* RECENT ORDERS */}
-          <article className="pf-panel pf-data-panel">
-            <div className="pf-panel-heading">
-              <div className="pf-panel-icon pf-orange">
-                <ShoppingBag size={22} />
-              </div>
-
-              <div className="pf-panel-title">
-                <h2>Recent Orders</h2>
-                <p>Your latest customer orders.</p>
-              </div>
-
-              <Link href="/admin/orders" className="pf-view-all">
-                View all <ArrowRight size={14} />
+              <Link href="/admin/categories" className="pf-text-link">
+                View categories <ArrowRight size={14} />
               </Link>
             </div>
+          </div>
+        </article>
+      </section>
 
-            <div className="pf-table-heading pf-orders-columns">
-              <span>Order</span>
-              <span>Amount</span>
-              <span>Status</span>
+      {/* RECENT ORDERS, STOCK AND BEST SELLERS */}
+      <section className="pf-tables-grid">
+        {/* RECENT ORDERS */}
+        <article className="pf-panel pf-data-panel">
+          <div className="pf-panel-heading">
+            <div className="pf-panel-icon pf-orange">
+              <ShoppingBag size={22} />
             </div>
 
-            {recentOrdersResult.error ? (
-              <div className="pf-table-empty">
-                <AlertTriangle size={30} />
-                <strong>Orders unavailable</strong>
-                <p>Unable to load recent orders.</p>
-              </div>
-            ) : recentOrders.length ? (
-              <div className="pf-table-rows">
-                {recentOrders.map((order) => {
-                  const customer = Array.isArray(order.customers)
-                    ? order.customers[0]
-                    : order.customers;
-
-                  return (
-                    <div
-                      className="pf-table-row pf-orders-columns"
-                      key={order.id}
-                    >
-                      <div className="pf-order-cell">
-                        <strong>#{order.order_number}</strong>
-                        <span>{customer?.full_name || "Customer"}</span>
-                        <small>{formatDate(order.created_at)}</small>
-                      </div>
-
-                      <strong className="pf-row-amount">
-                        {currency(Number(order.total ?? 0))}
-                      </strong>
-
-                      <span
-                        className={`pf-status-badge pf-status-${String(
-                          order.status || "pending",
-                        )
-                          .toLowerCase()
-                          .replaceAll("_", "-")}`}
-                      >
-                        {formatOrderStatus(order.status)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="pf-table-empty">
-                <FileText size={30} />
-                <strong>No orders yet</strong>
-                <p>New customer orders will appear here.</p>
-              </div>
-            )}
-          </article>
-
-          {/* LOW STOCK */}
-          <article className="pf-panel pf-data-panel">
-            <div className="pf-panel-heading">
-              <div className="pf-panel-icon pf-red">
-                <AlertTriangle size={22} />
-              </div>
-
-              <div className="pf-panel-title">
-                <h2>Low Stock Products</h2>
-                <p>Products that need restocking.</p>
-              </div>
-
-              <Link href="/admin/inventory" className="pf-view-all">
-                View all <ArrowRight size={14} />
-              </Link>
+            <div className="pf-panel-title">
+              <h2>Recent Orders</h2>
+              <p>Your latest customer orders.</p>
             </div>
 
-            <div className="pf-table-heading pf-stock-columns">
-              <span>Product</span>
-              <span>Stock</span>
-            </div>
+            <Link href="/admin/orders" className="pf-view-all">
+              View all <ArrowRight size={14} />
+            </Link>
+          </div>
 
-            {lowStockResult.error ? (
-              <div className="pf-table-empty">
-                <AlertTriangle size={30} />
-                <strong>Inventory unavailable</strong>
-                <p>Unable to load stock information.</p>
-              </div>
-            ) : lowStockProducts.length ? (
-              <div className="pf-table-rows">
-                {lowStockProducts.map((product) => (
+          <div className="pf-table-heading pf-orders-columns">
+            <span>Order</span>
+            <span>Amount</span>
+            <span>Status</span>
+          </div>
+
+          {recentOrdersResult.error ? (
+            <div className="pf-table-empty">
+              <AlertTriangle size={30} />
+              <strong>Orders unavailable</strong>
+              <p>Unable to load recent orders.</p>
+            </div>
+          ) : recentOrders.length ? (
+            <div className="pf-table-rows">
+              {recentOrders.map((order) => {
+                const customer = Array.isArray(order.customers)
+                  ? order.customers[0]
+                  : order.customers;
+
+                return (
                   <div
-                    className="pf-table-row pf-stock-columns"
-                    key={product.name}
+                    className="pf-table-row pf-orders-columns"
+                    key={order.id}
                   >
-                    <div className="pf-product-cell">
-                      {product.image_url ? (
-                        <Image
-                          src={product.image_url}
-                          alt={product.name}
-                          className="pf-product-thumb"
-                          width={50}
-                          height={50}
-                        />
-                      ) : (
-                        <div className="pf-product-thumb pf-product-placeholder">
-                          <Package size={18} />
-                        </div>
-                      )}
-
-                      <strong>{product.name}</strong>
+                    <div className="pf-order-cell">
+                      <strong>#{order.order_number}</strong>
+                      <span>{customer?.full_name || "Customer"}</span>
+                      <small>{formatDate(order.created_at)}</small>
                     </div>
+
+                    <strong className="pf-row-amount">
+                      {currency(Number(order.total ?? 0))}
+                    </strong>
 
                     <span
-                      className={`pf-stock-badge ${
-                        product.minimum <= 5 ? "is-critical" : ""
-                      }`}
+                      className={`pf-status-badge pf-status-${String(
+                        order.status || "pending",
+                      )
+                        .toLowerCase()
+                        .replaceAll("_", "-")}`}
                     >
-                      {product.minimum} left
+                      {formatOrderStatus(order.status)}
                     </span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="pf-table-empty">
-                <Boxes size={30} />
-                <strong>Stock levels look good</strong>
-                <p>No active variants with 10 or fewer units.</p>
-              </div>
-            )}
-          </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="pf-table-empty">
+              <FileText size={30} />
+              <strong>No orders yet</strong>
+              <p>New customer orders will appear here.</p>
+            </div>
+          )}
+        </article>
 
-          {/* BEST SELLERS */}
-          <article className="pf-panel pf-data-panel">
-            <div className="pf-panel-heading">
-              <div className="pf-panel-icon pf-yellow">
-                <Star size={22} />
-              </div>
-
-              <div className="pf-panel-title">
-                <h2>Best Selling Products</h2>
-                <p>Your top performing products.</p>
-              </div>
-
-              <Link href="/admin/products" className="pf-view-all">
-                View all <ArrowRight size={14} />
-              </Link>
+        {/* LOW STOCK */}
+        <article className="pf-panel pf-data-panel">
+          <div className="pf-panel-heading">
+            <div className="pf-panel-icon pf-red">
+              <AlertTriangle size={22} />
             </div>
 
-            <div className="pf-table-heading pf-best-columns">
-              <span>Product</span>
-              <span>Orders</span>
-              <span>Revenue</span>
+            <div className="pf-panel-title">
+              <h2>Low Stock Products</h2>
+              <p>Products that need restocking.</p>
             </div>
 
-            {bestSellersResult.error ? (
-              <div className="pf-table-empty">
-                <AlertTriangle size={30} />
-                <strong>Sales rankings unavailable</strong>
-                <p>Unable to load product sales.</p>
-              </div>
-            ) : bestSellers.length ? (
-              <div className="pf-table-rows">
-                {bestSellers.map((product) => (
-                  <div
-                    className="pf-table-row pf-best-columns"
-                    key={product.name}
-                  >
-                    <strong className="pf-best-product-name">
-                      {product.name}
-                    </strong>
+            <Link href="/admin/inventory" className="pf-view-all">
+              View all <ArrowRight size={14} />
+            </Link>
+          </div>
 
-                    <strong className="pf-best-order-count">
-                      {product.orders}
-                    </strong>
+          <div className="pf-table-heading pf-stock-columns">
+            <span>Product</span>
+            <span>Stock</span>
+          </div>
 
-                    <strong className="pf-best-revenue">
-                      {currency(product.revenue)}
-                    </strong>
+          {lowStockResult.error ? (
+            <div className="pf-table-empty">
+              <AlertTriangle size={30} />
+              <strong>Inventory unavailable</strong>
+              <p>Unable to load stock information.</p>
+            </div>
+          ) : lowStockProducts.length ? (
+            <div className="pf-table-rows">
+              {lowStockProducts.map((product) => (
+                <div
+                  className="pf-table-row pf-stock-columns"
+                  key={product.name}
+                >
+                  <div className="pf-product-cell">
+                    {product.image_url ? (
+                      <Image
+                        src={product.image_url}
+                        alt={product.name}
+                        className="pf-product-thumb"
+                        width={50}
+                        height={50}
+                        sizes="50px"
+                        quality={75}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="pf-product-thumb pf-product-placeholder">
+                        <Package size={18} />
+                      </div>
+                    )}
+
+                    <strong>{product.name}</strong>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="pf-table-empty">
-                <Star size={30} />
-                <strong>No sales rankings yet</strong>
-                <p>Paid product sales will appear here.</p>
-              </div>
-            )}
-          </article>
-        </section>
-      </main>
+
+                  <span
+                    className={`pf-stock-badge ${
+                      product.minimum <= 5 ? "is-critical" : ""
+                    }`}
+                  >
+                    {product.minimum} left
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="pf-table-empty">
+              <Boxes size={30} />
+              <strong>Stock levels look good</strong>
+              <p>No active variants with 10 or fewer units.</p>
+            </div>
+          )}
+        </article>
+
+        {/* BEST SELLERS */}
+        <article className="pf-panel pf-data-panel">
+          <div className="pf-panel-heading">
+            <div className="pf-panel-icon pf-yellow">
+              <Star size={22} />
+            </div>
+
+            <div className="pf-panel-title">
+              <h2>Best Selling Products</h2>
+              <p>Your top performing products.</p>
+            </div>
+
+            <Link href="/admin/products" className="pf-view-all">
+              View all <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="pf-table-heading pf-best-columns">
+            <span>Product</span>
+            <span>Orders</span>
+            <span>Revenue</span>
+          </div>
+
+          {bestSellersResult.error ? (
+            <div className="pf-table-empty">
+              <AlertTriangle size={30} />
+              <strong>Sales rankings unavailable</strong>
+              <p>Unable to load product sales.</p>
+            </div>
+          ) : bestSellers.length ? (
+            <div className="pf-table-rows">
+              {bestSellers.map((product) => (
+                <div
+                  className="pf-table-row pf-best-columns"
+                  key={product.name}
+                >
+                  <strong className="pf-best-product-name">
+                    {product.name}
+                  </strong>
+
+                  <strong className="pf-best-order-count">
+                    {product.orders}
+                  </strong>
+
+                  <strong className="pf-best-revenue">
+                    {currency(product.revenue)}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="pf-table-empty">
+              <Star size={30} />
+              <strong>No sales rankings yet</strong>
+              <p>Paid product sales will appear here.</p>
+            </div>
+          )}
+        </article>
+      </section>
+    </main>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import Script from "next/script";
@@ -14,33 +13,41 @@ declare global {
   }
 }
 
+export function trackGAEvent(
+  eventName: string,
+  eventParams: Record<string, unknown> = {},
+) {
+  if (!GA_MEASUREMENT_ID || typeof window === "undefined") return;
+
+  window.dataLayer = window.dataLayer || [];
+
+  if (!window.gtag) {
+    window.gtag = (...args: unknown[]) => {
+      window.dataLayer.push(args);
+    };
+  }
+
+  window.gtag("event", eventName, eventParams);
+}
+
 export default function GoogleAnalytics() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || !GA_MEASUREMENT_ID) return;
 
-    window.dataLayer = window.dataLayer || [];
-
- if (!window.gtag) {
-  window.gtag = (...args: unknown[]) => {
-    window.dataLayer.push(args);
-  };
-}
-
-    window.gtag("event", "page_view", {
+    trackGAEvent("page_view", {
       page_path: pathname,
       page_location: window.location.href,
       page_title: document.title,
     });
   }, [pathname]);
 
+  if (!GA_MEASUREMENT_ID) return null;
+
   return (
     <>
-      <Script
-        id="google-analytics-init"
-        strategy="afterInteractive"
-      >
+      <Script id="google-analytics-init" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           window.gtag = function() {

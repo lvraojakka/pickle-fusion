@@ -126,6 +126,14 @@ export default function ProductsManager({
     setCurrentPage(1);
   }, [search, categoryFilter, statusFilter]);
 
+  useEffect(() => {
+  return () => {
+    if (imagePreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+  };
+}, [imagePreview]);
+
   const filteredRows = rows.filter((row) => {
     const searchText = search.trim().toLowerCase();
 
@@ -277,7 +285,7 @@ export default function ProductsManager({
                             alt="Product preview"
                             width={300}
                             height={300}
-                            sizes="(max-width: 600px) 100vw, 300px"
+                            unoptimized
                             style={{
                               width: "100%",
                               height: "100%",
@@ -651,6 +659,8 @@ export default function ProductsManager({
                         width={48}
                         height={48}
                         sizes="48px"
+                        quality={75}
+                        loading="lazy"
                         className="pf-product-image"
                       />
                     ) : (
@@ -803,7 +813,7 @@ export default function ProductsManager({
                             alt="New product preview"
                             width={300}
                             height={300}
-                            sizes="300px"
+                            unoptimized
                             className="pf-edit-image"
                           />
                         ) : row.image_url ? (
@@ -813,6 +823,8 @@ export default function ProductsManager({
                             width={300}
                             height={300}
                             sizes="300px"
+                            quality={75}
+                            loading="lazy"
                             className="pf-edit-image"
                           />
                         ) : (
