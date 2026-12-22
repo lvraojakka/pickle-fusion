@@ -11,6 +11,12 @@ type GoogleReview = {
 };
 
 const reviews: GoogleReview[] = [
+    {
+    name: "Hari Pavan P",
+    rating: 5,
+    date: "a day ago",
+    text: "Excellent taste and flavour from this company is wonderful. I purchased and tasted Prawns pickle and gongura chicken.",
+  }, 
    {
     name: "Tama Naga Durga",
     rating: 5,
@@ -153,7 +159,7 @@ export default function GoogleReviews() {
 
             <div className="pf-summary-rating">5.0/5</div>
 
-            <p>from 32 Google reviews</p>
+            <p>from 36 Google reviews</p>
           </div>
 
           {/* MANUAL GOOGLE REVIEW CARDS */}

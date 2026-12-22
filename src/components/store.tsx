@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { money, type Product, RazorpayOptions } from "@/lib/catalog";
 import { addCartLine, CartLine } from "@/lib/cart";
-import { ShoppingBag, UserRound } from "lucide-react";
+import { Mail, Phone, ShoppingBag, UserRound } from "lucide-react";
 import {
   Leaf,
   ShieldCheck,
@@ -17,6 +17,8 @@ import {
 import { supabaseAuth } from "@/lib/supabase/supabase-client";
 import OrderProcessing from "@/components/order-processing";
 import { trackGAEvent } from "@/components/google-analytics";
+import DeliveryTicker from "./delivery-ticker";
+import TypewriterText from "./typewriter-text";
 type Item = CartLine;
 
 export function StoreHeader() {
@@ -74,6 +76,10 @@ export function StoreHeader() {
 
   return (
     <header className="header">
+      {/* International Delivery Announcement */}
+      <DeliveryTicker />
+
+      {/* Existing Main Navigation */}
       <div className="nav wrap">
         <button
           className="menu"
@@ -90,28 +96,37 @@ export function StoreHeader() {
           <small>Where Spice Meets Bite</small>
         </Link>
 
-        <nav id="primary-navigation" className={menuOpen ? "open" : ""}>
+        <nav
+          id="primary-navigation"
+          className={menuOpen ? "open" : ""}
+          aria-label="Primary navigation"
+        >
           <Link href="/shop" onClick={() => setMenuOpen(false)}>
             Shop
           </Link>
+
           <Link
             href="/categories/regular-pickles"
             onClick={() => setMenuOpen(false)}
           >
             Regular Pickles
           </Link>
+
           <Link
             href="/categories/gongura-pickles"
             onClick={() => setMenuOpen(false)}
           >
             Gongura Pickles
           </Link>
+
           <Link href="/about" onClick={() => setMenuOpen(false)}>
             Our Story
           </Link>
+
           <Link href="/faq" onClick={() => setMenuOpen(false)}>
             FAQ
           </Link>
+
           <Link href="/contact" onClick={() => setMenuOpen(false)}>
             Contact
           </Link>
@@ -130,6 +145,7 @@ export function StoreHeader() {
           >
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
           </button>
+
           <Link
             href="/account"
             className="header-account-icon"
@@ -138,6 +154,7 @@ export function StoreHeader() {
           >
             <UserRound size={21} strokeWidth={1.7} />
           </Link>
+
           <Link
             className="cartlink"
             href="/cart"
@@ -311,17 +328,17 @@ export function StoreFooter() {
 
   const exploreLinks = [
     { label: "Shop all", href: "/shop" },
-    { label: "Food safety & registration", href: "/food-safety" },
+    { label: "FSSAI Food Safety", href: "/food-safety" },
     { label: "About", href: "/about" },
   ];
 
   const helpLinks = [
     { label: "FAQ", href: "/faq" },
     { label: "Contact", href: "/contact" },
-    { label: "Shipping information", href: "/shipping-policy" },
-    { label: "Refund information", href: "/refund-policy" },
-    { label: "Privacy", href: "/privacy-policy" },
-    { label: "Terms", href: "/terms" },
+    { label: "Shipping info", href: "/shipping-policy" },
+    { label: "Refund info", href: "/refund-policy" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "T&C", href: "/terms" },
   ];
 
   const socialLinks = [
@@ -334,7 +351,7 @@ export function StoreFooter() {
   return (
     <footer className="footer">
       <div className="footer-main">
-        {/* Brand */}
+        {/* BRAND */}
         <div className="footer-brand">
           <Link href="/" className="footer-logo">
             PICKLE FUSION
@@ -347,7 +364,9 @@ export function StoreFooter() {
           </div>
 
           <p className="footer-description">
-            Authentic Homemade Taste in Every Bite
+            homemade Andhra pickles, traditional recipes, quality ingredients,
+            and delicious flavors. Rooted in the rich culinary heritage of
+            Andhra Pradesh, straight to your dining table.
           </p>
 
           <div className="footer-socials">
@@ -360,13 +379,13 @@ export function StoreFooter() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <SocialIcon name={label} />{" "}
+                <SocialIcon name={label} />
               </a>
             ))}
           </div>
         </div>
 
-        {/* Our Promise */}
+        {/* OUR PROMISE */}
         <div className="footer-promise">
           <h3 className="footer-heading">OUR PROMISE</h3>
           <span className="footer-heading-line" />
@@ -412,7 +431,7 @@ export function StoreFooter() {
           </div>
         </div>
 
-        {/* Explore */}
+        {/* EXPLORE */}
         <div className="footer-nav">
           <h3 className="footer-heading">EXPLORE</h3>
           <span className="footer-heading-line" />
@@ -431,7 +450,7 @@ export function StoreFooter() {
           </nav>
         </div>
 
-        {/* Help */}
+        {/* HELP */}
         <div className="footer-nav">
           <h3 className="footer-heading">HELP</h3>
           <span className="footer-heading-line" />
@@ -449,9 +468,37 @@ export function StoreFooter() {
             ))}
           </nav>
         </div>
+
+        {/* OUR ADDRESS */}
+        <div className="footer-address">
+          <h3 className="footer-heading footer-address-heading">OUR ADDRESS</h3>
+
+          <span className="footer-heading-line" />
+
+          <address>
+            Jakka Adilakshmi,
+            <br />
+            4-32-6/1, Bhimanavaripeta,
+            <br />
+            Near Milk Project,
+            <br />
+            Vijayawada – 520009.
+          </address>
+          <div className="footer-contact-details">
+            <a href="tel:+918885851441">
+              <Phone size={16} />
+              <span>+91 8885851441</span>
+            </a>
+
+            <a href="mailto:picklefusion.store@gmail.com">
+              <Mail size={16} />
+              <span>picklefusion.store@gmail.com</span>
+            </a>
+          </div>
+        </div>
       </div>
 
-      {/* Bottom bar */}
+      {/* BOTTOM BAR */}
       <div className="footer-bottom">
         <p className="footer-copyright">
           © {year} Pickle Fusion · Vijayawada. All rights reserved.
@@ -482,6 +529,7 @@ export function StoreFooter() {
     </footer>
   );
 }
+
 export function ProductCard({ product: p }: { product: Product }) {
   return (
     <Link
@@ -909,12 +957,26 @@ export function ProductDetail({
         </div>
 
         <p className="sub">
-          {p.shortDescription || "Homemade taste, made with love."}
+          <TypewriterText
+            text={p.shortDescription || "Homemade taste, made with love."}
+          />
         </p>
 
         {/* PRICE */}
         <strong className="price">{money(currentVariant.price)}</strong>
-
+        <div className="product-trust-points">
+          {[
+            "100% Natural",
+            "No Preservatives",
+            "Traditional Recipes",
+            "FSSAI Certified",
+          ].map((item) => (
+            <div className="trust-point" key={item}>
+              <span className="trust-check">✓</span>
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
         {/* VARIANTS */}
         <label className="fieldtitle">Choose size</label>
 

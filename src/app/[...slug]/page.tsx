@@ -10,6 +10,7 @@ import { SocialIcon } from "@/components/store";
 import ContactForm from "@/components/contact-form";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8885851441";
 
 const faqItems = [
   {
@@ -208,6 +209,7 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
 
               <span>
                 <small>WHATSAPP</small>
+                <strong>{`+91 ${WHATSAPP_NUMBER}`}</strong>
                 <p>Quickest way to reach us</p>
               </span>
             </a>
@@ -304,39 +306,82 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
     body: (
       <>
         <p>
-          Pickle Fusion delivers orders across India. We prepare and dispatch
-          orders from Vijayawada, Andhra Pradesh.
+          Pickle Fusion delivers orders across India and worldwide (including
+          the <strong>USA, UK, and Europe</strong>). All orders are freshly
+          prepared, packed, and dispatched from Vijayawada, Andhra Pradesh.
         </p>
 
-        <h2>Shipping Coverage</h2>
+        <h2>Domestic Shipping (Across India)</h2>
         <p>
-          We currently accept orders for delivery across India, subject to
-          service availability at the delivery address.
+          We deliver across India, subject to courier service availability at
+          your delivery pincode.
         </p>
+        <ul>
+          <li>
+            <strong>Order Dispatch:</strong> Orders are dispatched within{" "}
+            <strong>1–2 business days</strong> after order confirmation.
+          </li>
+          <li>
+            <strong>Estimated Delivery Time:</strong> Typically{" "}
+            <strong>3–6 business days</strong> depending on your destination
+            city and courier partner.
+          </li>
+          <li>
+            <strong>Shipping Charges:</strong> Calculated based on order weight
+            and delivery location. Please confirm applicable charges before
+            placing your order.
+          </li>
+        </ul>
 
-        <h2>Order Dispatch</h2>
-        <p>Orders are dispatched within 1–2 days after order confirmation.</p>
-
-        <h2>Delivery Time</h2>
+        <h2 id="worldwide-shipping">Worldwide Shipping (USA · UK · Europe)</h2>
         <p>
-          The estimated delivery time depends on the destination and courier
-          service. Please contact us for an estimated delivery timeframe before
-          placing your order.
+          Craving authentic homemade Andhra pickles abroad? We ship veg pickles,
+          non-veg pickles, Gongura specialties, and spice powders
+          internationally via trusted air-express carriers (such as DHL, FedEx,
+          and UPS) with live tracking.
         </p>
+        <ul>
+          <li>
+            <strong>Order Dispatch:</strong> Freshly packed and dispatched from
+            Vijayawada within <strong>1–2 business days</strong> of
+            confirmation.
+          </li>
+          <li>
+            <strong>Estimated Delivery Time:</strong>{" "}
+            <strong>5–10 business days</strong> after dispatch, depending on the
+            destination country and local customs clearance.
+          </li>
+          <li>
+            <strong>Courier Charges:</strong> International courier charges
+            apply separately and are calculated by total gross shipment weight
+            (e.g., 1 kg, 2 kg, or 3 kg+ slabs) and destination country. Message
+            us your jar list and destination on WhatsApp for an exact quote
+            before ordering.
+          </li>
+          <li>
+            <strong>Export-Grade Leak-Proof Packaging:</strong> All oil-based
+            pickles and podis are packed in triple-sealed food-grade jars,
+            vacuum-locked in leak-proof barrier pouches, and cushioned inside
+            heavy-duty export cartons.
+          </li>
+          <li>
+            <strong>Customs &amp; Import Duties:</strong> International orders
+            are shipped strictly for personal consumption. Any destination
+            import duties, local VAT, or customs fees, if applicable, are borne
+            by the recipient.
+          </li>
+        </ul>
 
-        <h2>Shipping Charges</h2>
+        <h2>Need Help or a Shipping Quote?</h2>
         <p>
-          Please contact us to confirm the applicable shipping charges before
-          placing your order.
+          For domestic or international shipping rates, jar weight estimates, or
+          order tracking, reach out to us:
         </p>
-
-        <h2>Need Help?</h2>
-        <p>For shipping questions or order updates, contact us:</p>
         <ul>
           <li>
             WhatsApp:{" "}
             <a
-              href="https://wa.me/918885851441"
+              href="https://wa.me/918885851441?text=Hi%20Pickle%20Fusion%2C%20I%20would%20like%20to%20check%20shipping%20charges%20and%20delivery%20time%20for%20my%20order."
               target="_blank"
               rel="noreferrer"
             >
@@ -493,7 +538,8 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
         <h2>Shipping</h2>
         <p>
           We provide pan-India shipping. Orders are dispatched within 1–2 days
-          after order confirmation. Please refer to our{" "}
+          after order confirmation. <br />
+          Please refer to our{" "}
           <Link href="/shipping-policy">Shipping Policy</Link> for further
           details.
         </p>
@@ -501,6 +547,7 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
         <h2>Damaged or Incorrect Orders</h2>
         <p>
           Our stated resolution for damaged or incorrect orders is replacement.
+          <br />
           Please refer to our{" "}
           <Link href="/refund-policy">Refund & Replacement Policy</Link>.
         </p>
@@ -579,6 +626,17 @@ export async function generateMetadata({
     process.env.NEXT_PUBLIC_SITE_URL || "https://www.picklefusion.in"
   ).replace(/\/+$/, "");
 
+  const defaultOgImage =
+    "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg";
+
+  const defaultGoogleBot = {
+    index: true,
+    follow: true,
+    "max-image-preview": "large" as const,
+    "max-snippet": -1,
+    "max-video-preview": -1,
+  };
+
   // =========================================
   // PRODUCT PAGE SEO
   // =========================================
@@ -596,13 +654,13 @@ export async function generateMetadata({
       };
     }
 
-    const title = `${product.name} | Buy Online | Pickle Fusion`;
+    const title = `${product.name} | Homemade Andhra Pickle - Pickle Fusion`;
 
     // Use the product's own description for better SEO
     const rawDescription =
       product.shortDescription?.trim() ||
       product.description?.trim() ||
-      `Buy ${product.name} online from Pickle Fusion. Explore authentic homemade Andhra flavours from Vijayawada, India.`;
+      `Buy homemade ${product.name} online from Pickle Fusion, Vijayawada. Authentic small-batch Andhra flavour delivered across India.`;
 
     // Keep the meta description concise
     const description =
@@ -611,6 +669,7 @@ export async function generateMetadata({
         : rawDescription;
 
     const canonical = `${siteUrl}/products/${product.slug}`;
+    const ogImage = product.imageUrl || defaultOgImage;
 
     return {
       title: {
@@ -630,39 +689,25 @@ export async function generateMetadata({
         description,
         url: canonical,
         locale: "en_IN",
-        ...(product.imageUrl
-          ? {
-              images: [
-                {
-                  url: product.imageUrl,
-                  alt: `${product.name} - Pickle Fusion`,
-                },
-              ],
-            }
-          : {}),
+        images: [
+          {
+            url: ogImage,
+            alt: `${product.name} - Homemade Andhra Pickle by Pickle Fusion`,
+          },
+        ],
       },
 
       twitter: {
         card: "summary_large_image",
         title,
         description,
-        ...(product.imageUrl
-          ? {
-              images: [product.imageUrl],
-            }
-          : {}),
+        images: [ogImage],
       },
 
       robots: {
         index: true,
         follow: true,
-        googleBot: {
-          index: true,
-          follow: true,
-          "max-image-preview": "large",
-          "max-snippet": -1,
-          "max-video-preview": -1,
-        },
+        googleBot: defaultGoogleBot,
       },
     };
   }
@@ -686,11 +731,11 @@ export async function generateMetadata({
       };
     }
 
-    const title = `${category.name} Online | Pickle Fusion`;
+    const title = `Buy ${category.name} Online | Homemade Andhra - Pickle Fusion`;
 
     const description =
-      `Explore ${category.name} at Pickle Fusion. ` +
-      "Discover authentic homemade Andhra flavours and order online across India.";
+      `Explore homemade ${category.name} at Pickle Fusion, Vijayawada. ` +
+      "Order authentic small-batch Andhra pickles online with delivery across India.";
 
     const canonical = `${siteUrl}/categories/${category.slug}`;
 
@@ -707,15 +752,26 @@ export async function generateMetadata({
         description,
         url: canonical,
         locale: "en_IN",
+        images: [
+          {
+            url: defaultOgImage,
+            width: 1200,
+            height: 630,
+            type: "image/jpeg",
+            alt: `${category.name} - Pickle Fusion`,
+          },
+        ],
       },
       twitter: {
         card: "summary_large_image",
         title,
         description,
+        images: [defaultOgImage],
       },
       robots: {
         index: true,
         follow: true,
+        googleBot: defaultGoogleBot,
       },
     };
   }
@@ -733,73 +789,63 @@ export async function generateMetadata({
     }
   > = {
     shop: {
-      title: "Buy Homemade Andhra Pickles Online | Pickle Fusion",
+      title: "Buy Best Homemade Andhra Pickles Online | Pickle Fusion",
       description:
-        "Shop authentic homemade Andhra pickles from Pickle Fusion. " +
-        "Discover traditional mango, gongura and other delicious pickles.",
+        "Shop authentic homemade veg & non-veg Andhra pickles from Pickle Fusion, Vijayawada. Small-batch mango (avakaya), gongura, chicken & prawns pickles delivered across India.",
     },
 
     categories: {
-      title: "Andhra Pickle Categories | Pickle Fusion",
+      title: "Andhra Pickle Categories | Homemade Pickles - Pickle Fusion",
       description:
-        "Explore homemade Andhra pickle categories at Pickle Fusion. " +
-        "Discover traditional Indian flavours and order online.",
+        "Explore homemade Andhra pickle categories at Pickle Fusion, Vijayawada. Discover traditional veg, non-veg, gongura, and spice powder varieties online.",
     },
 
     about: {
-      title: "About Pickle Fusion | Homemade Andhra Pickles",
+      title: "About Pickle Fusion | Homemade Pickles in Vijayawada",
       description:
-        "Discover the story behind Pickle Fusion and our passion " +
-        "for traditional homemade Andhra pickles.",
+        "Discover Pickle Fusion in Vijayawada—our family recipes, small-batch kitchen process, and passion for authentic homemade Andhra veg and non-veg pickles.",
     },
 
     contact: {
-      title: "Contact Pickle Fusion | Vijayawada",
+      title: "Contact Pickle Fusion | Homemade Pickles in Vijayawada",
       description:
-        "Contact Pickle Fusion in Vijayawada for pickle orders, " +
-        "product enquiries and customer support.",
+        "Contact Pickle Fusion in Vijayawada for homemade pickle orders, WhatsApp ordering, bulk enquiries, and customer support (Mon–Sat, 9 AM–7 PM IST).",
     },
 
     "food-safety": {
-      title: "Food Safety & Registration | Pickle Fusion",
+      title: "Food Safety & FSSAI Registration | Pickle Fusion",
       description:
-        "View Pickle Fusion food business registration information " +
-        "and food safety details.",
+        "View Pickle Fusion food business registration information (FSSAI) and hygienic small-batch food safety details.",
     },
 
     faq: {
-      title: "Frequently Asked Questions | Pickle Fusion",
+      title: "Frequently Asked Questions | Pickle Fusion Vijayawada",
       description:
-        "Learn about Pickle Fusion's homemade Andhra pickles, product varieties, " +
-        "ordering options and customer support in Vijayawada.",
+        "Learn about Pickle Fusion's homemade Andhra pickles, product varieties, WhatsApp ordering options, and customer support in Vijayawada.",
     },
 
     "shipping-policy": {
       title: "Shipping Policy | Pickle Fusion",
       description:
-        "Learn about Pickle Fusion's pan-India shipping coverage and " +
-        "order dispatch within 1–2 days.",
+        "Learn about Pickle Fusion's pan-India shipping coverage and order dispatch within 1–2 days.",
     },
 
     "refund-policy": {
       title: "Refund & Replacement Policy | Pickle Fusion",
       description:
-        "Learn how Pickle Fusion handles replacement requests for damaged " +
-        "or incorrect orders.",
+        "Learn how Pickle Fusion handles replacement requests for damaged or incorrect orders.",
     },
 
     "privacy-policy": {
       title: "Privacy Policy | Pickle Fusion",
       description:
-        "Learn how Pickle Fusion uses customer information for orders, " +
-        "payments and customer communication.",
+        "Learn how Pickle Fusion uses customer information for orders, payments and customer communication.",
     },
 
     terms: {
       title: "Terms & Conditions | Pickle Fusion",
       description:
-        "Read the terms and conditions for ordering from Pickle Fusion, " +
-        "including payments, shipping and replacements.",
+        "Read the terms and conditions for ordering from Pickle Fusion, including payments, shipping and replacements.",
     },
   };
 
@@ -842,21 +888,28 @@ export async function generateMetadata({
         description: page.description,
         url: canonical,
         locale: "en_IN",
+        images: [
+          {
+            url: defaultOgImage,
+            width: 1200,
+            height: 630,
+            type: "image/jpeg",
+            alt: page.title,
+          },
+        ],
       },
       twitter: {
         card: "summary_large_image",
         title: page.title,
         description: page.description,
+        images: [defaultOgImage],
       },
       robots: {
         index: page.index !== false,
         follow: true,
         googleBot: {
+          ...defaultGoogleBot,
           index: page.index !== false,
-          follow: true,
-          "max-image-preview": "large",
-          "max-snippet": -1,
-          "max-video-preview": -1,
         },
       },
     };
@@ -926,21 +979,13 @@ export default async function Route({
               priceCurrency: "INR",
               price: variant.price,
               name: variant.weight,
-
-              ...(variant.stock_quantity !== null
-                ? {
-                    availability:
-                      variant.stock_quantity > 0
-                        ? "https://schema.org/InStock"
-                        : "https://schema.org/OutOfStock",
-                  }
-                : {}),
-
+              availability:
+                variant.stock_quantity === 0
+                  ? "https://schema.org/OutOfStock"
+                  : "https://schema.org/InStock",
               itemCondition: "https://schema.org/NewCondition",
-
               seller: {
-                "@type": "Organization",
-                name: "Pickle Fusion",
+                "@id": `${siteUrl}/#organization`,
               },
             })),
           }

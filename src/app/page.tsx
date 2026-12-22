@@ -5,6 +5,8 @@ import HomeHeroCarousel from "@/components/home-hero-carousel";
 import GoogleReviews from "@/components/google-reviews";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
+import { BundlesAndCombo } from "@/components/bundles-combo";
+import SafetyWhySection from "@/components/safety-why-section";
 
 export default async function Home() {
   const [products, categories] = await Promise.all([
@@ -74,6 +76,7 @@ export default async function Home() {
           ))}
         </div>
       </section>
+      <BundlesAndCombo products={products} />
       <section className="section cream">
         <div className="wrap">
           <div className="section-head">
@@ -88,62 +91,61 @@ export default async function Home() {
         </div>
       </section>
       <GoogleReviews />
-      <section className="wrap safetycall">
-        <div>
-          <p className="eyebrow">MADE IN VIJAYAWADA</p>
-          <h2>
-            Food safety
-            <br />
-            matters to us.
-          </h2>
-          <p>View the registration details for Pickle Fusion.</p>
-        </div>
-        <Link href="/food-safety" className="button outline">
-          Food safety & registration →
-        </Link>
-      </section>
-      <section className="whats">
-        <p>Have a question or ready to order?</p>
-        <a href="https://wa.me/918885851441" target="_blank" rel="noreferrer">
-          Chat with us on WhatsApp ↗
-        </a>
-      </section>
+      <SafetyWhySection />
     </main>
   );
 }
 
 export const metadata: Metadata = {
-  title: "Homemade Andhra Pickles Online | Pickle Fusion",
-
+  title: "Best Homemade Andhra Pickles Online | Vijayawada - Pickle Fusion",
   description:
-    "Shop authentic homemade Andhra pickles from Pickle Fusion, Vijayawada. Explore traditional gongura, mango and flavorful pickles delivered across India.",
-
+    "Order the best homemade Andhra pickles online from Pickle Fusion, Vijayawada. Traditional small-batch mango (avakaya), gongura, chicken & prawns pickles delivered across India.",
+  keywords: [
+    "best pickles online",
+    "best home pickles in Vijayawada",
+    "homemade Andhra pickles",
+    "Andhra pickles online",
+    "Vijayawada homemade pickles",
+    "gongura chicken pickle",
+    "mango avakaya pickle online",
+    "non veg pickles online India",
+  ],
   alternates: {
     canonical: "/",
   },
-
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
+    locale: "en_IN",
     url: "https://www.picklefusion.in/",
     siteName: "Pickle Fusion",
-    title: "Pickle Fusion | Where Spice Meets Bite",
+    title: "Pickle Fusion | Best Homemade Andhra Pickles in Vijayawada",
     description:
-      "Authentic homemade Andhra pickles. Every jar, a family recipe.",
+      "Authentic small-batch homemade veg & non-veg Andhra pickles from Vijayawada. Delivered across India.",
     images: [
       {
         url: "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg",
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Pickle Fusion - Authentic Veg and Non-Veg Pickles",
+        alt: "Pickle Fusion - Best Homemade Veg and Non-Veg Andhra Pickles in Vijayawada",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Homemade Andhra Pickles Online | Pickle Fusion",
+    title: "Best Homemade Andhra Pickles Online | Pickle Fusion Vijayawada",
     description:
-      "Discover authentic homemade Andhra pickles from Pickle Fusion.",
+      "Authentic homemade veg & non-veg Andhra pickles handcrafted in Vijayawada and delivered across India.",
     images: [
       "https://qhnwafzxowetkukdzkeq.supabase.co/storage/v1/object/public/carousel-images/og-image-wa.jpg",
     ],

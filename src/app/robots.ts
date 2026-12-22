@@ -1,4 +1,3 @@
-
 import type { MetadataRoute } from "next";
 
 const siteUrl = (
@@ -11,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api"],
+        disallow: ["/admin", "/api", "/checkout"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
